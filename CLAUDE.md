@@ -1,0 +1,81 @@
+# Mandarin NTNU — Assistant Guide (`CLAUDE.md`)
+
+This repository automates the Mandarin learning workflow for the **NTNU Course in Contemporary Chinese** (Vols. 1–2). It handles textbook OCR ingestion, student handwriting box cropping, Notion knowledge graph page generation, and Anki study flashcard exports.
+
+---
+
+## 1. Quick CLI Commands
+
+```bash
+# Pipeline status & next unblocked actions
+python3 .agents/skills/pipeline-status/scripts/check_status.py
+python3 .agents/skills/pipeline-status/scripts/check_status.py --chapter 8
+
+# Vocabulary & handwriting reconciliation (Tracks C & D payload builder)
+python3 .agents/skills/notion-sync/scripts/reconcile_and_batch.py --chapter 8
+
+# Deterministically sort vocabulary and auto-regenerate Anki flashcard TSV
+python3 .agents/scripts/sort_vocabulary.py
+
+# Anki flashcard TSV export (Track E)
+python3 .agents/skills/anki-export/scripts/generate_anki_import.py
+
+# Run unit & integration tests
+python3 -m unittest discover tests
+
+# Extract student handwriting character boxes from class note PDF (Track B)
+python3 .agents/skills/handwriting-crop/scripts/extract_handwriting.py \
+  --pdf "class-notes/chapter-8/Note.pdf" \
+  --layout 16_ROW \
+  --words-json scratch/words.json \
+  --out-dir "class-notes/my-writing/chapter-8"
+
+# Notion database integrity audit
+python3 .agents/skills/notion-sync/scripts/audit_database.py scratch/existing_db.json
+```
+
+---
+
+## 2. Architecture & Skills Inventory
+
+Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
+
+* **[`pipeline-status`](.agents/skills/pipeline-status/SKILL.md):** Orchestrator and state machine across all 10 chapters. Evaluates unblocked tasks and chapter lifecycles.
+* **[`textbook-vocab`](.agents/skills/textbook-vocab/SKILL.md) (Track A):** Scans textbook vocabulary tables, verifies Zhuyin tone diacritics, generates MOE stroke order links, and builds 1-level radical/component building blocks.
+* **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, and 380px height normalization.
+* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D):** Reconciles dates into `data/vocabulary.json`, prepares deterministic Notion MCP payloads (Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches, and audits database integrity.
+* **[`anki-export`](.agents/skills/anki-export/SKILL.md) (Track E):** Generates 4-column `data/anki.tsv` (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag) with protected study queues.
+* **[`quiz-prep`](.agents/skills/quiz-prep/SKILL.md) (Track F):** Generates 100% vector Notability handwriting quiz sheets.
+
+---
+
+## 3. Key Invariants & Rules
+
+1. **Clean Git Tracking:** Never commit binary files (`*.pdf`, `*.jpg`, `*.png`). They are excluded by `.gitignore` and reside locally in `class-notes/` and `vocabulary/book-scans/`.
+2. **Data Directory Architecture:**
+   - `data/static/dictionary.jsonl`: Immutable 9.5k character reference dictionary (MakeMeAHanzi stroke counts & etymologies).
+   - `data/vocabulary.json`: Canonical syllabus curriculum store (Chapters 1..15, learning dates, handwriting crops, POS).
+   - `data/components.json`: Warehouse of unlearned building blocks (radicals, components, sub-characters).
+   - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json`.
+3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
+4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation and handoff rules.
+
+---
+
+## 4. Git Workflow, Branching & Commit Conventions
+
+To ensure clean history and effortless discovery across textbook volumes (`1-1`, `1-2`, `1-3`, `2-1`, etc.):
+
+* **Branch Naming:**
+  * `ingest/{book_id}-ch{chapter_number}` — Chapter ingestion milestones (e.g., `ingest/1-2-ch9`, `ingest/1-2-ch10`).
+  * `data/{topic}` — Curriculum content/vocabulary fixes (e.g., `data/canguan-pinyin`).
+  * `engine/{topic}` — Tooling, scripts, subagents, and CI/CD upgrades (e.g., `engine/ci-check`).
+* **Commit Messages:**
+  * `ingest({book_id}-ch{chapter_number}): <summary>` — Chapter curriculum milestones (e.g., `ingest(1-2-ch9): extract textbook vocabulary`).
+  * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>` — Content/vocabulary corrections.
+  * `engine: <summary>` or `fix(engine): <summary>` — Script, prompt, or test improvements.
+  * `docs: <summary>` — Documentation updates.
+* **Issues & Pull Requests:**
+  * Title / Header format: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
+  * Uses the standardized 7-step checklist in `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`.
+  * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.

@@ -1,0 +1,9 @@
+# Mandarin NTNU Python Dependencies
+# Core image processing & vector quiz practice sheet generation
+Pillow>=9.0.0
+matplotlib>=3.5.0
+fontTools>=4.30.0
+numpy>=1.20.0
+
+# Optional cross-platform PDF rasterizer fallback (used if pdftoppm is not installed on PATH)
+pypdfium2>=4.0.0

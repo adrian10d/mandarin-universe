@@ -1,0 +1,512 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-11-11T23:16:52.910048",
+  "summary": {
+    "total_chapters_tracked": 10,
+    "chapters": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "total_vocabulary_items": 665,
+    "syllabus_vocabulary_items": 313,
+    "unlearned_derivatives_items": 352,
+    "anki_export_present": true
+  },
+  "chapters": {
+    "chapter_1": {
+      "chapter": 1,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-1.pdf",
+          "details": "Found PDF (3,257,798 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 42,
+          "details": "42 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 4,
+          "files": [
+            "Note Sep 10, 2026 3_02_06 PM.pdf",
+            "Note Sep 11, 2026 2_36_04 PM.pdf",
+            "Note Sep 9, 2026 12_49_07 AM.pdf",
+            "Note Sep 9, 2026 2_32_14 PM.pdf"
+          ],
+          "details": "4 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 40,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "40 cropped images in class-notes/my-writing/chapter-1/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 42,
+          "total_vocab": 42,
+          "unreconciled_crops": [],
+          "details": "42/42 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_1"
+        }
+      }
+    },
+    "chapter_2": {
+      "chapter": 2,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-2.pdf",
+          "details": "Found PDF (2,573,544 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 46,
+          "details": "46 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 3,
+          "files": [
+            "Note Sep 16, 2026 14_27_34.pdf",
+            "Note Sep 17, 2026 14_46_03.pdf",
+            "Note Sep 18, 2026 15_29_13.pdf"
+          ],
+          "details": "3 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 46,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "46 cropped images in class-notes/my-writing/chapter-2/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 46,
+          "total_vocab": 46,
+          "unreconciled_crops": [],
+          "details": "46/46 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_2"
+        }
+      }
+    },
+    "chapter_3": {
+      "chapter": 3,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-3.pdf",
+          "details": "Found PDF (3,486,726 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 41,
+          "details": "41 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 4,
+          "files": [
+            "Note Oct 1, 2026 14_28_30.pdf",
+            "Note Sep 23, 2026 14_50_30.pdf",
+            "Note Sep 24, 2026 14_32_07.pdf",
+            "Note Sep 29, 2026 15_51_36.pdf"
+          ],
+          "details": "4 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 39,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "39 cropped images in class-notes/my-writing/chapter-3/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 41,
+          "total_vocab": 41,
+          "unreconciled_crops": [],
+          "details": "41/41 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_3"
+        }
+      }
+    },
+    "chapter_4": {
+      "chapter": 4,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-4.pdf",
+          "details": "Found PDF (2,690,726 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 35,
+          "details": "35 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 4,
+          "files": [
+            "Note Oct 5, 2026 14_39_45.pdf",
+            "Note Oct 6, 2026 15_46_49.pdf",
+            "Note Oct 7, 2026 14_27_37.pdf",
+            "Note Oct 8, 2026 14_52_01.pdf"
+          ],
+          "details": "4 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 35,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "35 cropped images in class-notes/my-writing/chapter-4/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 35,
+          "total_vocab": 35,
+          "unreconciled_crops": [],
+          "details": "35/35 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_4"
+        }
+      }
+    },
+    "chapter_5": {
+      "chapter": 5,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-5.pdf",
+          "details": "Found PDF (3,645,659 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 37,
+          "details": "37 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 4,
+          "files": [
+            "Note Oct 13, 2026 15_07_34.pdf",
+            "Note Oct 14, 2026 14_24_57.pdf",
+            "Note Oct 15, 2026 15_45_26.pdf",
+            "Note Oct 16, 2026 14_41_43.pdf"
+          ],
+          "details": "4 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 36,
+          "has_manifest": true,
+          "unprocessed_pdfs": [],
+          "details": "36 cropped images in class-notes/my-writing/chapter-5/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 37,
+          "total_vocab": 37,
+          "unreconciled_crops": [],
+          "details": "37/37 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_5"
+        }
+      }
+    },
+    "chapter_6": {
+      "chapter": 6,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-6.pdf",
+          "details": "Found PDF (2,383,078 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 39,
+          "details": "39 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 2,
+          "files": [
+            "Note Oct 20, 2026 15_09_42.pdf",
+            "Note Oct 21, 2026 14_21_39.pdf"
+          ],
+          "details": "2 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 35,
+          "has_manifest": true,
+          "unprocessed_pdfs": [],
+          "details": "35 cropped images in class-notes/my-writing/chapter-6/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 39,
+          "total_vocab": 39,
+          "unreconciled_crops": [],
+          "details": "39/39 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_6"
+        }
+      }
+    },
+    "chapter_7": {
+      "chapter": 7,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-7.pdf",
+          "details": "Found PDF (2,339,019 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 39,
+          "details": "39 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 3,
+          "files": [
+            "Note Nov 2, 2026 14_42_09.pdf",
+            "Note Oct 29, 2026 14_24_16.pdf",
+            "Note Oct 30, 2026 15_57_54.pdf"
+          ],
+          "details": "3 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 36,
+          "has_manifest": true,
+          "unprocessed_pdfs": [],
+          "details": "36 cropped images in class-notes/my-writing/chapter-7/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 39,
+          "total_vocab": 39,
+          "unreconciled_crops": [],
+          "details": "39/39 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_7"
+        }
+      }
+    },
+    "chapter_8": {
+      "chapter": 8,
+      "overall_status": "FULLY_INGESTED",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-8.pdf",
+          "details": "Found PDF (2,144,756 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "COMPLETED",
+          "count": 34,
+          "details": "34 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 5,
+          "files": [
+            "Note Nov 10, 2026 14_45_29.pdf",
+            "Note Nov 5, 2026 14_36_19.pdf",
+            "Note Nov 6, 2026 14_13_00.pdf",
+            "Note Nov 6, 2026 15_59_11.pdf",
+            "Note Nov 9, 2026 15_52_19.pdf"
+          ],
+          "details": "5 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 35,
+          "has_manifest": true,
+          "unprocessed_pdfs": [],
+          "details": "35 cropped images in class-notes/my-writing/chapter-8/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 34,
+          "total_vocab": 34,
+          "unreconciled_crops": [],
+          "details": "34/34 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "E1_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Chapter_8"
+        }
+      }
+    },
+    "chapter_9": {
+      "chapter": 9,
+      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-9.pdf",
+          "details": "Found PDF (1,908,006 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "READY",
+          "count": 0,
+          "details": "Awaiting extraction from textbook scan"
+        },
+        "B1_class_notes_deposit": {
+          "status": "PENDING_INPUT",
+          "count": 0,
+          "files": [],
+          "details": "No handwriting note PDFs uploaded"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "BLOCKED_BY_NOTES",
+          "crop_count": 0,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "Ready for extraction from class notes"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "PENDING_PREREQUISITES",
+          "timestamps_populated": 0,
+          "total_vocab": 0,
+          "unreconciled_crops": [],
+          "details": "Requires vocabulary extraction"
+        },
+        "D1_notion_sync": {
+          "status": "PENDING_PREREQUISITES",
+          "details": "Awaiting reconciliation"
+        },
+        "E1_anki_export": {
+          "status": "PENDING_TIMESTAMPS",
+          "missing_from_anki": [],
+          "details": "Pending export script execution"
+        }
+      }
+    },
+    "chapter_10": {
+      "chapter": 10,
+      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "vocabulary/book-scans/vocabulary-chapter-10.pdf",
+          "details": "Found PDF (1,963,242 bytes)"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "READY",
+          "count": 0,
+          "details": "Awaiting extraction from textbook scan"
+        },
+        "B1_class_notes_deposit": {
+          "status": "PENDING_INPUT",
+          "count": 0,
+          "files": [],
+          "details": "No handwriting note PDFs uploaded"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "BLOCKED_BY_NOTES",
+          "crop_count": 0,
+          "has_manifest": false,
+          "unprocessed_pdfs": [],
+          "details": "Ready for extraction from class notes"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "PENDING_PREREQUISITES",
+          "timestamps_populated": 0,
+          "total_vocab": 0,
+          "unreconciled_crops": [],
+          "details": "Requires vocabulary extraction"
+        },
+        "D1_notion_sync": {
+          "status": "PENDING_PREREQUISITES",
+          "details": "Awaiting reconciliation"
+        },
+        "E1_anki_export": {
+          "status": "PENDING_TIMESTAMPS",
+          "missing_from_anki": [],
+          "details": "Pending export script execution"
+        }
+      }
+    }
+  }
+}
