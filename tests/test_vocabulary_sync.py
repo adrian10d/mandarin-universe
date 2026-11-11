@@ -65,10 +65,10 @@ class TestVocabularySync(unittest.TestCase):
         )
 
     def test_item_counts(self):
-        # 313 syllabus entries (all chapters 1..8)
-        self.assertEqual(len(self.vocab), 313, "Expected 313 syllabus entries in data/vocabulary.json")
-        # 352 building blocks
-        self.assertEqual(len(self.components), 352, "Expected 352 building block entries in data/components.json")
+        # 343 syllabus entries (all chapters 1..9)
+        self.assertEqual(len(self.vocab), 343, "Expected 343 syllabus entries in data/vocabulary.json")
+        # 399 building blocks
+        self.assertEqual(len(self.components), 399, "Expected 399 building block entries in data/components.json")
 
     def test_anki_card_count_and_correspondence(self):
         learned_syllabus = [

@@ -4477,5 +4477,453 @@
       "哉",
       "車"
     ]
+  },
+  {
+    "character": "茶館",
+    "pinyin": "cháguǎn",
+    "english": "tea house",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8C%B6%E9%A4%A8",
+    "jpg_path": "",
+    "components": [
+      "茶",
+      "館"
+    ]
+  },
+  {
+    "character": "出去",
+    "pinyin": "chūqù",
+    "english": "to go out",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%87%BA%E5%8E%BB",
+    "jpg_path": "",
+    "components": [
+      "出",
+      "去"
+    ]
+  },
+  {
+    "character": "電視",
+    "pinyin": "diànshì",
+    "english": "TV",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9B%BB%E8%A6%96",
+    "jpg_path": "",
+    "components": [
+      "電",
+      "視"
+    ]
+  },
+  {
+    "character": "多久",
+    "pinyin": "duō jiǔ",
+    "english": "how long",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%9A%E4%B9%85",
+    "jpg_path": "",
+    "components": [
+      "多",
+      "久"
+    ]
+  },
+  {
+    "character": "大概",
+    "pinyin": "dàgài",
+    "english": "approximately, about, probably",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%A7%E6%A6%82",
+    "jpg_path": "",
+    "components": [
+      "大",
+      "概"
+    ]
+  },
+  {
+    "character": "帶",
+    "pinyin": "dài",
+    "english": "to take",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B8%B6",
+    "jpg_path": "",
+    "components": [
+      "卌",
+      "冖",
+      "巾"
+    ]
+  },
+  {
+    "character": "打算",
+    "pinyin": "dǎsuàn",
+    "english": "to plan to",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vaux",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%89%93%E7%AE%97",
+    "jpg_path": "",
+    "components": [
+      "打",
+      "算"
+    ]
+  },
+  {
+    "character": "放假",
+    "pinyin": "fàngjià",
+    "english": "to have a holiday",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%BE%E5%81%87",
+    "jpg_path": "",
+    "components": [
+      "放",
+      "假"
+    ]
+  },
+  {
+    "character": "逛",
+    "pinyin": "guàng",
+    "english": "to wander around, to look around",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%80%9B",
+    "jpg_path": "",
+    "components": [
+      "辶",
+      "狂"
+    ]
+  },
+  {
+    "character": "功課",
+    "pinyin": "gōngkè",
+    "english": "homework",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8A%9F%E8%AA%B2",
+    "jpg_path": "",
+    "components": [
+      "功",
+      "課"
+    ]
+  },
+  {
+    "character": "回國",
+    "pinyin": "huíguó",
+    "english": "to return to one's country",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "V-sep",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%9E%E5%9C%8B",
+    "jpg_path": "",
+    "components": [
+      "回",
+      "國"
+    ]
+  },
+  {
+    "character": "號",
+    "pinyin": "hào",
+    "english": "date, day of a month",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%99%9F",
+    "jpg_path": "",
+    "components": [
+      "号",
+      "虎"
+    ]
+  },
+  {
+    "character": "還",
+    "pinyin": "hái",
+    "english": "still, yet",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%82%84",
+    "jpg_path": "",
+    "components": [
+      "辶",
+      "睘"
+    ]
+  },
+  {
+    "character": "建議",
+    "pinyin": "jiànyì",
+    "english": "suggestion",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BB%BA%E8%AD%B0",
+    "jpg_path": "",
+    "components": [
+      "建",
+      "議"
+    ]
+  },
+  {
+    "character": "就",
+    "pinyin": "jiù",
+    "english": "then",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%B1",
+    "jpg_path": "",
+    "components": [
+      "京",
+      "尤"
+    ]
+  },
+  {
+    "character": "決定",
+    "pinyin": "juédìng",
+    "english": "to decide",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vp",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B1%BA%E5%AE%9A",
+    "jpg_path": "",
+    "components": [
+      "決",
+      "定"
+    ]
+  },
+  {
+    "character": "旅行",
+    "pinyin": "lǚxíng",
+    "english": "to travel",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%97%85%E8%A1%8C",
+    "jpg_path": "",
+    "components": [
+      "旅",
+      "行"
+    ]
+  },
+  {
+    "character": "貓空",
+    "pinyin": "Māokōng",
+    "english": "Maokong, name of a must-see place in Taipei to visit for fine tea and scenery",
+    "chapter": 9,
+    "category": "Proper Noun",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B2%93%E7%A9%BA",
+    "jpg_path": "",
+    "components": [
+      "貓",
+      "空"
+    ]
+  },
+  {
+    "character": "女",
+    "pinyin": "nǚ",
+    "english": "girl-, female-",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B3",
+    "jpg_path": "",
+    "components": []
+  },
+  {
+    "character": "臺東",
+    "pinyin": "Táidōng",
+    "english": "Taitung, name of one of the major cities on the southeastern coast of Taiwan",
+    "chapter": 9,
+    "category": "Proper Noun",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%87%BA%E6%9D%B1",
+    "jpg_path": "",
+    "components": [
+      "臺",
+      "東"
+    ]
+  },
+  {
+    "character": "特別",
+    "pinyin": "tèbié",
+    "english": "special",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%89%B9%E5%88%A5",
+    "jpg_path": "",
+    "components": [
+      "特",
+      "別"
+    ]
+  },
+  {
+    "character": "她",
+    "pinyin": "tā",
+    "english": "she, her",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B9",
+    "jpg_path": "",
+    "components": [
+      "女",
+      "也"
+    ]
+  },
+  {
+    "character": "下個星期",
+    "pinyin": "xià ge xīngqí",
+    "english": "next week",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8B%E5%80%8B%E6%98%9F%E6%9C%9F",
+    "jpg_path": "",
+    "components": [
+      "下",
+      "個",
+      "星",
+      "期"
+    ]
+  },
+  {
+    "character": "星期",
+    "pinyin": "xīngqí",
+    "english": "week",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%98%9F%E6%9C%9F",
+    "jpg_path": "",
+    "components": [
+      "星",
+      "期"
+    ]
+  },
+  {
+    "character": "月",
+    "pinyin": "yuè",
+    "english": "month of a year",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%88",
+    "jpg_path": "",
+    "components": []
+  },
+  {
+    "character": "要是",
+    "pinyin": "yàoshì",
+    "english": "if",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Conj",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A6%81%E6%98%AF",
+    "jpg_path": "",
+    "components": [
+      "要",
+      "是"
+    ]
+  },
+  {
+    "character": "夜市",
+    "pinyin": "yèshì",
+    "english": "night market",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%9C%E5%B8%82",
+    "jpg_path": "",
+    "components": [
+      "夜",
+      "市"
+    ]
+  },
+  {
+    "character": "應該",
+    "pinyin": "yīnggāi",
+    "english": "should; ought to",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vaux",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%87%89%E8%A9%B2",
+    "jpg_path": "",
+    "components": [
+      "應",
+      "該"
+    ]
+  },
+  {
+    "character": "影片",
+    "pinyin": "yǐngpiàn",
+    "english": "film",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BD%B1%E7%89%87",
+    "jpg_path": "",
+    "components": [
+      "影",
+      "片"
+    ]
+  },
+  {
+    "character": "有時候",
+    "pinyin": "yǒu shíhòu",
+    "english": "sometimes",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%89%E6%99%82%E5%80%99",
+    "jpg_path": "",
+    "components": [
+      "有",
+      "時",
+      "候"
+    ]
   }
 ]

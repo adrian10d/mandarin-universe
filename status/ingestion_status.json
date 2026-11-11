@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-11T23:16:52.910048",
+  "last_updated": "2026-11-12T00:57:10.760197",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -15,9 +15,9 @@
       9,
       10
     ],
-    "total_vocabulary_items": 665,
-    "syllabus_vocabulary_items": 313,
-    "unlearned_derivatives_items": 352,
+    "total_vocabulary_items": 742,
+    "syllabus_vocabulary_items": 343,
+    "unlearned_derivatives_items": 399,
     "anki_export_present": true
   },
   "chapters": {
@@ -420,7 +420,7 @@
     },
     "chapter_9": {
       "chapter": 9,
-      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "overall_status": "BOOK_SCAN_FIRST_PENDING_HANDWRITING",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -428,9 +428,9 @@
           "details": "Found PDF (1,908,006 bytes)"
         },
         "A2_book_vocab_extraction": {
-          "status": "READY",
-          "count": 0,
-          "details": "Awaiting extraction from textbook scan"
+          "status": "COMPLETED",
+          "count": 30,
+          "details": "30 words in master list"
         },
         "B1_class_notes_deposit": {
           "status": "PENDING_INPUT",
@@ -448,9 +448,9 @@
         "C1_reconciliation_and_timestamps": {
           "status": "PENDING_PREREQUISITES",
           "timestamps_populated": 0,
-          "total_vocab": 0,
+          "total_vocab": 30,
           "unreconciled_crops": [],
-          "details": "Requires vocabulary extraction"
+          "details": "0/30 items have timestamps populated"
         },
         "D1_notion_sync": {
           "status": "PENDING_PREREQUISITES",
