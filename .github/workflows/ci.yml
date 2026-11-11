@@ -19,8 +19,8 @@ jobs:
     - run: pip install -r requirements.txt
     - run: python -m unittest tests/test_pinyin.py
 
-  vocabulary-sync:
-    name: Vocabulary & Anki Deck Sync
+  integration-consistency:
+    name: Integration & Deck Consistency
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
