@@ -92,9 +92,10 @@ To ensure clean history and parallel chapter progression across textbook volumes
   * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>`
   * `engine: <summary>` or `fix(engine): <summary>`
   * `docs: <summary>`
-* **Pull Requests:**
-  * Standardized title: `# Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * Follows the 7-step checklist in `.github/PULL_REQUEST_TEMPLATE.md`.
+* **Issues & Pull Requests:**
+  * **Issues:** High-level milestone tracker (title: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`).
+  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
+  * **Checklist:** The 7-step pre-merge quality checklist lives in `.github/PULL_REQUEST_TEMPLATE.md`, checked off as work completes, and automatically closes the issue on merge (`Closes #{issue_id}`).
 
 ---
 

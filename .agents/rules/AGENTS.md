@@ -66,16 +66,21 @@ Because subagents start with a fresh, isolated context window and **do not** see
 * **Future Books:** Anticipated as either `1-3` or `2-1` (migration managed via dedicated Issue & PR).
 
 ### B. Issue Creation Contract
-Whenever asked to create a chapter ingestion issue (e.g. via `gh issue create`), always follow these rules:
+Issues serve as high-level milestone trackers (never hardcode brittle file paths or micro-task checklists in issue descriptions):
 * **Template:** `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`
 * **Title Format:** `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}` (e.g., `Ingest vocabulary - textbook 1-2 chapter: 9`)
-* **Body:** Use the 7-step functional checklist from the template.
+* **Body:** Clean milestone summary referencing the textbook volume, chapter, and branch.
 * **CLI Command:**
   ```bash
   gh issue create --title "Ingest vocabulary - textbook 1-2 chapter: 9" --template ingest_vocabulary.md
   ```
 
-### C. Branch & Commit Conventions
-* **Branch:** `ingest/{book_id}-ch{chapter_number}` (e.g., `ingest/1-2-ch9`), `data/{topic}`, `engine/{topic}`
-* **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`
-* **Pull Request:** Title matches issue (`Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`) and follows `.github/PULL_REQUEST_TEMPLATE.md`.
+### C. Branch, Draft PR & Commit Lifecycle
+1. **Branch Naming:** `ingest/{book_id}-ch{chapter_number}` (e.g., `ingest/1-2-ch9`), `data/{topic}`, `engine/{topic}`.
+2. **Immediate Draft PR:** As soon as a branch is created and pushed, open a **Draft PR** immediately so the live checklist is visible:
+   ```bash
+   gh pr create --draft --title "Ingest vocabulary - textbook {book_id} chapter: {chapter_number}" --template PULL_REQUEST_TEMPLATE.md
+   ```
+3. **Checklist Ownership:** The 7-step functional checklist lives **strictly in the PR description**, never in the Issue. Progressive commits check off PR steps as stages complete.
+4. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
+5. **Merge Invariant:** When all 7 steps are checked off and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).

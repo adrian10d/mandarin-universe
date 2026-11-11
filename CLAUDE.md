@@ -77,5 +77,7 @@ To ensure clean history and effortless discovery across textbook volumes (`1-1`,
   * `docs: <summary>` — Documentation updates.
 * **Issues & Pull Requests:**
   * Title / Header format: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * Uses the standardized 7-step checklist in `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`.
+  * **Issues:** High-level milestone tracker (volume, chapter, branch). Never hardcodes brittle file paths.
+  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
+  * **7-Step Checklist:** Lives strictly in `.github/PULL_REQUEST_TEMPLATE.md`, checked off as work completes, and automatically closes the issue on merge (`Closes #{issue_id}`).
   * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.
