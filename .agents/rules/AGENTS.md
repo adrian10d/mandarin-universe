@@ -55,3 +55,27 @@ Because subagents start with a fresh, isolated context window and **do not** see
 3. **Concrete Input & Output Paths (from `check_status.py`):** Exact input file paths discovered by `check_status.py` (e.g., `vocabulary/book-scans/vocabulary-chapter-9.pdf` or `class-notes/chapter-8/*.pdf`) and expected target outputs (e.g., `class-notes/my-writing/chapter-8/manifest.json`).
 4. **User Constraints / Overrides:** Any chapter-specific instructions or flags mentioned by the user (e.g., grid profile overrides, dry-run mode, or specific characters to re-crop).
 5. **Expected Return Summary:** Instruct the subagent to return only a compact status summary (counts, output paths, audit pass/fail, and any anomalies) without dumping raw JSON payloads or OCR tables.
+
+---
+
+## 4. Git, Branching, Issue & PR Conventions
+
+### A. Textbook Volume Mapping
+* **Book `1-1`:** Lessons / Chapters 1–5 (Fully ingested)
+* **Book `1-2`:** Lessons / Chapters 6–10 (CURRENT ACTIVE BOOK; Chapters 6–8 ingested, Chapters 9–10 active)
+* **Future Books:** Anticipated as either `1-3` or `2-1` (migration managed via dedicated Issue & PR).
+
+### B. Issue Creation Contract
+Whenever asked to create a chapter ingestion issue (e.g. via `gh issue create`), always follow these rules:
+* **Template:** `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`
+* **Title Format:** `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}` (e.g., `Ingest vocabulary - textbook 1-2 chapter: 9`)
+* **Body:** Use the 7-step functional checklist from the template.
+* **CLI Command:**
+  ```bash
+  gh issue create --title "Ingest vocabulary - textbook 1-2 chapter: 9" --template ingest_vocabulary.md
+  ```
+
+### C. Branch & Commit Conventions
+* **Branch:** `ingest/{book_id}-ch{chapter_number}` (e.g., `ingest/1-2-ch9`), `data/{topic}`, `engine/{topic}`
+* **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`
+* **Pull Request:** Title matches issue (`Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`) and follows `.github/PULL_REQUEST_TEMPLATE.md`.
