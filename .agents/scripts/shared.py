@@ -74,6 +74,7 @@ ANKI_IMPORT_FILE = ANKI_TSV
 
 STATUS_DIR = os.path.join(WORKSPACE_ROOT, "status")
 STATUS_JSON_PATH = os.path.join(STATUS_DIR, "ingestion_status.json")
+LEDGER_JSON = os.path.join(STATUS_DIR, "ledger.json")
 
 DATA_SOURCE_ID = os.environ.get("NOTION_DATA_SOURCE_ID", "3e9ce150-ad87-80a9-830f-000b635afc70")
 
