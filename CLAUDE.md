@@ -79,5 +79,5 @@ To ensure clean history and effortless discovery across textbook volumes (`1-1`,
   * Title / Header format: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
   * **Issues:** High-level tracker linking to live branch URL. No brittle file paths or arbitrary headers.
   * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
-  * **Unified Ingestion Table:** The PR body contains a single unified table (no repeated checklists): Step 1 sets the bold goal number (`{N}`), Steps 2–5 track intermediate `x/y` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). `Closes #{issue_id}`.
+  * **Aligned Ingestion Checklist:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
   * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.

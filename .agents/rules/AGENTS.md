@@ -86,10 +86,10 @@ Issues serve as high-level milestone trackers (never hardcode brittle file paths
    ```bash
    gh pr create --draft --title "Ingest vocabulary - textbook {book_id} chapter: {chapter_number}" --template PULL_REQUEST_TEMPLATE.md
    ```
-3. **Unified Ingestion Progress Table:** 
-   * Combines progress tracking and verification checklist into a single unified table (no repeated checklists).
-   * **Stage 1 (Textbook Vocab count)** is bolded in `Progress` as the benchmark target goal (e.g., **30**).
-   * **Stages 2–5** track intermediate states using `x/y` where $y$ is the extracted count (e.g., `0/30`, `15/30`, `30/30`).
+3. **Aligned Ingestion Checklist:** 
+   * Uses GitHub's native task list (`- [ ]` / `- [x]`) so GitHub displays the live `x of 7 tasks` progress bar in the PR header and issue timeline.
+   * **Stage 1 (Textbook Vocab count)** establishes the bold benchmark target goal (e.g., `**30** extracted`).
+   * **Stages 2–5** track intermediate states using fixed-width tags `` ` 0/30 ` `` where $30$ is the extracted count.
    * **Correct Sequence:** Vocab (1) $\rightarrow$ Handwriting Crops (2) $\rightarrow$ Date Reconciliation (3) $\rightarrow$ Anki Export (4) $\rightarrow$ Notion Cloud Sync (5) $\rightarrow$ Database Audit (6) $\rightarrow$ Status Dashboard (7). Anki export is local and depends strictly on dates (Step 3); the Database Audit verifies Notion cloud state after Notion sync (Step 5).
 4. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
 5. **Merge Invariant:** When all 7 stages show `[x]` and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).

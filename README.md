@@ -95,7 +95,7 @@ To ensure clean history and parallel chapter progression across textbook volumes
 * **Issues & Pull Requests:**
   * **Issues:** High-level tracker linking to live branch URL (title: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`).
   * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
-  * **Unified Ingestion Table:** The PR body contains a single unified table (no repeated checklists): Step 1 sets the bold goal number (`{N}`), Steps 2–5 track intermediate `x/y` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). `Closes #{issue_id}`.
+  * **Aligned Ingestion Checklist:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
 
 ---
 
