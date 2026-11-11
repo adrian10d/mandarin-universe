@@ -66,10 +66,15 @@ Because subagents start with a fresh, isolated context window and **do not** see
 * **Future Books:** Anticipated as either `1-3` or `2-1` (migration managed via dedicated Issue & PR).
 
 ### B. Issue Creation Contract
-Issues serve as high-level milestone trackers (never hardcode brittle file paths or micro-task checklists in issue descriptions):
+Issues serve as high-level milestone trackers (never hardcode brittle file paths, arbitrary "milestone" headers, or micro-task checklists in issue descriptions):
 * **Template:** `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`
 * **Title Format:** `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}` (e.g., `Ingest vocabulary - textbook 1-2 chapter: 9`)
-* **Body:** Clean milestone summary referencing the textbook volume, chapter, and branch.
+* **Body Format:** Minimalist tracker linking to the live branch URL:
+  ```markdown
+  Ingestion tracker for **Textbook {book_id}, Chapter {chapter_number}**.
+
+  * **Branch:** [ingest/{book_id}-ch{chapter_number}](https://github.com/adrian10d/mandarin-universe/tree/ingest/{book_id}-ch{chapter_number})
+  ```
 * **CLI Command:**
   ```bash
   gh issue create --title "Ingest vocabulary - textbook 1-2 chapter: 9" --template ingest_vocabulary.md
@@ -77,10 +82,13 @@ Issues serve as high-level milestone trackers (never hardcode brittle file paths
 
 ### C. Branch, Draft PR & Commit Lifecycle
 1. **Branch Naming:** `ingest/{book_id}-ch{chapter_number}` (e.g., `ingest/1-2-ch9`), `data/{topic}`, `engine/{topic}`.
-2. **Immediate Draft PR:** As soon as a branch is created and pushed, open a **Draft PR** immediately so the live checklist is visible:
+2. **Immediate Draft PR:** As soon as a branch is created and pushed, open a **Draft PR** immediately so progress is visible:
    ```bash
    gh pr create --draft --title "Ingest vocabulary - textbook {book_id} chapter: {chapter_number}" --template PULL_REQUEST_TEMPLATE.md
    ```
-3. **Checklist Ownership:** The 7-step functional checklist lives **strictly in the PR description**, never in the Issue. Progressive commits check off PR steps as stages complete.
+3. **PR Progress Table & Verification Checklist:** 
+   * The PR description contains a readable **Ingestion Progress Table** tracking intermediate states (e.g. handwriting crops `k / N`, reconciled dates `k / N`).
+   * The **Textbook Vocab extraction count (Track A)** sets the benchmark target goal for the entire chapter (e.g., **30 words (Goal)**).
+   * The official 7-step pre-merge verification checklist lives directly below the table with `Closes #{issue_id}`.
 4. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
 5. **Merge Invariant:** When all 7 steps are checked off and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).

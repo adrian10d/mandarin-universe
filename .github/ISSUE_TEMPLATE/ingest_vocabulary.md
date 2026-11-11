@@ -6,7 +6,6 @@ labels: ''
 assignees: ''
 ---
 
-## Milestone
-Ingest vocabulary and handwriting practice for **Textbook {book_id}, Chapter {chapter_number}**.
+Ingestion tracker for **Textbook {book_id}, Chapter {chapter_number}**.
 
-* **Branch:** `ingest/{book_id}-ch{chapter_number}`
+* **Branch:** [ingest/{book_id}-ch{chapter_number}](https://github.com/adrian10d/mandarin-universe/tree/ingest/{book_id}-ch{chapter_number})
