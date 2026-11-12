@@ -162,7 +162,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=你好",
     "timestamp": "2026-09-09",
     "jpg_path": "",
-    "components": []
+    "components": [
+      "你",
+      "好"
+    ]
   },
   {
     "character": "你們",
@@ -544,7 +547,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=哪國",
     "timestamp": "2026-09-11",
     "jpg_path": "",
-    "components": []
+    "components": [
+      "哪",
+      "國"
+    ]
   },
   {
     "character": "哪",
@@ -1279,7 +1285,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=棒球",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/棒球.jpg",
-    "components": []
+    "components": [
+      "棒",
+      "球"
+    ]
   },
   {
     "character": "打",
@@ -1291,7 +1300,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=打",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/打.jpg",
-    "components": []
+    "components": [
+      "扌",
+      "丁"
+    ]
   },
   {
     "character": "和",
@@ -1303,7 +1315,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=和",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/和.jpg",
-    "components": []
+    "components": [
+      "禾",
+      "口"
+    ]
   },
   {
     "character": "籃球",
@@ -1315,7 +1330,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=籃球",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/籃球.jpg",
-    "components": []
+    "components": [
+      "籃",
+      "球"
+    ]
   },
   {
     "character": "踢",
@@ -1327,7 +1345,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=踢",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/踢.jpg",
-    "components": []
+    "components": [
+      "足",
+      "易"
+    ]
   },
   {
     "character": "聽",
@@ -1339,7 +1360,14 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=聽",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/聽.jpg",
-    "components": []
+    "components": [
+      "耳",
+      "王",
+      "十",
+      "罒",
+      "一",
+      "心"
+    ]
   },
   {
     "character": "網球",
@@ -1351,7 +1379,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=網球",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/網球.jpg",
-    "components": []
+    "components": [
+      "網",
+      "球"
+    ]
   },
   {
     "character": "游泳",
@@ -1363,7 +1394,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=游泳",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/游泳.jpg",
-    "components": []
+    "components": [
+      "游",
+      "泳"
+    ]
   },
   {
     "character": "運動",
@@ -1375,7 +1409,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=運動",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/運動.jpg",
-    "components": []
+    "components": [
+      "運",
+      "動"
+    ]
   },
   {
     "character": "音樂",
@@ -1387,7 +1424,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=音樂",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/音樂.jpg",
-    "components": []
+    "components": [
+      "音",
+      "樂"
+    ]
   },
   {
     "character": "週末",
@@ -1399,7 +1439,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=週末",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/週末.jpg",
-    "components": []
+    "components": [
+      "週",
+      "末"
+    ]
   },
   {
     "character": "做什麼",
@@ -1411,7 +1454,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=做什麼",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/做什麼.jpg",
-    "components": []
+    "components": [
+      "做",
+      "什",
+      "麼"
+    ]
   },
   {
     "character": "足球",
@@ -1423,7 +1470,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=足球",
     "timestamp": "2026-09-23",
     "jpg_path": "class-notes/my-writing/chapter-3/足球.jpg",
-    "components": []
+    "components": [
+      "足",
+      "球"
+    ]
   },
   {
     "character": "常",
@@ -1435,7 +1485,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=常",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/常.jpg",
-    "components": []
+    "components": [
+      "尚",
+      "巾"
+    ]
   },
   {
     "character": "好啊",
@@ -1447,7 +1500,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=好啊",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/好啊.jpg",
-    "components": []
+    "components": [
+      "好",
+      "啊"
+    ]
   },
   {
     "character": "好不好",
@@ -1459,7 +1515,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=好不好",
     "timestamp": "2026-09-24",
     "jpg_path": "",
-    "components": []
+    "components": [
+      "好",
+      "不"
+    ]
   },
   {
     "character": "好玩",
@@ -1471,7 +1530,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=好玩",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/好玩.jpg",
-    "components": []
+    "components": [
+      "好",
+      "玩"
+    ]
   },
   {
     "character": "覺得",
@@ -1483,7 +1545,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=覺得",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/覺得.jpg",
-    "components": []
+    "components": [
+      "覺",
+      "得"
+    ]
   },
   {
     "character": "今天",
@@ -1495,7 +1560,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=今天",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/今天.jpg",
-    "components": []
+    "components": [
+      "今",
+      "天"
+    ]
   },
   {
     "character": "明天",
@@ -1507,7 +1575,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=明天",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/明天.jpg",
-    "components": []
+    "components": [
+      "明",
+      "天"
+    ]
   },
   {
     "character": "去",
@@ -1519,7 +1590,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=去",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/去.jpg",
-    "components": []
+    "components": [
+      "土",
+      "厶"
+    ]
   },
   {
     "character": "晚上",
@@ -1531,7 +1605,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=晚上",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/晚上.jpg",
-    "components": []
+    "components": [
+      "晚",
+      "上"
+    ]
   },
   {
     "character": "也",
@@ -1555,7 +1632,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=怎麼樣",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/怎麼樣.jpg",
-    "components": []
+    "components": [
+      "怎",
+      "麼",
+      "樣"
+    ]
   },
   {
     "character": "早上",
@@ -1567,7 +1648,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=早上",
     "timestamp": "2026-09-24",
     "jpg_path": "class-notes/my-writing/chapter-3/早上.jpg",
-    "components": []
+    "components": [
+      "早",
+      "上"
+    ]
   },
   {
     "character": "白如玉",
@@ -1579,7 +1663,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=白如玉",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/白如玉.jpg",
-    "components": []
+    "components": [
+      "白",
+      "如",
+      "玉"
+    ]
   },
   {
     "character": "吃",
@@ -1591,7 +1679,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=吃",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/吃.jpg",
-    "components": []
+    "components": [
+      "口",
+      "乞"
+    ]
   },
   {
     "character": "電影",
@@ -1603,7 +1694,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=電影",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/電影.jpg",
-    "components": []
+    "components": [
+      "電",
+      "影"
+    ]
   },
   {
     "character": "還是",
@@ -1615,7 +1709,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=還是",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/還是.jpg",
-    "components": []
+    "components": [
+      "還",
+      "是"
+    ]
   },
   {
     "character": "看",
@@ -1626,7 +1723,10 @@
     "category": "Vocabulary",
     "timestamp": "2026-09-29",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=看",
-    "components": [],
+    "components": [
+      "手",
+      "目"
+    ],
     "jpg_path": "class-notes/my-writing/chapter-3/看.jpg"
   },
   {
@@ -1639,7 +1739,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=妳",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/妳.jpg",
-    "components": []
+    "components": [
+      "女",
+      "尔"
+    ]
   },
   {
     "character": "晚飯",
@@ -1651,7 +1754,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=晚飯",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/晚飯.jpg",
-    "components": []
+    "components": [
+      "晚",
+      "飯"
+    ]
   },
   {
     "character": "想",
@@ -1663,7 +1769,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=想",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/想.jpg",
-    "components": []
+    "components": [
+      "相",
+      "心"
+    ]
   },
   {
     "character": "學",
@@ -1675,7 +1784,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=學",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/學.jpg",
-    "components": []
+    "components": [
+      "冖",
+      "子"
+    ]
   },
   {
     "character": "中文",
@@ -1687,7 +1799,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=中文",
     "timestamp": "2026-09-29",
     "jpg_path": "class-notes/my-writing/chapter-3/中文.jpg",
-    "components": []
+    "components": [
+      "中",
+      "文"
+    ]
   },
   {
     "character": "啊",
@@ -1699,7 +1814,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=啊",
     "timestamp": "2026-10-01",
     "jpg_path": "",
-    "components": []
+    "components": [
+      "口",
+      "阿"
+    ]
   },
   {
     "character": "吧",
@@ -1711,7 +1829,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=吧",
     "timestamp": "2026-10-01",
     "jpg_path": "class-notes/my-writing/chapter-3/吧.jpg",
-    "components": []
+    "components": [
+      "口",
+      "巴"
+    ]
   },
   {
     "character": "菜",
@@ -1723,7 +1844,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=菜",
     "timestamp": "2026-10-01",
     "jpg_path": "class-notes/my-writing/chapter-3/菜.jpg",
-    "components": []
+    "components": [
+      "艹",
+      "采"
+    ]
   },
   {
     "character": "可以",
@@ -1735,7 +1859,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=可以",
     "timestamp": "2026-10-01",
     "jpg_path": "class-notes/my-writing/chapter-3/可以.jpg",
-    "components": []
+    "components": [
+      "可",
+      "以"
+    ]
   },
   {
     "character": "越南",
@@ -1747,7 +1874,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=越南",
     "timestamp": "2026-10-01",
     "jpg_path": "class-notes/my-writing/chapter-3/越南.jpg",
-    "components": []
+    "components": [
+      "越",
+      "南"
+    ]
   },
   {
     "character": "一起",
@@ -1759,7 +1889,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=一起",
     "timestamp": "2026-10-01",
     "jpg_path": "class-notes/my-writing/chapter-3/一起.jpg",
-    "components": []
+    "components": [
+      "一",
+      "起"
+    ]
   },
   {
     "character": "包子",
@@ -1786,7 +1919,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9D%AF",
     "timestamp": "2026-10-05",
     "jpg_path": "class-notes/my-writing/chapter-4/杯.jpg",
-    "components": []
+    "components": [
+      "木",
+      "不"
+    ]
   },
   {
     "character": "多少",
@@ -1828,7 +1964,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B2%B7",
     "timestamp": "2026-10-05",
     "jpg_path": "class-notes/my-writing/chapter-4/買.jpg",
-    "components": []
+    "components": [
+      "罒",
+      "貝"
+    ]
   },
   {
     "character": "錢",
@@ -1840,7 +1979,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%8C%A2",
     "timestamp": "2026-10-05",
     "jpg_path": "class-notes/my-writing/chapter-4/錢.jpg",
-    "components": []
+    "components": [
+      "釒",
+      "戔"
+    ]
   },
   {
     "character": "熱",
@@ -1852,7 +1994,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%86%B1",
     "timestamp": "2026-10-05",
     "jpg_path": "class-notes/my-writing/chapter-4/熱.jpg",
-    "components": []
+    "components": [
+      "埶",
+      "灬"
+    ]
   },
   {
     "character": "現在",
@@ -1921,7 +2066,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B9%AB",
     "timestamp": "2026-10-06",
     "jpg_path": "class-notes/my-writing/chapter-4/幫.jpg",
-    "components": []
+    "components": [
+      "封",
+      "帛"
+    ]
   },
   {
     "character": "百",
@@ -1957,7 +2105,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A1%8A",
     "timestamp": "2026-10-06",
     "jpg_path": "class-notes/my-writing/chapter-4/塊.jpg",
-    "components": []
+    "components": [
+      "土",
+      "鬼"
+    ]
   },
   {
     "character": "內用",
@@ -2014,7 +2165,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B2%B4",
     "timestamp": "2026-10-07",
     "jpg_path": "class-notes/my-writing/chapter-4/貴.jpg",
-    "components": []
+    "components": [
+      "中",
+      "一",
+      "貝"
+    ]
   },
   {
     "character": "舊",
@@ -2026,7 +2181,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%88%8A",
     "timestamp": "2026-10-07",
     "jpg_path": "class-notes/my-writing/chapter-4/舊.jpg",
-    "components": []
+    "components": [
+      "雈",
+      "臼"
+    ]
   },
   {
     "character": "那",
@@ -2107,7 +2265,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%90%AC",
     "timestamp": "2026-10-07",
     "jpg_path": "class-notes/my-writing/chapter-4/萬.jpg",
-    "components": []
+    "components": [
+      "艹",
+      "禺"
+    ]
   },
   {
     "character": "新",
@@ -2119,7 +2280,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%96%B0",
     "timestamp": "2026-10-07",
     "jpg_path": "class-notes/my-writing/chapter-4/新.jpg",
-    "components": []
+    "components": [
+      "亲",
+      "斤"
+    ]
   },
   {
     "character": "支",
@@ -2131,7 +2295,10 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%AF",
     "timestamp": "2026-10-07",
     "jpg_path": "class-notes/my-writing/chapter-4/支.jpg",
-    "components": []
+    "components": [
+      "十",
+      "又"
+    ]
   },
   {
     "character": "種",
@@ -2187,7 +2354,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B3%A3",
     "timestamp": "2026-10-08",
     "jpg_path": "class-notes/my-writing/chapter-4/賣.jpg",
-    "components": []
+    "components": [
+      "士",
+      "罒",
+      "貝"
+    ]
   },
   {
     "character": "能",
@@ -2199,7 +2370,11 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%83%BD",
     "timestamp": "2026-10-08",
     "jpg_path": "class-notes/my-writing/chapter-4/能.jpg",
-    "components": []
+    "components": [
+      "厶",
+      "⺼",
+      "匕"
+    ]
   },
   {
     "character": "上網",

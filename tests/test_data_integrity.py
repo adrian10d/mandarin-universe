@@ -29,6 +29,7 @@ class TestDataIntegrity(unittest.TestCase):
     ATOMIC_BASE_CHARS = {
         "一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
         "兩", "百", "千", "人", "大", "小", "不", "我", "也", "幾",
+        "山", "又",
     }
     IDC_CHARS = set("⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻？")
 
