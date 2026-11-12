@@ -10,3 +10,8 @@ Closes #{issue_number}
 - [ ] **5. Notion Cloud Sync:** ` 0/{N} ` uploaded — safe 10-item batch sync
 - [ ] **6. Database Integrity Audit:** `0 errors` — verified via `audit_database.py`
 - [ ] **7. Status Dashboard:** live Notion status page updated
+
+---
+
+### Additional Changes (Engine, Tooling, Skills & Documentation)
+<!-- MANDATORY: If this branch contains changes beyond chapter vocabulary ingestion (e.g. engine scripts, specialist subagents, CI tests, skills, rules), summarize them here. If purely chapter ingestion, write 'None'. -->

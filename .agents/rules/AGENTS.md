@@ -91,5 +91,7 @@ Issues serve as high-level milestone trackers (never hardcode brittle file paths
    * **Stage 1 (Textbook Vocab count)** establishes the bold benchmark target goal (e.g., `**30** extracted`).
    * **Stages 2–5** track intermediate states using fixed-width tags `` ` 0/30 ` `` where $30$ is the extracted count.
    * **Correct Sequence:** Vocab (1) $\rightarrow$ Handwriting Crops (2) $\rightarrow$ Date Reconciliation (3) $\rightarrow$ Anki Export (4) $\rightarrow$ Notion Cloud Sync (5) $\rightarrow$ Database Audit (6) $\rightarrow$ Status Dashboard (7). Anki export is local and depends strictly on dates (Step 3); the Database Audit verifies Notion cloud state after Notion sync (Step 5).
-4. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
-5. **Merge Invariant:** When all 7 stages show `[x]` and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).
+4. **Mandatory Non-Ingestion Changes Section in PRs:**
+   * Whenever an ingestion PR branch contains commits or changes beyond what the title/branch suggests (i.e. outside pure chapter vocabulary ingestion—such as engine scripts, specialist subagents, CI verification workflows, skill enhancements, or documentation/rules updates), the PR description **must always** document those additional changes under `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Never leave engine, tooling, or architectural changes undocumented in an ingestion PR.
+5. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
+6. **Merge Invariant:** When all 7 stages show `[x]`, any additional changes are documented, and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).
