@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-12T00:57:10.760197",
+  "last_updated": "2026-11-12T19:03:41.045816",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -420,7 +420,7 @@
     },
     "chapter_9": {
       "chapter": 9,
-      "overall_status": "BOOK_SCAN_FIRST_PENDING_HANDWRITING",
+      "overall_status": "READY_FOR_RECONCILIATION",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -433,28 +433,46 @@
           "details": "30 words in master list"
         },
         "B1_class_notes_deposit": {
-          "status": "PENDING_INPUT",
-          "count": 0,
-          "files": [],
-          "details": "No handwriting note PDFs uploaded"
+          "status": "COMPLETED",
+          "count": 2,
+          "files": [
+            "Note Nov 11, 2026 15_56_53.pdf",
+            "Note Nov 12, 2026 14_28_42.pdf"
+          ],
+          "details": "2 note PDF(s) deposited"
         },
         "B2_handwriting_grid_extraction": {
-          "status": "BLOCKED_BY_NOTES",
-          "crop_count": 0,
-          "has_manifest": false,
+          "status": "COMPLETED",
+          "crop_count": 15,
+          "has_manifest": true,
           "unprocessed_pdfs": [],
-          "details": "Ready for extraction from class notes"
+          "details": "15 cropped images in class-notes/my-writing/chapter-9/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "PENDING_PREREQUISITES",
+          "status": "READY",
           "timestamps_populated": 0,
           "total_vocab": 30,
-          "unreconciled_crops": [],
-          "details": "0/30 items have timestamps populated"
+          "unreconciled_crops": [
+            "出去",
+            "電視",
+            "多久",
+            "大概",
+            "打算",
+            "放假",
+            "功課",
+            "回國",
+            "旅行",
+            "臺東",
+            "下個星期",
+            "星期",
+            "影片",
+            "有時候"
+          ],
+          "details": "0/30 items have timestamps; 14 new crop(s) ready to reconcile"
         },
         "D1_notion_sync": {
-          "status": "PENDING_PREREQUISITES",
-          "details": "Awaiting reconciliation"
+          "status": "READY",
+          "details": "Awaiting reconciliation & Notion upload for 14 new crop(s)"
         },
         "E1_anki_export": {
           "status": "PENDING_TIMESTAMPS",
