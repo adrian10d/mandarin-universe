@@ -9,7 +9,7 @@ Whenever referring to pipeline stages, tasks, or skills (in user responses, plan
 * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, currently Track B: `TASK_B1`–`TASK_B7`)
 * **`notion-sync`** — Vocabulary–Handwriting Reconciliation & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`)
 * **`anki-export`** — Anki 4-Column TSV Flashcard Export & Numbered Pinyin Conversion (`.agents/skills/anki-export/SKILL.md`, currently Track E: `TASK_E1`–`TASK_E4`)
-* **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`)
+* **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`)
 
 ---
 
@@ -18,7 +18,7 @@ Whenever referring to pipeline stages, tasks, or skills (in user responses, plan
 To prevent the main conversation context from bloating and compacting during pipeline runs:
 
 1. **The Main Agent is Strictly the Big-Picture Orchestrator:**
-   * In the main conversation, only read `.agents/skills/pipeline-status/SKILL.md` and run `.agents/skills/pipeline-status/scripts/check_status.py`.
+   * In the main conversation, only read `.agents/skills/pipeline-status/SKILL.md` and run `.agents/skills/pipeline-status/scripts/check_status.py`, or coordinate interactive user hook confirmation for Track F quiz prep.
    * **Do NOT** read `textbook-vocab/SKILL.md`, `handwriting-crop/SKILL.md`, `notion-sync/SKILL.md`, or `anki-export/SKILL.md` in the main agent, unless the user explicitly asks to edit or audit those skill files themselves.
    * **Do NOT** load textbook scan PDFs, cropped handwriting images, `data/vocabulary.json`, `mcp_*.json` batch payloads, or Notion MCP create/update responses into the main agent's context.
 
@@ -44,7 +44,7 @@ To prevent the main conversation context from bloating and compacting during pip
 | **`handwriting-crop`**: Handwriting Practice PDF Cropping & Grid Normalization (Track B) | `handwriting-cropper` | `"flash"` *(use `"pro"` only if visual grid calibration on a new layout is needed)* | `"haiku"` *(or `"sonnet"` for calibration)* | `extract_handwriting.py` handles 600 DPI rasterization, 70px padding, and 380px resize deterministically; upgrade only when visually debugging stroke clipping. |
 | **`notion-sync`**: Vocabulary–Handwriting Reconciliation & Notion Cloud Batch Sync (Tracks C & D) | `notion-syncer` | `"flash"` | `"haiku"` | `reconcile_and_batch.py` pre-builds deterministic JSON payloads; the subagent performs mechanical 10-item batch MCP calls and runs `audit_database.py`. |
 | **`anki-export`**: Anki 4-Column TSV Export & Numbered Pinyin Conversion (Track E) | `anki-exporter` | `"flash_lite"` *(or `"flash"`)* | `"haiku"` | Purely deterministic execution of `generate_anki_import.py` and output verification. |
-| **`quiz-prep`**: Handwriting Quiz Practice Sheet Generation (Track F) | *Main Agent* *(interactive HTML hook editor)* | `"flash"` *(or `"pro"` if whiteboard handwriting is cursive)* | `"sonnet"` | Requires an interactive HTML widget confirmation turn with the user before `generate_quiz_pdf.py` renders the vector PDF. |
+| **`quiz-prep`**: Handwriting Quiz Mental Hook Drafting & Semantic Grouping (Track F: `TASK_F2`) | `quiz-hook-drafter` | `"flash"` *(or `"pro"` for complex semantic nuance)* | `"haiku"` *(or `"sonnet"`)* | Inspects known vocabulary and drafts super-short 1–3 word mental hooks and stroke-ordered groups in `scratch/quiz_spec.json`; Main Agent handles interactive HTML widget confirmation and final vector PDF render. |
 
 ### B. Mandatory Handoff Payload (Subagent Prompt Contract)
 

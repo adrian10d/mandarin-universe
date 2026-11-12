@@ -95,7 +95,7 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 ### Track F: Handwriting Quiz Practice Sheet Pipeline ([`quiz-prep`](../../quiz-prep/SKILL.md))
 
 * **`TASK_F1_QUIZ_WORD_LOOKUP`** — Extracts target quiz words from classroom whiteboard photos or lists and builds `scratch/quiz_spec.json` via `.agents/skills/quiz-prep/scripts/lookup_quiz_words.py`.
-* **`TASK_F2_QUIZ_GROUPING_AND_HOOK_DRAFT`** — Groups words by meaning or shared radical/character, sorts by ascending `total_strokes`, and drafts Hanzi-free mental hooks.
+* **`TASK_F2_QUIZ_GROUPING_AND_HOOK_DRAFT`** — Delegated to `quiz-hook-drafter` subagent to anchor words against previously learned vocabulary, cluster into semantic/radical groups, sort by ascending `total_strokes`, and draft super-short (1–3 word, zero Hanzi) mental hooks.
 * **`TASK_F3_INLINE_WIDGET_HOOK_CONFIRMATION`** — Presents the interactive HTML mental hook editor (`generate_quiz_pdf.py --emit-widget-html`).
 * **`TASK_F4_VECTOR_QUIZ_PDF_GENERATION`** — Renders the 100% vector Notability practice PDF (`quizes/chapter {N} quiz {M}.pdf`) via `.agents/skills/quiz-prep/scripts/generate_quiz_pdf.py`.
 
