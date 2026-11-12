@@ -4479,18 +4479,78 @@
     ]
   },
   {
-    "character": "茶館",
-    "pinyin": "cháguǎn",
-    "english": "tea house",
+    "character": "電視",
+    "pinyin": "diànshì",
+    "english": "TV",
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8C%B6%E9%A4%A8",
-    "jpg_path": "",
+    "timestamp": "2026-11-11",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9B%BB%E8%A6%96",
+    "jpg_path": "class-notes/my-writing/chapter-9/電視.jpg",
     "components": [
-      "茶",
-      "館"
+      "電",
+      "視"
+    ]
+  },
+  {
+    "character": "功課",
+    "pinyin": "gōngkè",
+    "english": "homework",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "2026-11-11",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8A%9F%E8%AA%B2",
+    "jpg_path": "class-notes/my-writing/chapter-9/功課.jpg",
+    "components": [
+      "功",
+      "課"
+    ]
+  },
+  {
+    "character": "臺東",
+    "pinyin": "Táidōng",
+    "english": "Taitung, name of one of the major cities on the southeastern coast of Taiwan",
+    "chapter": 9,
+    "category": "Proper Noun",
+    "part_of_speech": "",
+    "timestamp": "2026-11-11",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%87%BA%E6%9D%B1",
+    "jpg_path": "class-notes/my-writing/chapter-9/臺東.jpg",
+    "components": [
+      "臺",
+      "東"
+    ]
+  },
+  {
+    "character": "星期",
+    "pinyin": "xīngqí",
+    "english": "week",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "2026-11-11",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%98%9F%E6%9C%9F",
+    "jpg_path": "class-notes/my-writing/chapter-9/星期.jpg",
+    "components": [
+      "星",
+      "期"
+    ]
+  },
+  {
+    "character": "影片",
+    "pinyin": "yǐngpiàn",
+    "english": "film",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "2026-11-11",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BD%B1%E7%89%87",
+    "jpg_path": "class-notes/my-writing/chapter-9/影片.jpg",
+    "components": [
+      "影",
+      "片"
     ]
   },
   {
@@ -4500,27 +4560,12 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Vi",
-    "timestamp": "",
+    "timestamp": "2026-11-12",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%87%BA%E5%8E%BB",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/出去.jpg",
     "components": [
       "出",
       "去"
-    ]
-  },
-  {
-    "character": "電視",
-    "pinyin": "diànshì",
-    "english": "TV",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9B%BB%E8%A6%96",
-    "jpg_path": "",
-    "components": [
-      "電",
-      "視"
     ]
   },
   {
@@ -4530,9 +4575,9 @@
     "chapter": 9,
     "category": "Phrases",
     "part_of_speech": "",
-    "timestamp": "",
+    "timestamp": "2026-11-12",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%9A%E4%B9%85",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/多久.jpg",
     "components": [
       "多",
       "久"
@@ -4545,12 +4590,120 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Adv",
-    "timestamp": "",
+    "timestamp": "2026-11-12",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%A7%E6%A6%82",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/大概.jpg",
     "components": [
       "大",
       "概"
+    ]
+  },
+  {
+    "character": "打算",
+    "pinyin": "dǎsuàn",
+    "english": "to plan to",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vaux",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%89%93%E7%AE%97",
+    "jpg_path": "class-notes/my-writing/chapter-9/打算.jpg",
+    "components": [
+      "打",
+      "算"
+    ]
+  },
+  {
+    "character": "放假",
+    "pinyin": "fàngjià",
+    "english": "to have a holiday",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%BE%E5%81%87",
+    "jpg_path": "class-notes/my-writing/chapter-9/放假.jpg",
+    "components": [
+      "放",
+      "假"
+    ]
+  },
+  {
+    "character": "回國",
+    "pinyin": "huíguó",
+    "english": "to return to one's country",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "V-sep",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%9E%E5%9C%8B",
+    "jpg_path": "class-notes/my-writing/chapter-9/回國.jpg",
+    "components": [
+      "回",
+      "國"
+    ]
+  },
+  {
+    "character": "旅行",
+    "pinyin": "lǚxíng",
+    "english": "to travel",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%97%85%E8%A1%8C",
+    "jpg_path": "class-notes/my-writing/chapter-9/旅行.jpg",
+    "components": [
+      "旅",
+      "行"
+    ]
+  },
+  {
+    "character": "下個星期",
+    "pinyin": "xià ge xīngqí",
+    "english": "next week",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8B%E5%80%8B%E6%98%9F%E6%9C%9F",
+    "jpg_path": "class-notes/my-writing/chapter-9/下個星期.jpg",
+    "components": [
+      "下",
+      "個",
+      "星",
+      "期"
+    ]
+  },
+  {
+    "character": "有時候",
+    "pinyin": "yǒu shíhòu",
+    "english": "sometimes",
+    "chapter": 9,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%89%E6%99%82%E5%80%99",
+    "jpg_path": "class-notes/my-writing/chapter-9/有時候.jpg",
+    "components": [
+      "有",
+      "時",
+      "候"
+    ]
+  },
+  {
+    "character": "茶館",
+    "pinyin": "cháguǎn",
+    "english": "tea house",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8C%B6%E9%A4%A8",
+    "jpg_path": "",
+    "components": [
+      "茶",
+      "館"
     ]
   },
   {
@@ -4570,36 +4723,6 @@
     ]
   },
   {
-    "character": "打算",
-    "pinyin": "dǎsuàn",
-    "english": "to plan to",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "Vaux",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%89%93%E7%AE%97",
-    "jpg_path": "",
-    "components": [
-      "打",
-      "算"
-    ]
-  },
-  {
-    "character": "放假",
-    "pinyin": "fàngjià",
-    "english": "to have a holiday",
-    "chapter": 9,
-    "category": "Phrases",
-    "part_of_speech": "",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%BE%E5%81%87",
-    "jpg_path": "",
-    "components": [
-      "放",
-      "假"
-    ]
-  },
-  {
     "character": "逛",
     "pinyin": "guàng",
     "english": "to wander around, to look around",
@@ -4612,36 +4735,6 @@
     "components": [
       "辶",
       "狂"
-    ]
-  },
-  {
-    "character": "功課",
-    "pinyin": "gōngkè",
-    "english": "homework",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8A%9F%E8%AA%B2",
-    "jpg_path": "",
-    "components": [
-      "功",
-      "課"
-    ]
-  },
-  {
-    "character": "回國",
-    "pinyin": "huíguó",
-    "english": "to return to one's country",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "V-sep",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%9E%E5%9C%8B",
-    "jpg_path": "",
-    "components": [
-      "回",
-      "國"
     ]
   },
   {
@@ -4720,21 +4813,6 @@
     ]
   },
   {
-    "character": "旅行",
-    "pinyin": "lǚxíng",
-    "english": "to travel",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "Vi",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%97%85%E8%A1%8C",
-    "jpg_path": "",
-    "components": [
-      "旅",
-      "行"
-    ]
-  },
-  {
     "character": "貓空",
     "pinyin": "Māokōng",
     "english": "Maokong, name of a must-see place in Taipei to visit for fine tea and scenery",
@@ -4760,21 +4838,6 @@
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B3",
     "jpg_path": "",
     "components": []
-  },
-  {
-    "character": "臺東",
-    "pinyin": "Táidōng",
-    "english": "Taitung, name of one of the major cities on the southeastern coast of Taiwan",
-    "chapter": 9,
-    "category": "Proper Noun",
-    "part_of_speech": "",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%87%BA%E6%9D%B1",
-    "jpg_path": "",
-    "components": [
-      "臺",
-      "東"
-    ]
   },
   {
     "character": "特別",
@@ -4804,38 +4867,6 @@
     "components": [
       "女",
       "也"
-    ]
-  },
-  {
-    "character": "下個星期",
-    "pinyin": "xià ge xīngqí",
-    "english": "next week",
-    "chapter": 9,
-    "category": "Phrases",
-    "part_of_speech": "",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8B%E5%80%8B%E6%98%9F%E6%9C%9F",
-    "jpg_path": "",
-    "components": [
-      "下",
-      "個",
-      "星",
-      "期"
-    ]
-  },
-  {
-    "character": "星期",
-    "pinyin": "xīngqí",
-    "english": "week",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%98%9F%E6%9C%9F",
-    "jpg_path": "",
-    "components": [
-      "星",
-      "期"
     ]
   },
   {
@@ -4893,37 +4924,6 @@
     "components": [
       "應",
       "該"
-    ]
-  },
-  {
-    "character": "影片",
-    "pinyin": "yǐngpiàn",
-    "english": "film",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BD%B1%E7%89%87",
-    "jpg_path": "",
-    "components": [
-      "影",
-      "片"
-    ]
-  },
-  {
-    "character": "有時候",
-    "pinyin": "yǒu shíhòu",
-    "english": "sometimes",
-    "chapter": 9,
-    "category": "Phrases",
-    "part_of_speech": "",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%89%E6%99%82%E5%80%99",
-    "jpg_path": "",
-    "components": [
-      "有",
-      "時",
-      "候"
     ]
   }
 ]

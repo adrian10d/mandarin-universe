@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-12T19:03:41.045816",
+  "last_updated": "2026-11-12T20:15:55.680842",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -420,7 +420,7 @@
     },
     "chapter_9": {
       "chapter": 9,
-      "overall_status": "READY_FOR_RECONCILIATION",
+      "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -449,35 +449,20 @@
           "details": "15 cropped images in class-notes/my-writing/chapter-9/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "READY",
-          "timestamps_populated": 0,
+          "status": "PARTIAL",
+          "timestamps_populated": 14,
           "total_vocab": 30,
-          "unreconciled_crops": [
-            "出去",
-            "電視",
-            "多久",
-            "大概",
-            "打算",
-            "放假",
-            "功課",
-            "回國",
-            "旅行",
-            "臺東",
-            "下個星期",
-            "星期",
-            "影片",
-            "有時候"
-          ],
-          "details": "0/30 items have timestamps; 14 new crop(s) ready to reconcile"
+          "unreconciled_crops": [],
+          "details": "14/30 items reconciled from current PDFs; awaiting remaining class notes"
         },
         "D1_notion_sync": {
-          "status": "READY",
-          "details": "Awaiting reconciliation & Notion upload for 14 new crop(s)"
+          "status": "PARTIAL",
+          "details": "14/30 cards reconciled (15 crops); awaiting remaining class notes"
         },
         "E1_anki_export": {
-          "status": "PENDING_TIMESTAMPS",
+          "status": "PARTIAL",
           "missing_from_anki": [],
-          "details": "Pending export script execution"
+          "details": "14/30 current timestamped items exported to Anki; awaiting remaining class notes"
         }
       }
     },
