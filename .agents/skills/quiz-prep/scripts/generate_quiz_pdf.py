@@ -178,6 +178,67 @@ def trim_handwriting_crop(jpg_path, char_count):
 
     return img.crop((best_left, best_top, best_right, best_bot))
 
+def is_cjk(ch):
+    cp = ord(ch)
+    return (0x4E00 <= cp <= 0x9FFF) or (0x3400 <= cp <= 0x4DBF) or (0x20000 <= cp <= 0x2A6DF) or (0xF900 <= cp <= 0xFAFF)
+
+def split_cjk_runs(text):
+    runs = []
+    cur_cjk = None
+    cur_str = []
+    for ch in text:
+        c = is_cjk(ch)
+        if cur_cjk is None:
+            cur_cjk = c
+            cur_str.append(ch)
+        elif c == cur_cjk:
+            cur_str.append(ch)
+        else:
+            runs.append((cur_cjk, "".join(cur_str)))
+            cur_cjk = c
+            cur_str = [ch]
+    if cur_str:
+        runs.append((cur_cjk, "".join(cur_str)))
+    return runs
+
+def measure_mixed_width(text, pil_latin, pil_cjk):
+    dummy = ImageDraw.Draw(Image.new("L", (10, 10)))
+    runs = split_cjk_runs(text)
+    total = 0.0
+    for cjk_flag, run_text in runs:
+        f = pil_cjk if cjk_flag else pil_latin
+        bbox = dummy.textbbox((0, 0), run_text, font=f)
+        total += (bbox[2] - bbox[0])
+    return total
+
+def wrap_mixed_text(text, pil_latin, pil_cjk, max_width):
+    tokens = text.split()
+    lines = []
+    cur = ""
+    for tok in tokens:
+        test = (cur + " " + tok).strip() if cur else tok
+        w = measure_mixed_width(test, pil_latin, pil_cjk)
+        if w <= max_width or not cur:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = tok
+    if cur:
+        lines.append(cur)
+    return lines
+
+def render_mixed_hook_line(ax, x0, y, line_text, pil_latin, pil_cjk, fp_latin, fp_cjk, fsize, color):
+    dummy = ImageDraw.Draw(Image.new("L", (10, 10)))
+    runs = split_cjk_runs(line_text)
+    cur_x = x0
+    for cjk_flag, run_text in runs:
+        f_prop = fp_cjk if cjk_flag else fp_latin
+        f_pil = pil_cjk if cjk_flag else pil_latin
+        bbox = dummy.textbbox((0, 0), run_text, font=f_pil)
+        w = bbox[2] - bbox[0]
+        ax.text(cur_x, y, run_text, fontproperties=f_prop, fontsize=fsize, color=color, ha="left", va="center")
+        cur_x += w
+
 def wrap_text_pil(text, pil_font, max_width):
     dummy = ImageDraw.Draw(Image.new("L", (10, 10)))
     words = text.split()
@@ -349,21 +410,36 @@ def render_continuous_sheet(rows, fonts):
                     zorder=2,
                 )
 
-            # Zone 2: Mental Hook (Vector text, No Hanzi!)
+            # Zone 2: Mental Hook (Adaptive sizing & mixed CJK/Latin support)
             hook_str = item.get("hook", "")
             if hook_str:
-                hook_lines = wrap_text_pil(hook_str, pil_hook, 320)
-                if len(hook_lines) >= 4:
-                    pil_hook_sm = fonts["pil_hook_sm"]
-                    hook_lines = wrap_text_pil(hook_str, pil_hook_sm, 320)
-                    line_h = 24.0
-                    hk_fsize = 21 * PT_SCALE
-                else:
-                    line_h = 29.0
-                    hk_fsize = 25 * PT_SCALE
-                start_hy = ymid - (len(hook_lines) - 1) * line_h / 2.0
-                for i_line, hl in enumerate(hook_lines):
-                    ax.text(630.0, start_hy + i_line * line_h, hl, fontproperties=fp_hook, fontsize=hk_fsize, color=(0.28, 0.28, 0.28), ha="left", va="center")
+                max_hook_w = 330.0
+                max_hook_h = ROW_H - 14.0  # 122.0
+                chosen_lines = []
+                chosen_line_h = 29.0
+                chosen_fsize = 25 * PT_SCALE
+                chosen_pil_latin = fonts["pil_hook"]
+                chosen_pil_cjk = ImageFont.truetype(fonts["songti_ttf"], 25)
+
+                for px_sz, lh in [(25, 29.0), (21, 23.5), (17, 18.5), (14, 15.0), (12, 13.0), (10.5, 11.5)]:
+                    pil_l = ImageFont.truetype(fonts["latin_italic_ttf"], px_sz)
+                    pil_c = ImageFont.truetype(fonts["songti_ttf"], px_sz)
+                    lines = wrap_mixed_text(hook_str, pil_l, pil_c, max_hook_w)
+                    if len(lines) * lh <= max_hook_h or px_sz == 10.5:
+                        chosen_lines = lines
+                        chosen_line_h = lh
+                        chosen_fsize = px_sz * PT_SCALE
+                        chosen_pil_latin = pil_l
+                        chosen_pil_cjk = pil_c
+                        break
+
+                start_hy = ymid - (len(chosen_lines) - 1) * chosen_line_h / 2.0
+                for i_line, hl in enumerate(chosen_lines):
+                    render_mixed_hook_line(
+                        ax, 630.0, start_hy + i_line * chosen_line_h, hl,
+                        chosen_pil_latin, chosen_pil_cjk,
+                        fp_hook, fp_hanzi, chosen_fsize, color=(0.28, 0.28, 0.28)
+                    )
 
             # Zone 3: Adaptive Color-coded Pinyin
             render_pinyin_zone(ax, item.get("pinyin", []), 985.0, ymid, 205.0, fp_pinyin, PT_SCALE, fonts.get("latin_bold_ttf"))
@@ -559,6 +635,7 @@ def main():
         fonts = {
             "songti_ttf": songti_ttf,
             "latin_bold_ttf": latin_bold_ttf,
+            "latin_italic_ttf": latin_italic_ttf,
             "fp_hanzi": font_manager.FontProperties(fname=songti_ttf),
             "fp_pinyin": font_manager.FontProperties(fname=latin_bold_ttf),
             "fp_hook": font_manager.FontProperties(fname=latin_italic_ttf),
