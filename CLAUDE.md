@@ -59,6 +59,7 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
    - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json`.
 3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
 4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation and handoff rules.
+5. **Quiz Marking Invariant (Track F):** When identifying quiz words from a classroom whiteboard photo or slide, if visual selection marks (e.g. red/colored check marks, circles, stars) are present on ANY items, ONLY the marked characters/words are extracted down the line. Unmarked items or crossed-out boxes are strictly excluded.
 
 ---
 

@@ -3,7 +3,7 @@ name: quiz-prep
 description: >-
   Generates 100% vector Mandarin handwriting quiz practice sheets (quizes/chapter {N} quiz {M}.pdf)
   optimized for Notability progressive-disclosure swipe-left practice on iPad. Extracts target quiz
-  words from classroom whiteboard photos or lists, looks up verified Pinyin/English/handwriting crops
+  words from classroom whiteboard photos or lists (strictly filtering to only marked/checked characters if visual indicators are present), looks up verified Pinyin/English/handwriting crops
   from data/vocabulary.json and stroke counts/etymologies from data/static/dictionary.jsonl, delegates
   to specialist subagent quiz-hook-drafter to anchor to previously learned vocabulary and craft super-short
   (1–3 word) mental hooks with ascending stroke ordering, presents an inline HTML widget (<agent-embed>)
@@ -48,6 +48,14 @@ Mandarin NTNU/
 ## 2. End-to-End 4-Step Workflow
 
 ### Step 1: Identify Target Quiz Words & Deterministic Lookup (Main Agent)
+
+> [!IMPORTANT]
+> **Visual Selection & Markings Invariant (Whiteboard / Slide Inspection):**
+> When identifying target quiz words from a classroom whiteboard photo, projector slide, or marked textbook scan:
+> - **Inspect for Selection Marks First:** Carefully check every cell, table box, or word for visual selection indicators (e.g., red or colored check marks `✔`, circles, stars, underlines, or handwritten notes).
+> - **Strict Subset Enforcement:** If ANY items in the photo or table have selection marks, you **MUST ONLY** extract and process the marked characters/words down the line!
+> - **Exclude Unmarked Items:** Unmarked cells, blank rows, and diagonally slashed/crossed-out boxes are strictly unselected candidates and **MUST BE EXCLUDED**. Never include all words shown in a table or slide when a marked subset is present.
+> - **Unmarked Fallback:** Only if the photo or slide contains *zero* selection markings of any kind (e.g. a plain unmarked list or plain vocabulary sheet) should all visible candidate words be included.
 
 1. **Pre-load Chapter Syllabus Candidates:**
    Before reading a classroom whiteboard photo or marked textbook screenshot, list the chapter's syllabus vocabulary from `data/vocabulary.json` so you match against the exact verified character set:

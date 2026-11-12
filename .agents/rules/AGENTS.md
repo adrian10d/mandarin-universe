@@ -9,7 +9,7 @@ Whenever referring to pipeline stages, tasks, or skills (in user responses, plan
 * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, currently Track B: `TASK_B1`–`TASK_B7`)
 * **`notion-sync`** — Vocabulary–Handwriting Reconciliation & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`)
 * **`anki-export`** — Anki 4-Column TSV Flashcard Export & Numbered Pinyin Conversion (`.agents/skills/anki-export/SKILL.md`, currently Track E: `TASK_E1`–`TASK_E4`)
-* **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`)
+* **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`; strictly enforces visual selection mark filtering on input photos)
 
 ---
 
