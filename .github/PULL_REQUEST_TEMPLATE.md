@@ -3,6 +3,7 @@
 Closes #{issue_number}
 
 ### Ingestion Checklist
+<!-- STRICT INVARIANT: Keep each stage unchecked (- [ ]) until 100% complete ({N}/{N}). Track partial progress exclusively via the count tag ` k/{N} `. Never mark [x] on incomplete stages. -->
 - [ ] **1. Textbook Vocab:** **{N}** extracted `({N} syllabus words, {M} building blocks)`
 - [ ] **2. Handwriting Crops:** ` 0/{N} ` cropped — awaiting class notes in `class-notes/chapter-{N}/`
 - [ ] **3. Date Reconciliation:** ` 0/{N} ` dated — matches handwriting dates to `data/vocabulary.json`
