@@ -112,12 +112,14 @@ DERIVATIVE_CATEGORIES: Tuple[str, ...] = ("Radical", "Component", "Character")
 # 3. Character Alias Resolution
 CHAR_ALIASES: Dict[str, str] = {
     "台南": "臺南",
+    "台東": "臺東",
     "姐姐 (=姊姊)": "姐姐",
     "烏龍茶": "烏龍",
 }
 
 DISK_CROP_ALIASES: Dict[str, str] = {
     "台南": "臺南",
+    "台東": "臺東",
     "姐姐 (=姊姊)": "姐姐",
     "烏龍茶": "烏龍",
 }

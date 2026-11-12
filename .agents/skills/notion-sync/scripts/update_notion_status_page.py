@@ -18,6 +18,9 @@ WORKSPACE_ROOT = os.path.abspath(os.path.join(SCRIPTS_ROOT, "..", "..", "..", ".
 STATUS_PAGE_ID = "402ce150-ad87-80a1-bd15-f371ad9a974a"
 NOTION_DB_URL = "https://app.notion.com/p/3e9ce150ad878021be16dc92f07b5d20"
 
+sys.path.insert(0, os.path.abspath(os.path.join(SCRIPTS_ROOT, "..", "..", "..", "scripts")))
+from shared import VOCABULARY_JSON, ANKI_TSV, MY_WRITING_DIR  # noqa: E402
+
 
 def load_json(path: str) -> Any:
     if os.path.exists(path):
@@ -30,26 +33,28 @@ def collect_metrics() -> Dict[str, Any]:
     today = datetime.now().strftime("%Y-%m-%d")
 
     # 1. Master List items
-    master_path = os.path.join(WORKSPACE_ROOT, "vocabulary", "extracted", "master_list.json")
+    master_path = VOCABULARY_JSON if os.path.exists(VOCABULARY_JSON) else os.path.join(WORKSPACE_ROOT, "vocabulary", "extracted", "master_list.json")
     master_data = load_json(master_path) or []
     total_master = len(master_data)
     syllabus_master = len([x for x in master_data if x.get("category") in ("Vocabulary", "Phrases", "Proper Noun") and x.get("chapter")])
     derivatives_master = total_master - syllabus_master
 
     # 2. Crops on disk
-    crops = glob.glob(os.path.join(WORKSPACE_ROOT, "class-notes", "my-writing", "*", "*.jpg"))
+    crops = glob.glob(os.path.join(MY_WRITING_DIR, "*", "*.jpg"))
     total_crops = len(crops)
     unique_crop_chars = len(set(os.path.splitext(os.path.basename(c))[0] for c in crops))
 
     # 3. Anki Export
-    anki_path = os.path.join(WORKSPACE_ROOT, "anki_import_master.txt")
+    anki_path = ANKI_TSV if os.path.exists(ANKI_TSV) else os.path.join(WORKSPACE_ROOT, "anki_import_master.txt")
     anki_count = 0
     if os.path.exists(anki_path):
         with open(anki_path, "r", encoding="utf-8") as f:
             anki_count = len([line for line in f if line.strip()])
 
     # 4. Notion DB Snapshot / Audit stats
-    audit_path = os.path.join(WORKSPACE_ROOT, "scratch", "full_db_audit.json")
+    audit_path = os.path.join(WORKSPACE_ROOT, "scratch", "existing_db.json")
+    if not os.path.exists(audit_path):
+        audit_path = os.path.join(WORKSPACE_ROOT, "scratch", "full_db_audit.json")
     audit_data = load_json(audit_path) or {}
     results = audit_data.get("results", [])
     if results:
@@ -168,6 +173,18 @@ def build_notion_markdown(m: Dict[str, Any]) -> str:
             lines.append(
                 f'| <b>Chapter {ch_num}</b> | <code>READY_FOR_SYNC</code> | ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ (ready for sync) | ✅ |'
             )
+        elif status == "PARTIALLY_INGESTED_AWAITING_MORE_NOTES":
+            v_cnt = tasks.get("A2_book_vocab_extraction", {}).get("count", 30)
+            n_cnt = tasks.get("B1_class_notes_deposit", {}).get("count", 2)
+            c_cnt = tasks.get("B2_handwriting_grid_extraction", {}).get("crop_count", 15)
+            r_cnt = tasks.get("C1_reconciliation_and_timestamps", {}).get("timestamps_populated", 14)
+            lines.append(
+                f'| <b>Chapter {ch_num}</b> | <code>PARTIAL (AWAITING NOTES)</code> | ✅ | ✅ {v_cnt} items | ✅ {n_cnt} notes | ⏸️ {c_cnt} crops | ⏸️ {r_cnt}/{v_cnt} dates | ⏸️ {r_cnt}/{v_cnt} cards | ⏸️ {r_cnt}/{v_cnt} exported |'
+            )
+        elif status == "INPUTS_READY_PENDING_EXTRACTION":
+            lines.append(
+                f'| <b>Chapter {ch_num}</b> | <code>INPUTS_READY</code> | ✅ | ⏳ Ready for OCR | ❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Queued | ⏸️ Blocked |'
+            )
         else:
             lines.append(
                 f'| <b>Chapter {ch_num}</b> | <code>PENDING_RAW_INPUTS</code> | ✅ | ⏳ Pending OCR | ❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Queued | ⏸️ Blocked |'
@@ -274,8 +291,9 @@ def build_notion_markdown(m: Dict[str, Any]) -> str:
         '## 🎯 Next Unblocked Actions',
         '',
         f'- [x] <b>Ingest Chapter 8:</b> Complete extraction across all 5 class note sessions, reconciliation ({m["syllabus_master"] - 279} items), card graduation, Notion sync, and Anki export ({m["anki_count"]} active cards).',
-        '- [ ] <b>Extract Book Vocab (Ch 9–10):</b> Run <code>extract_book_vocab.py</code> on deposited scans in <code>vocabulary/book-scans/</code>.',
-        '- [ ] <b>Deposit Chapter 9 Notes:</b> Place next class handwriting PDF(s) into <code>class-notes/chapter-9/</code>.'
+        '- [x] <b>Extract Book Vocab (Ch 9):</b> 30 items extracted and structured with 1-level decompositions.',
+        '- [ ] <b>Deposit Remaining Chapter 9 Notes:</b> Place next class handwriting PDF(s) into <code>class-notes/chapter-9/</code> for remaining 16 unwritten items.',
+        '- [ ] <b>Extract Book Vocab (Ch 10):</b> Run <code>extract_book_vocab.py</code> on deposited scan in <code>vocabulary/book-scans/vocabulary-chapter-10.pdf</code>.'
     ])
     return '\n'.join(lines)
 
