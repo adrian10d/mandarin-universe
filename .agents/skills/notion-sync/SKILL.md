@@ -2,14 +2,16 @@
 name: notion-sync
 description: >-
   Reconciles textbook vocabulary with handwriting practice crops, synchronizes learning dates,
-  seeds bottom-up knowledge graph pages in Notion, executes card graduation protocols, and safely
-  uploads image attachments in tight 10-item batches. Also runs comprehensive post-sync database
-  audits. Use when synchronizing cards and handwriting crops to Notion or auditing the Notion database.
+  auto-exports the 4-column Anki flashcard TSV (data/anki.tsv), seeds bottom-up knowledge graph
+  pages in Notion, executes card graduation protocols, and safely uploads image attachments in
+  tight 10-item batches. Also runs comprehensive post-sync database audits. Use when reconciling
+  dates, exporting Anki flashcards, synchronizing cards and handwriting crops to Notion, or
+  auditing the Notion database.
 ---
 
-# Mandarin Notion Cloud Sync Pipeline (Tracks C & D)
+# Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Sync (Tracks C & D)
 
-This skill synchronizes local vocabulary and handwriting crops to Notion using deterministic Python payload builders (`scripts/reconcile_and_batch.py`, `scripts/upload_batch.py`, `scripts/audit_database.py`, `scripts/update_notion_status_page.py`). For database/view UUIDs and property types, see [`references/notion_schema.md`](./references/notion_schema.md).
+This skill reconciles local vocabulary with handwriting crops, automatically exports the 4-column Anki study deck (`data/anki.tsv`), and synchronizes cards and attachments to Notion using deterministic Python payload builders (`scripts/reconcile_and_batch.py`, `scripts/upload_batch.py`, `scripts/audit_database.py`, `scripts/update_notion_status_page.py`, and `.agents/scripts/sync_vocabulary_and_anki.py`). For database/view UUIDs and property types, see [`references/notion_schema.md`](./references/notion_schema.md).
 
 ---
 
@@ -27,12 +29,14 @@ This skill synchronizes local vocabulary and handwriting crops to Notion using d
 ### Step 1: Snapshot Live Database
 Query all rows from `collection://3e9ce150-ad87-80a9-830f-000b635afc70` (or the unfiltered Audit View `view://3e9ce150-ad87-805a-b212-000c1af8df13`) via `notion-query-data-sources` and save to `scratch/existing_db.json`.
 
-### Step 2: Reconcile, Sync Dates & Generate MCP Payloads
+### Step 2: Reconcile, Sync Dates, Auto-Export Anki TSV & Generate MCP Payloads
 Run the payload builder for target chapter `{N}`:
 ```bash
 python3 .agents/skills/notion-sync/scripts/reconcile_and_batch.py --chapter {N}
 ```
-This syncs `manifest.json` dates into `data/vocabulary.json` (auto-updating `data/anki.tsv`) and writes ready-to-call MCP payloads to `scratch/`:
+*(Or to standalone sort `data/vocabulary.json` and regenerate `data/anki.tsv` at any time: `python3 .agents/scripts/sync_vocabulary_and_anki.py`).*
+
+This syncs `manifest.json` dates into `data/vocabulary.json`, **automatically regenerates `data/anki.tsv` via `shared.py` (`save_vocabulary(..., auto_export_anki=True)`)**, and writes ready-to-call MCP payloads to `scratch/`:
 1. **Bottom-Up Creation (`notion-create-pages`):**
    * Call `notion-create-pages` with `scratch/upload_payload_mcp_create_tier3.json` (save returned pages to `scratch/created_t3.json`).
    * Re-run with `--created-pages scratch/created_t3.json`, then call `notion-create-pages` with `scratch/upload_payload_mcp_create_tier2.json` (save to `scratch/created_t2.json`).
@@ -62,7 +66,21 @@ Read the pre-chunked batches in `scratch/upload_payload_handwriting_batches.json
 
 ---
 
-## 3. Post-Sync Database Integrity Audit
+## 3. Anki 4-Column TSV Auto-Export Rules (`data/anki.tsv`)
+
+Whenever `reconcile_and_batch.py` or `.agents/scripts/sync_vocabulary_and_anki.py` saves `data/vocabulary.json`, `export_anki_tsv()` in `.agents/scripts/shared.py` enforces:
+
+1. **Syllable-Based Numbered Pinyin (`convert_to_numbered`):** Never guess Pinyin from Hanzi (which causes tone sandhi and polyphone corruption). Tokenize accented Pinyin straight from `data/vocabulary.json` into numbered syllables (e.g., `nǎr` $\rightarrow$ `nar3`, `nǚ` $\rightarrow$ `nü3`).
+2. **Queue Protection Filter:** Only items where `timestamp` is populated and `category` is in `('Vocabulary', 'Proper Noun', 'Phrases')` are exported. Unlearned building blocks in `data/components.json` are strictly excluded.
+3. **4-Column TSV Layout & User Mapping:**
+   * Field 1 $\rightarrow$ `Hanzi`
+   * Field 2 $\rightarrow$ `Pinyin`
+   * Field 3 $\rightarrow$ `English` *(Warning: never map `English` to `Tags` in Anki, as space-separated words will pollute Anki tags)*
+   * Field 4 $\rightarrow$ `Tags` (`Chapter_{X}`)
+
+---
+
+## 4. Post-Sync Database Integrity Audit (`TASK_D5`)
 
 1. Query unfiltered view `view://3e9ce150-ad87-805a-b212-000c1af8df13` (`mode: "view"`) $\rightarrow$ `scratch/full_db_audit.json`.
 2. Query filtered view `view://3e9ce150-ad87-8002-92f9-000c2755be66` (`By chapter`, `mode: "view"`) $\rightarrow$ `scratch/filtered_view_audit.json`.
@@ -76,7 +94,7 @@ python3 .agents/skills/notion-sync/scripts/audit_database.py scratch/full_db_aud
 
 ---
 
-## 4. Status Dashboard Update (`TASK_D6`)
+## 5. Status Dashboard Update (`TASK_D6`)
 
 After the database integrity audit (`TASK_D5`) succeeds, the Notion Status Dashboard page (`402ce150-ad87-80a1-bd15-f371ad9a974a`) and `status/README.md` must be synchronized:
 

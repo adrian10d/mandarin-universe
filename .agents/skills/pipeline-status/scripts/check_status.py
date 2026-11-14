@@ -460,15 +460,15 @@ def get_next_actions_for_chapter(ch: int, ch_data: Dict[str, Any]) -> List[Dict[
             "blocked": False
         })
 
-    # Track C Actions (Reconciliation)
+    # Track C Actions (Reconciliation & Anki Export)
     if c1.get("status") not in ("COMPLETED", "PARTIAL"):
         vocab_ready = (a2.get("status") == "COMPLETED")
         writing_ready = (b2.get("status") == "COMPLETED") or (b2.get("crop_count", 0) > 0 and len(c1.get("unreconciled_crops") or []) > 0)
         if vocab_ready and writing_ready:
             actions.append({
-                "track": "Track C (Reconciliation)",
+                "track": "Track C (Reconciliation & Anki Export)",
                 "task_id": "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION",
-                "action": f"Reconcile master list with crops in 'class-notes/my-writing/chapter-{ch}/' and sync learning dates.",
+                "action": f"Reconcile master list with crops in 'class-notes/my-writing/chapter-{ch}/', sync learning dates, and auto-export 'data/anki.tsv'.",
                 "blocked": False,
                 "tool": ".agents/skills/notion-sync/scripts/reconcile_and_batch.py"
             })
@@ -479,11 +479,19 @@ def get_next_actions_for_chapter(ch: int, ch_data: Dict[str, Any]) -> List[Dict[
             if not writing_ready:
                 missing.append("Handwriting Crops (Track B)")
             actions.append({
-                "track": "Track C (Reconciliation)",
+                "track": "Track C (Reconciliation & Anki Export)",
                 "task_id": "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION",
-                "action": f"Reconciliation blocked until both inputs are present. Missing: {', '.join(missing)}.",
+                "action": f"Reconciliation & Anki export blocked until both inputs are present. Missing: {', '.join(missing)}.",
                 "blocked": True
             })
+    elif e1.get("status") not in ("COMPLETED", "PARTIAL"):
+        actions.append({
+            "track": "Track C (Reconciliation & Anki Export)",
+            "task_id": "TASK_C3_TIMESTAMP_AND_ANKI_SYNC",
+            "action": "Regenerate 'data/anki.tsv' from timestamped syllabus vocabulary using syllable-based numbered Pinyin conversion.",
+            "blocked": False,
+            "tool": "python3 .agents/scripts/sync_vocabulary_and_anki.py"
+        })
 
     # Track D Actions (Notion Sync)
     if d1.get("status") not in ("COMPLETED", "PARTIAL"):
@@ -494,17 +502,6 @@ def get_next_actions_for_chapter(ch: int, ch_data: Dict[str, Any]) -> List[Dict[
             "action": "Upload flashcard pages and attach handwriting images to Notion collection via safe 10-item batches.",
             "blocked": not reconciled_or_ready,
             "skill": "notion-sync"
-        })
-
-    # Track E Actions (Anki Export)
-    if e1.get("status") not in ("COMPLETED", "PARTIAL"):
-        reconciled = c1.get("status") in ("COMPLETED", "PARTIAL") or len(e1.get("missing_from_anki") or []) > 0
-        actions.append({
-            "track": "Track E (Anki)",
-            "task_id": "TASK_E3_ANKI_TSV_GENERATION",
-            "action": "Generate 'data/anki.tsv' using syllable-based numbered Pinyin conversion.",
-            "blocked": not reconciled,
-            "tool": "python3 .agents/skills/anki-export/scripts/generate_anki_import.py"
         })
 
     return actions

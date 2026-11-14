@@ -60,8 +60,8 @@ mandarin-universe/
 # Check pipeline status and next unblocked actions
 python3 .agents/skills/pipeline-status/scripts/check_status.py
 
-# Sort vocabulary and auto-regenerate Anki flashcard deck
-python3 .agents/scripts/sort_vocabulary.py
+# Sort vocabulary and auto-regenerate Anki flashcard deck (data/anki.tsv)
+python3 .agents/scripts/sync_vocabulary_and_anki.py
 
 # Run all unit and integration tests
 python3 -m unittest discover tests
