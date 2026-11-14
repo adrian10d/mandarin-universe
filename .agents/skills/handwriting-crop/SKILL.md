@@ -1,60 +1,54 @@
 ---
 name: handwriting-crop
-description: >
-  Extracts, crops, and standardizes handwritten Mandarin practice character boxes from class notes PDFs.
-  Automatically detects the 16x9 template square grid on any PDF export (regardless of margins or DPI),
-  applies symmetric proportional padding (+70px at 600 DPI), resamples height to 380px, extracts session
-  dates from filenames, renders contact_sheet.png QA montages, and updates chapter manifest.json.
-  Use when processing scanned student handwriting worksheets or class notes PDFs.
+description: Extracts, crops, and standardizes handwritten Mandarin practice boxes from class notes PDFs using automatic 600 DPI 16x9 template grid detection, proportional 70px padding, 380px height resizing, manifest.json updates, and contact_sheet.png QA montages (Track B: TASK_B1–B3).
 ---
 
-# Handwriting Practice PDF Extraction & Box Cropping (`Track B`)
+# Handwriting Practice Box Cropping & QA (`handwriting-crop`, Track B)
 
-Transcribes practiced worksheet rows into a small `words.json` spec and delegates PDF rasterization, automatic `16x9` template square detection, symmetric padding, and `380px` standardization to `src/extract_handwriting.py`.
+**Inputs:** `class-notes/chapter-{N}/*.pdf` (16 rows x 9 columns grid worksheets)
+**Outputs:** `class-notes/my-writing/chapter-{N}/*.jpg` (`380px` height), `manifest.json`, `contact_sheet.png`
+**Scripts:** `src/extract_handwriting.py`, `src/render_contact_sheet.py`
 
-## Repository Context
-```text
-Mandarin NTNU/
-├── class-notes/chapter-{N}/Note ...pdf              # Raw Notability PDF exports (1 or more pages)
-├── class-notes/my-writing/chapter-{N}/              # Cropped 380px JPGs, manifest.json & contact_sheet.png
-└── src/
-    ├── extract_handwriting.py                       # Auto 16x9 grid detector, cropper & manifest writer
-    ├── render_contact_sheet.py                      # Contact-sheet QA montage renderer
-    └── verify_harness.py                            # Pre-Notion visual & golden verification suite
-```
+Use `./venv/bin/python` for all commands.
 
-## Worksheet Edge Cases Supported in `words.json`
+---
 
-| Case | Entry Syntax | Behavior |
-| :--- | :--- | :--- |
-| Standard word row | `["決定", 2]` | Uses next sequential row on active page, `col=0`. |
-| Blank / skipped row | `null` | Advances the row counter by `1` without cropping. |
-| Alias variant | `["台南", 2]` or `["姐姐 (=姊姊)", 2]` | Normalized via `clean_character_name()` -> `臺南.jpg`, `姐姐.jpg`. |
-| Sub-character slicing | `{"name": "比", "char_count": 1, "row": 0, "col": 0}` | Crops individual character square from explicit `(row, col)`. |
-| Horizontal sequence | `{"name": "十", "char_count": 1, "row": 1, "col": 9}` | Extracts multi-column row items (safely clamped at page edges). |
-| Multi-page worksheet | `{"name": "上課", "char_count": 2, "page": 2}` | Targets PDF page `2` with its own independent auto row counter. |
+## Step 1: Inspect PDFs & Build Sequential Per-PDF `words.json`
 
-> **Rule for explicit `row` entries:** Explicit `row` items do not skip ahead or break sequential numbering unless they advance `max(next_row, row + 1)`, and you can pair multiple sub-character crops (`col=0`, `col=1`) on the same row as their compound word.
-
-## Workflow Instructions
-
-1. **Transcribe Practice Rows (`words.json`):** Visually inspect each page of the chapter's class note PDF and record practiced entries row-by-row (top to bottom, `0`-indexed) into `scratch/words.json`.
-   - Use `["word", char_count]` for normal consecutive rows and `null` for blank or crossed-out rows.
-   - Use object entries `{"name": ..., "char_count": ..., "row": ..., "col": ..., "page": ...}` whenever slicing individual characters from a compound word, extracting a horizontal series (like `一`–`十`), or spanning multiple pages in one PDF.
-
-2. **Run Automated Grid Detection & Extraction:**
-   ```bash
-   python3 -m src.extract_handwriting \
-     --pdf "class-notes/chapter-{N}/Note <Date> <Time>.pdf" \
-     --words-json scratch/words.json \
-     --out-dir "class-notes/my-writing/chapter-{N}"
+Process each deposited PDF in `class-notes/chapter-{N}/` **sequentially** (never overwrite prior `manifest.json` entries from earlier notes):
+1. Inspect every page of a target PDF visually (`page` is **strictly 1-based**, e.g. `1`, `2`, `3`).
+2. Identify handwritten words and their grid positions using **0-based** `row` (`0..15`) and **0-based** `col` (`0..8`, inclusive of columns 0 through 8 on the 9-column template).
+   * *10-Column Edge Clamping (`col: 9`):* When writing overflows slightly into a 10th horizontal box on a row (e.g., numbers `一`–`十`), specify `"col": 9`; `src/extract_handwriting.py` clamps the boundary cleanly to the worksheet edge.
+   * For multi-character words, set `"char_count"` to the number of consecutive horizontal boxes spanned (`row, col .. col + char_count - 1`). Pass `null` entries when using flat row-sequential arrays without explicit coordinates.
+3. Write a per-PDF coordinate file `scratch/ch{N}_note{K}_words.json`:
+   ```json
+   [
+     {"name": "方便", "char_count": 2, "row": 0, "col": 0, "page": 1},
+     {"name": "時間", "char_count": 2, "row": 1, "col": 0, "page": 2},
+     {"name": "十", "char_count": 1, "row": 15, "col": 9, "page": 2}
+   ]
    ```
-   `src/extract_handwriting.py` automatically:
-   - Extracts session date `YYYY-MM-DD` from the filename (override with `--date YYYY-MM-DD`).
-   - Rasterizes each referenced page at `600 DPI` in memory and auto-detects exact `(x0, y0, col_stride, row_step, box_width, box_height)` across the `16x9` template squares (insensitive to Notability marginless vs. 1-inch margins or erased lines).
-   - Crops with symmetric `+70px` (600 DPI equivalent) padding and resamples height to `380px`.
-   - Updates `class-notes/my-writing/chapter-{N}/manifest.json` and renders `contact_sheet.png` (disable with `--no-contact-sheet` or inspect standalone via `python3 -m src.render_contact_sheet --input-dir "class-notes/my-writing/chapter-{N}"`).
 
-3. **One-Shot Contact-Sheet Visual QA:** Inspect `class-notes/my-writing/chapter-{N}/contact_sheet.png` once (or run `python3 -m src.verify_harness --chapter {N}`).
-   - Each tile shows a **2px red outer border**, a **dashed blue inner square guide** at the `~55px` scaled border inset, and `[#idx] Char (Pinyin) WxH`.
-   - Never save `contact_sheet.png` as `.jpg` inside `my-writing/`.
+---
+
+## Step 2: Run Auto Grid Detection & Cropping (`TASK_B2`)
+
+Run `src/extract_handwriting.py` for each PDF in sequence. By default it detects the outer template frame at 600 DPI, applies symmetric proportional padding, resizes to `380px` height, parses dates from the PDF filename (`--date YYYY-MM-DD` optional), **merges** cleanly into `manifest.json`, and regenerates `contact_sheet.png`:
+
+```bash
+./venv/bin/python -m src.extract_handwriting \
+  --pdf "class-notes/chapter-{N}/Mandarin 261015 Note.pdf" \
+  --words-json scratch/ch{N}_note1_words.json \
+  --out-dir "class-notes/my-writing/chapter-{N}"
+```
+*(Pass `--no-contact-sheet` on intermediate PDFs if processing multiple PDFs back-to-back, then run `./venv/bin/python -m src.render_contact_sheet --chapter {N}` after the final PDF so `contact_sheet.png` renders all chapter crops together.)*
+
+---
+
+## Step 3: Contact-Sheet Visual QA & Escalation (`TASK_B3`)
+
+1. Inspect `class-notes/my-writing/chapter-{N}/contact_sheet.png` visually to verify:
+   * Zero truncated radical edges or adjacent character bleed into boxes.
+   * Every crop label matches the handwritten strokes in its thumbnail.
+   * Any character mismatch (e.g. off-by-one `row`/`col`) is corrected in `words.json` and re-extracted immediately.
+2. **When to Escalate (`Model: "flash"` -> `"pro"`):** Recommend or retry with `Model: "pro"` if worksheets contain heavy stroke overlap across cell borders, torn margins, faint pencil/stylus contrast, rotated pages, or >2 uncertain character identifications on `contact_sheet.png`.

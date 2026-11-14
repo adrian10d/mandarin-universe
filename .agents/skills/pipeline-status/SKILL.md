@@ -1,143 +1,58 @@
 ---
 name: pipeline-status
-description: >-
-  Inspects Mandarin NTNU ingestion pipeline status, checks chapter readiness against
-  the project task catalog (references/TASKS.md), runs the status inspector and orchestration
-  script (src/check_status.py), and identifies unblocked next steps across Track A (Textbook OCR),
-  Track B (Handwriting grid crops), Track C (Reconciliation & Anki TSV Export), and Track D (Notion sync).
-  Use when the user asks about pipeline status, what tasks are ready to run, or what the next step is for any chapter.
+description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter readiness against the task catalog (references/TASKS.md), runs the status inspector and orchestrator (src/check_status.py), and identifies unblocked next steps across Track A (Textbook OCR), Track B (Handwriting grid crops), Track C (Reconciliation & Anki TSV Export), Track D (Notion sync), and Track F (Quiz prep). Use when asked about pipeline status, ready tasks, or next steps for any chapter.
 ---
 
-# Mandarin NTNU Pipeline Status & Orchestrator
+# Pipeline Status & Orchestration (`pipeline-status`)
 
-This skill manages and inspects the multi-track ingestion pipeline for Mandarin NTNU. It evaluates the workspace state against the project task catalog, identifies blocked vs unblocked tasks, and routes execution to the specialized child skills.
+**Inputs:** `vocabulary/book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
+**Outputs:** `ingestion_status.json`, synced root `README.md` dashboard & badges
+**Script:** `./venv/bin/python -m src.check_status` (add `--check` for read-only CI validation)
 
 ---
 
-## 1. Quick Inspection Commands
+## 1. Execution & Inspection
 
-To inspect the global status across all chapters and see immediate pending actions:
-```bash
-python3 -m src.check_status
+Always run `./venv/bin/python -m src.check_status` first before routing chapter work:
+* `--chapter {N}` — Inspect single-chapter task readiness and next actions.
+* `--json` — Machine-readable output for orchestrators and subagents.
+* `--check` — Read-only schema & synced-chapter validation (required for CI / unmounted media).
+* `--mark-notion-synced {N}` — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
+
+---
+
+## 2. Pipeline Architecture & Task Flow
+
+Detailed task specs live in [`references/TASKS.md`](references/TASKS.md). High-level dependencies:
+
+```text
+Book Scan PDF (Track A1) ──▶ Vocab OCR + Decomposition -> data/vocabulary.json (Track A2) ──┐
+                                                                                             ├──▶ Reconcile + Anki TSV (Track C1/C2)
+Notes PDF (Track B1) ──────▶ 600 DPI 16x9 Auto-Crop (Track B2) ─▶ Contact-Sheet QA (Track B3)┘          │
+                                                                                                        ▼
+Quiz Photo/List (Track F1) ─▶ Hook Draft (F2) ─▶ HTML Edit (F3) ─▶ Vector PDF (F4)     Pre-Notion QA + Sync (Track D1–D3)
 ```
 
-To drill down into a specific chapter (e.g., Chapter 5) and get an exact list of unblocked steps:
-```bash
-python3 -m src.check_status --chapter 5
-```
+---
 
-For programmatic / tool consumption (JSON output):
-```bash
-python3 -m src.check_status --chapter 5 --json
-```
+## 3. Chapter Lifecycle States (`src/check_status.py`)
+
+1. `INPUTS_READY_PENDING_EXTRACTION` — Raw scan/notes PDFs exist, awaiting `TASK_A2` or `TASK_B2`.
+2. `BOOK_SCAN_FIRST_PENDING_HANDWRITING` — `data/vocabulary.json` extracted (`TASK_A2` done); awaiting class notes (`TASK_B1`).
+3. `HANDWRITING_FIRST_PENDING_BOOK_SCAN` — Crops + `manifest.json` normalized (`TASK_B2` done); awaiting textbook scan (`TASK_A1`).
+4. `READY_FOR_RECONCILIATION` — Both inputs present; awaiting `TASK_C1` date sync and `data/anki.tsv` export.
+5. `PARTIALLY_INGESTED_AWAITING_MORE_NOTES` — Partial crops reconciled; awaiting remaining class sessions.
+6. `READY_FOR_SYNC` — All chapter items reconciled and exported (`TASK_C1` + `TASK_C2` done); awaiting `TASK_D1`–`TASK_D3`.
+7. `FULLY_INGESTED` — Notion cards seeded/uploaded (`D1`), audited (`D2`), and Pipeline Status DB + dashboard + `ingestion_status.json` synced (`D3`).
 
 ---
 
-## 2. Pipeline Architecture & Independent Tracks
+## 4. Subagent Delegation & Handoff
 
-The ingestion pipeline decouples data entry into two independent tracks that converge at reconciliation:
-
-```
-[ Track A: Textbook Vocabulary ]               [ Track B: Handwriting Practice ]
-  (Triggered by Book Scans)                      (Triggered by Class Notes)
-           │                                                  │
-   A1. Book Scan Deposit                             B1. Notes PDF Deposit
-           │                                                  │
-   A2. Vocab OCR & Table Parse                       B2. Note Metadata Parse
-           │                                                  │
-   A3. MOE Stroke URL Build                          B3. 600 DPI Rasterization
-           │                                                  │
-   A4. Building Block Decomp                         B4. Grid Calibration
-           │                                                  │
-   A5. Master List Base Sync                         B5. Padded Box Cropping
-           │                                                  │
-           │                                         B6. 380px Height Resize
-           │                                                  │
-           │                                         B7. Manifest Generation
-           │                                                  │
-           └───────────────────────┬──────────────────────────┘
-                                   │
-           [ Track C: Reconciliation & Anki TSV Export ]
-             C1. Vocab-Handwriting Match
-             C2. Non-Handwriting Phrase Pass
-             C3. Timestamp Sync & Anki TSV Auto-Export (data/anki.tsv)
-             C4. Card Graduation Detection
-                                   │
-                                   ▼
-                   [ Track D: Notion Cloud Sync ]
-                    D1. Existing DB Snapshot
-                    D2. Bottom-Up Page Seeding
-                    D3. Card Graduation Update
-                    D4. 10-Item Batch CDN Upload
-                    D5. Database Integrity Audit
-                    D6. Status Dashboard Update
-```
-
-* **Track A (`textbook-vocab` — Textbook Vocabulary OCR & Decomposition):** Scans $\rightarrow$ OCR $\rightarrow$ Stroke URLs $\rightarrow$ 1-Level Building Blocks $\rightarrow$ Vocabulary Data Store (`data/vocabulary.json`, `data/components.json`).
-* **Track B (`handwriting-crop` — Handwriting Practice PDF Cropping):** Notes PDFs $\rightarrow$ 600 DPI Rasterization $\rightarrow$ Padded Grid Cropping (70px padding) $\rightarrow$ 380px standardized resize (`class-notes/my-writing/chapter-{N}/`).
-* **Track C (`notion-sync` — Vocabulary–Handwriting Reconciliation & Anki TSV Export):** Merges Track A vocabulary with Track B cropped characters, populates class session dates (`YYYY-MM-DD`), and automatically regenerates `data/anki.tsv` (4-column TSV with syllable-based numbered Pinyin and protected study queues via `src/reconcile_and_batch.py` / `src/sync_vocabulary_and_anki.py`).
-* **Track D (`notion-sync` — Notion Cloud Batch Sync & Audit):** Deduplicates against live database snapshot, seeds bottom-up knowledge graph pages, graduates cards, and uploads handwriting images via safe 10-item batches.
-* **Track F (`quiz-prep` — Handwriting Quiz Practice Sheet Generation):** Extracts quiz target words from whiteboard photos, delegates to `quiz-hook-drafter` to anchor against known vocab and draft super-short (1–3 word) mental hooks ordered by stroke count, presents an interactive HTML hook editor, and renders 100% vector Notability PDFs (`quizes/chapter {N} quiz {M}.pdf`).
-
-For complete task definitions, invariants, and DAG contracts, consult [`references/TASKS.md`](./references/TASKS.md).
+Follow `.agents/rules/AGENTS.md` (Sections 2 & 3) for specialist subagent routing (`vocab-extractor`, `handwriting-cropper`, `notion-syncer`, `quiz-hook-drafter`), mandatory `Model` overrides, parallel Track A + Track B dispatch, and the 5-bullet handoff contract.
 
 ---
 
-## 3. Chapter Lifecycle State Machine
+## 5. Human Status Dashboard
 
-`src/check_status.py` evaluates each chapter into one of 7 canonical states:
-
-1. **`INPUTS_READY_PENDING_EXTRACTION`**: Raw inputs exist (`vocabulary-chapter-{N}.pdf` without extracted `master_list.json` entries, or `class-notes/chapter-{N}/*.pdf` without cropped `my-writing` images), awaiting `TASK_A2` or `TASK_B2`.
-2. **`BOOK_SCAN_FIRST_PENDING_HANDWRITING`**: Textbook vocabulary has been extracted into `master_list.json` (`TASK_A2` complete), but handwriting practice sheets (`TASK_B1`) have not yet been deposited.
-3. **`HANDWRITING_FIRST_PENDING_BOOK_SCAN`**: Class note PDFs have been cropped and normalized into `my-writing/` (`TASK_B2` complete), but the textbook scan (`TASK_A1`) has not yet arrived.
-4. **`READY_FOR_RECONCILIATION`**: Both extracted vocabulary and handwriting crops exist on disk; awaiting matching, learning date synchronization, and Anki TSV auto-export (`TASK_C1`–`TASK_C3`).
-5. **`PARTIALLY_INGESTED_AWAITING_MORE_NOTES`**: Multi-batch chapter where current class note PDFs are reconciled, exported to Anki, and synced to Notion, while remaining unwritten chapter words await future class session notes.
-6. **`READY_FOR_SYNC`**: Local reconciliation and Anki TSV export (`TASK_C1`–`TASK_C3`) are complete for all chapter items; awaiting Notion batch upload/audit (`TASK_D1`–`TASK_D6`).
-7. **`FULLY_INGESTED`**: All vocabulary, handwriting crops, Anki study tags (`data/anki.tsv`), and Notion cards (`--mark-notion-synced`) are complete.
-
----
-
-## 4. Execution Routing to Isolated Specialist Subagents
-
-> [!IMPORTANT]
-> **Context Isolation Rule:** The Main Agent acts strictly as the **Big-Picture Pipeline Orchestrator**. Never execute OCR parsing, handwriting cropping, or Notion batch uploads directly in the main conversation context. Always delegate unblocked stages to an isolated subagent (using the specialist agent definition from `.agents/agents/<name>.md`, or spawning a general subagent instructed to read the target skill inside its disposable context).
-
-When `src/check_status.py` identifies unblocked actions, dispatch the corresponding specialist subagent:
-
-### 1. Textbook Vocabulary Extraction & 1-Level Character Decomposition (`textbook-vocab` skill — Track A: `TASK_A1`–`TASK_A5`)
-* **Specialist Subagent:** [`vocab-extractor`](../../agents/vocab-extractor.md) (**MANDATORY** `Model: "pro"` or `"inherit"` in Antigravity; `model: "sonnet"`/`"opus"` in Claude)
-* **Authoritative Skill:** [`.agents/skills/textbook-vocab/SKILL.md`](../textbook-vocab/SKILL.md)
-* **Process Scope:** Multimodal OCR parsing of scanned textbook vocabulary tables (`vocabulary/book-scans/`), formatting records and cross-checking Zhuyin tones via `src/extract_book_vocab.py`, 1-level radical/component decomposition via `data/static/dictionary.jsonl`, and synchronizing `data/vocabulary.json` & `data/components.json`.
-
-### 2. Handwriting Practice PDF Cropping & Auto Grid Extraction (`handwriting-crop` skill — Track B: `TASK_B1`–`TASK_B9`)
-* **Specialist Subagent:** [`handwriting-cropper`](../../agents/handwriting-cropper.md) (**MANDATORY** `Model: "flash"` for standard extraction, or `"pro"` if visual debugging is required; `model: "haiku"`/`"sonnet"` in Claude)
-* **Authoritative Skill:** [`.agents/skills/handwriting-crop/SKILL.md`](../handwriting-crop/SKILL.md)
-* **Process Scope:** 600 DPI PDF rasterization, automatic `16x9` template square detection, proportional 70px padded character box cropping, 380px height normalization, generating `class-notes/my-writing/chapter-{N}/manifest.json` (`src/extract_handwriting.py`), and rendering `contact_sheet.png` visual QA (`src/render_contact_sheet.py`).
-* **Parallelism Note:** If both `textbook-vocab` (Track A) and `handwriting-crop` (Track B) are unblocked for a chapter, launch `vocab-extractor` and `handwriting-cropper` **in parallel**.
-
-### 3. Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`notion-sync` skill — Tracks C & D: `TASK_C1`–`TASK_C4`, `TASK_D1`–`TASK_D6`)
-* **Specialist Subagent:** [`notion-syncer`](../../agents/notion-syncer.md) (**MANDATORY** `Model: "flash"` in Antigravity; `model: "haiku"` in Claude)
-* **Authoritative Skill:** [`.agents/skills/notion-sync/SKILL.md`](../notion-sync/SKILL.md)
-* **Process Scope:**
-  * **Reconciliation & Anki TSV Auto-Export (`TASK_C1`–`TASK_C4`):** Matching extracted textbook vocabulary with cropped handwriting manifests, syncing class session dates (`YYYY-MM-DD`), auto-regenerating the 4-column `data/anki.tsv` flashcard file, and building deterministic Notion MCP payloads via `src/reconcile_and_batch.py` (or standalone via `src/sync_vocabulary_and_anki.py`).
-  * **Notion Cloud Sync (`TASK_D1`–`TASK_D4`):** Bottom-up knowledge graph page seeding (`Tier 3` $\rightarrow$ `Tier 2` $\rightarrow$ `Tier 1`) with `"allow_async": false` and Option A page bodies, plus 10-item batch handwriting image uploads (`src/upload_batch.py`).
-  * **Database Integrity Audit (`TASK_D5`) & Pre-Notion Gate:** Pre-Notion visual/golden check via `src/verify_harness.py` and post-sync verification via `src/audit_database.py`.
-  * **Status Dashboard Update (`TASK_D6`):** Real-time Notion Status Dashboard update on page `402ce150-ad87-80a1-bd15-f371ad9a974a` via `src/update_notion_status_page.py`.
-
-### 4. Subagent Handoff Prompt Contract
-
-Because each subagent runs in an isolated context and does **not** see the Main Agent's chat history, always populate the subagent prompt with the specific context discovered by `src/check_status.py`:
-
-* **Chapter & Task IDs:** e.g., `Chapter 8 (TASK_B2–TASK_B7)`
-* **Skill Name, Path & Process Description:** e.g., `handwriting-crop` (`.agents/skills/handwriting-crop/SKILL.md`) — Handwriting Practice PDF 600 DPI Rasterization, Auto Square Detection & Padded Box Cropping (Track B)
-* **Exact Input & Output Paths:** e.g., input PDFs in `class-notes/chapter-8/` and output manifest `class-notes/my-writing/chapter-8/manifest.json`
-* **User Overrides (if any):** e.g., page/row overrides or dry-run flags
-* **Return Format:** Request a concise summary only (counts, paths, audit pass/fail) with no raw JSON dumps.
-
----
-
-## 5. Artifacts and State Ledger
-
-* **Task Catalog & Invariants:** [`references/TASKS.md`](./references/TASKS.md).
-* **State Ledger:** `status/ingestion_status.json` (auto-updated by `src/check_status.py`).
-* **Human Dashboard:** `status/README.md`.
+Root [`README.md`](../../../README.md) (`## Curriculum Status`) is the single human-readable status dashboard and is automatically updated whenever `./venv/bin/python -m src.check_status` runs without `--check`.

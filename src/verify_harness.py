@@ -18,13 +18,20 @@ from src.extract_handwriting import DEFAULT_TARGET_HEIGHT
 from src.models import (
     BreakerFinding,
     BreakerVerdict,
-    Ledger,
+    IngestionStatusReport,
     ManifestEntry,
     VisualAuditVerdict,
     VisualCropIssue,
 )
 from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
-from src.shared import ANKI_TSV, COMPONENTS_JSON, LEDGER_JSON, MY_WRITING_DIR, VOCABULARY_JSON, WORKSPACE_ROOT
+from src.shared import (
+    ANKI_TSV,
+    COMPONENTS_JSON,
+    MY_WRITING_DIR,
+    STATUS_JSON_PATH,
+    VOCABULARY_JSON,
+    WORKSPACE_ROOT,
+)
 
 ALLOWED_REPRODUCER_BINS = frozenset({"pytest", "ruff", "mypy", "vulture", "python", "python3"})
 FORBIDDEN_SHELL_TOKENS = ("&&", "||", ";", "|", ">", "<", "`", "$(", "\n", "\r")
@@ -142,7 +149,7 @@ def _check_golden_counts_and_anki(
     vocab_path: Path,
     components_path: Path,
     anki_path: Path,
-    ledger_path: Path,
+    status_path: Path,
 ) -> list[str]:
     errors: list[str] = []
     graduated = [int(ch) for ch in golden.get("graduated_chapters", [])]
@@ -172,10 +179,10 @@ def _check_golden_counts_and_anki(
     if anki_sha != golden.get("anki_tsv_sha256"):
         errors.append(f"Golden anki.tsv SHA-256 mismatch: expected {golden.get('anki_tsv_sha256')}, got {anki_sha}")
 
-    ledger = Ledger.model_validate_json(ledger_path.read_text(encoding="utf-8"))
-    missing_ledger = [ch for ch in graduated if ch not in ledger.notion_synced_chapters]
-    if missing_ledger:
-        errors.append(f"Golden graduated chapters missing from ledger.json: {missing_ledger}")
+    status_report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
+    missing_synced = [ch for ch in graduated if ch not in status_report.summary.notion_synced_chapters]
+    if missing_synced:
+        errors.append(f"Golden graduated chapters missing from ingestion_status.json: {missing_synced}")
     return errors
 
 
@@ -185,7 +192,7 @@ def verify_golden_oracle(
     vocab_path: str | Path | None = None,
     components_path: str | Path | None = None,
     anki_path: str | Path | None = None,
-    ledger_path: str | Path | None = None,
+    status_path: str | Path | None = None,
     run_pytest: bool = True,
 ) -> dict[str, Any]:
     """Verifies immutable Chapters 1-9 golden oracle counts, Anki digest, and regression suite."""
@@ -200,7 +207,7 @@ def verify_golden_oracle(
         vocab_path=Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON),
         components_path=Path(components_path) if components_path is not None else Path(COMPONENTS_JSON),
         anki_path=Path(anki_path) if anki_path is not None else Path(ANKI_TSV),
-        ledger_path=Path(ledger_path) if ledger_path is not None else Path(LEDGER_JSON),
+        status_path=Path(status_path) if status_path is not None else Path(STATUS_JSON_PATH),
     )
 
     if run_pytest:

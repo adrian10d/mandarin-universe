@@ -13,14 +13,12 @@ from src.models import (
     ComponentEntry,
     DictionaryEntry,
     IngestionStatusReport,
-    Ledger,
     ManifestEntry,
     VocabEntry,
 )
 from src.shared import (
     COMPONENTS_JSON,
     DICTIONARY_JSONL,
-    LEDGER_JSON,
     MY_WRITING_DIR,
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
@@ -139,17 +137,13 @@ def test_dictionary_jsonl_integrity() -> None:
     assert count > 9000, "Dictionary should contain > 9,000 reference characters"
 
 
-def test_ledger_status_and_manifests_pydantic_integrity() -> None:
-    ledger_path = Path(LEDGER_JSON)
-    assert ledger_path.exists()
-    ledger = Ledger.model_validate_json(ledger_path.read_text(encoding="utf-8"))
-    assert len(ledger.notion_synced_chapters) >= 9
-
+def test_status_and_manifests_pydantic_integrity() -> None:
     status_path = Path(STATUS_JSON_PATH)
-    if status_path.exists():
-        report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
-        assert report.version == "1.0.0"
-        assert report.summary.total_chapters_tracked >= 9
+    assert status_path.exists()
+    report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
+    assert report.version == "1.0.0"
+    assert report.summary.total_chapters_tracked >= 9
+    assert len(report.summary.notion_synced_chapters) >= 9
 
     manifest_adapter = TypeAdapter(dict[str, ManifestEntry])
     sample_manifest = manifest_adapter.validate_python(

@@ -13,13 +13,11 @@ from src.shared import WORKSPACE_ROOT
 ROOT = Path(WORKSPACE_ROOT)
 
 
-def _tracked_markdown_files(*, include_todo: bool = True) -> list[Path]:
+def _tracked_markdown_files() -> list[Path]:
     md_files: list[Path] = []
     for path in sorted(ROOT.rglob("*.md")):
         rel = path.relative_to(ROOT).as_posix()
         if rel.startswith(("venv/", "archive/", "scratch/", ".git/")):
-            continue
-        if not include_todo and rel == "TODO.md":
             continue
         md_files.append(path)
     return md_files
@@ -39,7 +37,7 @@ def test_docs_to_code_every_referenced_src_script_exists() -> None:
     legacy_script_pattern = re.compile(r"\.agents/(?:scripts|skills/[^/\s]+/scripts)/[a-zA-Z0-9_]+\.py")
 
     referenced_scripts: set[str] = set()
-    for md_path in _tracked_markdown_files(include_todo=False):
+    for md_path in _tracked_markdown_files():
         text = md_path.read_text(encoding="utf-8")
         legacy_hits = legacy_script_pattern.findall(text)
         assert legacy_hits == [], f"Stale .agents/.../scripts/ path in {md_path}: {legacy_hits}"
@@ -85,7 +83,7 @@ def test_code_to_docs_or_imports_every_src_module_is_reachable() -> None:
     assert len(all_modules) >= 12
 
     imported_by_src = _imported_src_modules()
-    doc_texts = "\n".join(p.read_text(encoding="utf-8") for p in _tracked_markdown_files(include_todo=False))
+    doc_texts = "\n".join(p.read_text(encoding="utf-8") for p in _tracked_markdown_files())
 
     unreached: list[str] = []
     for mod_file in sorted(all_modules):
@@ -106,3 +104,17 @@ def test_vulture_reports_zero_unused_code_in_src() -> None:
         check=False,
     )
     assert proc.returncode == 0, f"Vulture found dead code in src/:\n{proc.stdout}\n{proc.stderr}"
+
+
+def test_docs_referenced_agents_status_and_data_paths_exist() -> None:
+    pattern = re.compile(
+        r"(?:^|[\s(`\"'])((?:\.agents|data|status)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:jsonl|json|md|tsv))\b"
+    )
+    missing: list[str] = []
+    for md_path in _tracked_markdown_files():
+        text = md_path.read_text(encoding="utf-8")
+        for match in pattern.finditer(text):
+            rel_ref = match.group(1)
+            if not (ROOT / rel_ref).exists():
+                missing.append(f"{md_path.relative_to(ROOT)} -> {rel_ref}")
+    assert not missing, f"Dead .agents/data/status doc references found: {missing}"

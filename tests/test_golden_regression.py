@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from src.models import ComponentEntry, Ledger, VocabEntry
+from src.models import ComponentEntry, IngestionStatusReport, VocabEntry
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
-    LEDGER_JSON,
+    STATUS_JSON_PATH,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     export_anki_tsv,
@@ -30,8 +30,8 @@ def _load_golden() -> dict[str, Any]:
 
 def test_graduated_chapters_vocabulary_sha256() -> None:
     golden = _load_golden()
-    ledger = Ledger.model_validate_json(Path(LEDGER_JSON).read_text(encoding="utf-8"))
-    assert ledger.notion_synced_chapters == golden["graduated_chapters"]
+    report = IngestionStatusReport.model_validate_json(Path(STATUS_JSON_PATH).read_text(encoding="utf-8"))
+    assert report.summary.notion_synced_chapters == golden["graduated_chapters"]
 
     vocab_raw: list[dict[str, Any]] = json.loads(Path(VOCABULARY_JSON).read_text(encoding="utf-8"))
     vocab = [VocabEntry.model_validate(v).model_dump() for v in sort_vocabulary(vocab_raw)]

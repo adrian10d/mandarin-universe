@@ -1,142 +1,83 @@
 ---
 name: textbook-vocab
-description: >-
-  Parses and extracts Mandarin vocabulary tables from textbook scan PDFs, generates official MOE
-  stroke order URLs, decomposes characters into 1-level-deep building blocks (Radicals, Components,
-  Characters), and maintains data/vocabulary.json and data/components.json. Use when ingesting textbook vocabulary pages
-  or updating the master vocabulary repository.
+description: Parses and extracts Mandarin vocabulary tables from textbook scan PDFs, cross-checks Zhuyin tones, generates official MOE stroke order URLs, decomposes characters into 1-level-deep building blocks (Radicals, Components, Characters), and updates sorted data/vocabulary.json, data/components.json, and data/anki.tsv via save_vocabulary()/save_components(). Use when ingesting textbook vocabulary scans or updating the master repository.
 ---
 
-# Mandarin Textbook Vocabulary Pipeline (Track A)
+# Textbook Vocabulary Extraction & 1-Level Decomposition (`textbook-vocab`, Track A)
 
-This skill extracts vocabulary from scanned textbook pages, enriches items with MOE Stroke Order guides, decomposes them into 1-level-deep building blocks, and maintains the project's single source of truth (SSOT) data files.
+**Inputs:** `vocabulary/book-scans/vocabulary-chapter-{N}.pdf`, `data/static/dictionary.jsonl`
+**Outputs:** Sorted `data/vocabulary.json`, `data/components.json`, and auto-synced `data/anki.tsv`
+**Scripts & Helpers:** `src/extract_book_vocab.py`, `src/shared.py` (`save_vocabulary`, `save_components`)
 
----
-
-## 1. Pipeline Directory Structure
-
-```
-Mandarin NTNU/
-├── data/
-│   ├── static/
-│   │   └── dictionary.jsonl                   # MakeMeAHanzi decomposition dictionary
-│   ├── vocabulary.json                        # Syllabus Curriculum (SSOT)
-│   ├── components.json                        # Building Blocks (Radicals/Components)
-│   └── anki.tsv                               # Auto-synchronized Anki flashcard deck
-├── vocabulary/
-│   └── book-scans/                            # Scanned textbook PDFs
-│       └── vocabulary-chapter-{N}.pdf
-├── src/
-│   └── extract_book_vocab.py                  # CLI helper to format vocab records & MOE URLs
-└── .agents/skills/textbook-vocab/
-    └── SKILL.md
-```
+Read `vocabulary/book-scans/vocabulary-chapter-{N}.pdf` in vision mode and follow this procedure using `./venv/bin/python`.
 
 ---
 
-## 2. Extraction & Enrichment Steps
+## Step 1: Parse Textbook Vocabulary & Cross-Check Tones
 
-### Step 1: Parse Vocabulary Table from PDF Scan
-1. Open and parse vocabulary pages in `vocabulary/book-scans/vocabulary-chapter-{N}.pdf`.
-2. Extract the canonical fields:
-   * `character`: Traditional Hanzi characters (e.g. `咖啡`, `先生`, `喜歡`).
-   * `pinyin`: Tone-accented Pinyin (e.g. `kāfēi`, `xiānsheng`, `xǐhuān`).
-   * `zhuyin`: Scanned Zhuyin (Bopomofo) column (e.g. `ㄎㄚ ㄈㄟ`, `ㄉㄢˋ ㄕˋ`).
-   * `english`: English gloss definition from the textbook.
-   * `part_of_speech`: Grammatical classification (`N`, `V`, `Vs`, `V-sep`, `M`, `Adv`, etc.).
-   * `chapter`: Current chapter number (integer).
-   * `category`: Primary category (`Vocabulary`, `Proper Noun`, or `Phrases`).
-
-### Step 2: Dual-Column Zhuyin Tone Cross-Check (Mandatory Verification)
-
-Vision OCR models frequently drop diacritics over `i` (mistaking `ì` for a regular dotted `i`, e.g. reading `dànshì` as `dànshi`). To prevent silent tone errors from poisoning downstream Anki and Quiz generation, **cross-check Pinyin tones against the scanned Zhuyin column per syllable**:
-
-1. **Check Against Zhuyin Rather Than Deducing Phonetics:**
-   Do not deduce full Pinyin spelling from Zhuyin. Instead, simply extract each syllable's tone from Pinyin and verify it against the tone mark on the corresponding Zhuyin block:
-   * **Tone 1:** No mark (or space)
-   * **Tone 2:** `ˊ` (rising tone)
-   * **Tone 3:** `ˇ` (caron / dipping tone)
-   * **Tone 4:** `ˋ` (falling tone)
-   * **Tone 5:** `˙` (neutral tone dot)
-
-2. **Tone Reconciliation Rules:**
-   * **Match:** If Pinyin Tone == Zhuyin Tone, the syllable tone is verified.
-   * **OCR Dropped Accent (Pinyin Tone 5 vs Zhuyin Tone 1–4):**
-     If the Pinyin syllable is unaccented (read as Tone 5) but the Zhuyin block has an active tone mark (e.g., Pinyin `shi` vs Zhuyin `ㄕˋ` with `ˋ`), Zhuyin proves the OCR dropped the vowel accent. **Auto-correct the Pinyin vowel accent to match Zhuyin** (`shi` $\rightarrow$ `shì`).
-   * **Conflicting Active Tones (e.g., Tone 2 vs Tone 3):**
-     Flag the character for review; do not silently write ambiguous tones.
-
-### Step 3: Format MOE Stroke Order Search URLs & Validate (`src/extract_book_vocab.py`)
-`src/extract_book_vocab.py` is a **record formatter and Zhuyin tone verifier** (callable from Python via `format_vocab_item()` / `cross_check_pinyin_with_zhuyin()` or via CLI for single entries). It does **not** perform PDF OCR or write directly to data files; the `vocab-extractor` agent performs multimodal OCR on the PDF scan, verifies each entry through `src/extract_book_vocab.py`, decomposes building blocks via `data/static/dictionary.jsonl`, and writes the records to `data/vocabulary.json` and `data/components.json`:
-```bash
-python3 -m src.extract_book_vocab \
-  --char "但是" \
-  --pinyin "dànshi" \
-  --zhuyin "ㄉㄢˋ ㄕˋ" \
-  --english "but, however" \
-  --chapter 8 \
-  --pos "Conj" \
-  --category "Vocabulary" \
-  --components "但,是"
-```
-URL Format: `https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD={Character}` (with URL encoding).
+Extract every row from `Vocabulary`, `Proper Noun`, and `Phrases` tables cleanly:
+* Format and verify Zhuyin-against-Pinyin tones + official MOE Stroke Order URL via:
+  ```bash
+  ./venv/bin/python -m src.extract_book_vocab \
+    --char "字詞" --pinyin "pīnyīn" --zhuyin "ㄓㄨˋ ㄧㄣ" \
+    --english "gloss" --chapter {N} --pos "N" --category "Vocabulary" \
+    --components "c1,c2"
+  ```
+* Keep textbook glosses complete, preserve Taiwan traditional orthography, use comma/slash-free clean strings where appropriate, and keep `timestamp: ""` / `jpg_path: ""` empty until class note crops arrive (never guess dates).
 
 ---
 
-## 3. Building Block Knowledge Graph Decomposition
+## Step 2: 1-Level Building-Block Decomposition & Tier 2 Promotion
 
-To create focused, progressive learning without infinite recursion, decompose vocabulary words **exactly 1 level deep** across 3 tiers using `dictionary.txt`:
-
-```
-Tier 1: Compound Words (Category: Vocabulary / Proper Noun / Phrases)
-        │
-        ▼ (Components relation)
-Tier 2: Constituent Single Characters (Category: Character)
-        │
-        ▼ (Components relation)
-Tier 3: Leaves (Category: Radical or Component)
-        [Components: [] - recursion stops here]
-```
-
-### Invariants & Rules:
-1. **Tier 1 (Compounds):** `Components` links only to its constituent single characters (Tier 2).
-2. **Tier 2 (Single Characters):** `Components` links only to its primary radical and structural component (Tier 3).
-3. **Tier 3 (Leaves):** Kangxi roots (`Radical`) and sub-character structural pieces (`Component`). Their `Components` array is empty `[]`.
+Decompose syllabus vocabulary strictly **1 level deep** into Notion Knowledge Graph building blocks (`data/components.json`):
+1. **Multi-character syllabus words (`Vocabulary` / `Proper Noun` / `Phrases`, length >= 2):** `components` = list of unique **individual Hanzi characters** inside the word (excluding non-Hanzi punctuation).
+2. **Every constituent single Hanzi character (length == 1):**
+   * If a sub-component appears as an already-known syllabus word, link directly to it.
+   * Otherwise inspect `data/static/dictionary.jsonl` (`tests/test_data_integrity.py`) to obtain verified constituent radicals/components:
+     * **Radicals (`category: "Radical"`) & `ATOMIC_BASE_CHARS`:** Irreducible leaves (`components: []`). Never over-split base atomic glyphs defined in `ATOMIC_BASE_CHARS` (`tests/test_data_integrity.py`).
+     * **Tier 2 Compound Character Promotion (`category: "Character"`):** Any unlearned non-radical single character not in `ATOMIC_BASE_CHARS` that has `>= 2` subparts in `data/static/dictionary.jsonl` **MUST** have a Tier 2 entry in `data/components.json` with its own 1-level `components` list (`Radicals` / `Components`).
+     * Do NOT mix multi-level grandchildren directly onto a Tier 1 word; attach Tier 2 `Character` cards to Tier 1 words and attach Tier 3 `Radical`/`Component` leaves to Tier 2 cards.
 
 ---
 
-## 4. The Unlearned Derivative & Empty Timestamp Convention
+## Step 3: Canonical Save, Auto-Export & Validation
 
-> [!CRITICAL]
-> **1. Building Blocks (`Radical`, `Component`, `Character`):**
-> * Maintained in `data/components.json`.
-> * These entries omit chapter and timestamp to ensure they remain recognized as unlearned structural components in Notion and are excluded from Anki study queues.
-> 
-> **2. Syllabus Items (`Vocabulary`, `Proper Noun`, `Phrases`):**
-> * Maintained in `data/vocabulary.json`.
-> * Receive `chapter: {N}` (integer), while `timestamp` **MUST be initialized to empty string `""`** during initial extraction.
-> * The `timestamp` is populated strictly from class notes PDFs (`manifest.json`) when `src/reconcile_and_batch.py` runs. **Never auto-fill today's date.**
+Always persist edits through **`save_vocabulary()`** and **`save_components()`** in `src/shared.py` (never dump raw unsorted JSON manually):
+* `save_vocabulary(vocab_items)` validates Pydantic models (`VocabEntry`), enforces canonical 10-field key ordering, sorts deterministically by `(chapter, character)`, writes `data/vocabulary.json`, and auto-exports `data/anki.tsv`.
+* `save_components(comp_items)` validates `ComponentEntry`, normalizes 6-field key ordering, sorts cleanly, and writes `data/components.json`.
+* Verify schema, Tier 2 promotion, and decomposition integrity immediately after saving:
+  ```bash
+  ./venv/bin/pytest tests/test_data_integrity.py tests/test_vocabulary_sync.py
+  ```
 
 ---
 
-## 5. Vocabulary & Components Storage
+## Step 4: Canonical JSON Formats
 
-Data files in `data/` stay synchronized whenever new vocabulary is extracted or timestamps are reconciled:
-1. `data/vocabulary.json` — canonical JSON array of syllabus objects (with `components` array and optional `jpg_path`).
-2. `data/components.json` — canonical JSON array of unlearned building blocks.
-3. `data/anki.tsv` — 4-column TSV consumed by Anki, automatically regenerated by `src/shared.py` `save_vocabulary()`.
-
-### Record Format
+**`data/vocabulary.json` entry (exact 10-key canonical order):**
 ```json
 {
-  "chapter": 1,
+  "character": "方便",
+  "pinyin": "fāngbiàn",
+  "english": "convenient",
+  "chapter": 8,
   "category": "Vocabulary",
-  "character": "咖啡",
-  "pinyin": "kāfēi",
-  "english": "coffee",
-  "part_of_speech": "N",
+  "part_of_speech": "Vs",
+  "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%96%B9%E4%BE%BF",
   "timestamp": "",
-  "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%92%96%E5%95%A1",
-  "components": ["咖", "啡"]
+  "jpg_path": "",
+  "components": ["方", "便"]
+}
+```
+
+**`data/components.json` entry (exact 6-key canonical order):**
+```json
+{
+  "character": "口",
+  "pinyin": "kǒu",
+  "english": "mouth",
+  "category": "Radical",
+  "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8F%A3",
+  "components": []
 }
 ```

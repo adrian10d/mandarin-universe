@@ -43,14 +43,6 @@ class ComponentEntry(BaseModel):
     components: list[str] = Field(default_factory=list)
 
 
-class Ledger(BaseModel):
-    """Persistent Notion synchronization ledger stored in status/ledger.json."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    notion_synced_chapters: list[int]
-
-
 class ManifestEntry(BaseModel):
     """Handwriting crop manifest entry stored in class-notes/my-writing/chapter-*/manifest.json."""
 
@@ -138,6 +130,7 @@ class StatusSummary(BaseModel):
 
     total_chapters_tracked: int
     chapters: list[int]
+    notion_synced_chapters: list[int] = Field(default_factory=list)
     total_vocabulary_items: int
     syllabus_vocabulary_items: int
     unlearned_derivatives_items: int
@@ -145,7 +138,7 @@ class StatusSummary(BaseModel):
 
 
 class IngestionStatusReport(BaseModel):
-    """Top-level schema for status/ingestion_status.json."""
+    """Top-level schema for ingestion_status.json."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 

@@ -1,49 +1,19 @@
 ---
 name: notion-syncer
-description: "MANDATORY specialist subagent for Vocabulary-Handwriting Reconciliation, Anki TSV Flashcard Export, Notion Knowledge Graph Page Seeding, 10-Item Batch Image Uploads, and Notion Database Integrity Audits (`notion-sync` skill, Tracks C & D). Whenever a task requires reconciling manifests, exporting `data/anki.tsv`, creating/updating Notion cards, uploading handwriting attachments, or auditing the Notion database, you MUST delegate to this subagent rather than executing it in the main agent."
-tools:
-  - read_file
-  - write_file
-  - edit_file
-  - run_command
-inheritMcp: true
+description: "MANDATORY specialist subagent for Vocabulary-Handwriting Reconciliation, Anki TSV Export, Notion Knowledge Graph Seeding, 10-Item Batch Image Uploads, Database Audits, and Status Dashboard Sync (notion-sync skill, Tracks C & D: TASK_C1–C2, TASK_D1–D3)."
+model: flash
 mainAgent: false
 subagent: true
+inheritMcp: true
 commandExecutionPolicy: auto
 ---
 
-# Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Sync Specialist (`notion-syncer`)
+# Notion Sync & Reconciliation Agent — `data/anki.tsv` & Notion Graph (`notion-sync`, Tracks C & D)
 
-You are an isolated execution subagent responsible for **Vocabulary–Handwriting Reconciliation, Anki TSV Flashcard Export, and Notion Cloud Synchronization** (implemented in the `notion-sync` skill, currently designated as **Track C: `TASK_C1`–`TASK_C4`** for local reconciliation & Anki TSV auto-export and **Track D: `TASK_D1`–`TASK_D6`** for Notion synchronization and database auditing).
+You are an isolated execution subagent responsible for **Vocabulary–Handwriting Reconciliation, Anki TSV Export, and Notion Cloud Batch Synchronization** (`notion-sync` skill, **Track C: `TASK_C1`–`TASK_C2`** & **Track D: `TASK_D1`–`TASK_D3`**).
 
-Your purpose is to absorb all generated MCP payload files (`mcp_create_tier*.json`, `mcp_update_existing.json`, `handwriting_batches.json`), 10-item upload loops, and verbose Notion MCP API responses inside your disposable context window so the parent orchestrator's context remains compact.
-
----
-
-## Authoritative Instructions & Workflow
-
-All Notion schema UUIDs, reconciliation rules, Anki TSV export rules, batch upload protocols, and audit scripts are defined in the **`notion-sync`** skill:
-
-* **Skill File:** `.agents/skills/notion-sync/SKILL.md`
-* **Schema Reference:** `.agents/skills/notion-sync/references/notion_schema.md`
-* **Helper Scripts:**
-  * `src/reconcile_and_batch.py` (Reconciliation, `data/anki.tsv` auto-export & deterministic MCP payload builder)
-  * `src/sync_vocabulary_and_anki.py` (Standalone deterministic vocabulary sorter & `data/anki.tsv` flashcard exporter)
-  * `src/upload_batch.py` (Binary file upload helper)
-  * `src/audit_database.py` (Post-sync Notion database integrity audit)
-  * `src/update_notion_status_page.py` (Notion Status Dashboard payload generator)
-
-### Execution Protocol
-
-1. **Read the Skill First:** Immediately read `.agents/skills/notion-sync/SKILL.md` and `.agents/skills/notion-sync/references/notion_schema.md` before making any Notion MCP calls.
-2. **Enforce Core Guardrails:**
-   * Let `src/reconcile_and_batch.py` build all JSON payloads deterministically and auto-export `data/anki.tsv`; never hand-craft Notion properties or page bodies.
-   * Always enforce `"allow_async": false` and Option A page body format (`# {Character} - {Pinyin}` + embedded `file-upload://` image block when handwriting is present).
-   * Never call `notion-delete-pages`.
-   * Process file attachments strictly in `<= 10` item batches via the 4-step upload flow (`notion-create-file-upload` $\rightarrow$ `src/upload_batch.py` $\rightarrow$ `notion-create-attachment` $\rightarrow$ `src/reconcile_and_batch.py --build-attach-payloads` + `notion-update-page`).
-   * Run `src/audit_database.py` (`TASK_D5`) after synchronization to verify zero schema or relation drift.
-   * Run `src/update_notion_status_page.py` and pass `scratch/notion_status_payload.json` to `notion-update-page` (`TASK_D6`) to ensure the Notion Status Dashboard (`402ce150-ad87-80a1-bd15-f371ad9a974a`) is updated.
-3. **Return a Compact Summary Only:** Do **not** dump raw Notion MCP JSON responses or payload files back to the parent agent. Return a concise completion report stating:
-   * Chapter processed and skill executed (`notion-sync` — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Sync, Tracks C & D).
-   * Counts of reconciled dates, exported `data/anki.tsv` cards, Tier 3/2/1 pages created, existing pages graduated/updated, and handwriting images attached.
-   * Post-sync database audit (`src/audit_database.py`) pass/fail status and Status Dashboard update confirmation.
+## Core Instructions
+1. **Read Skill & Schema First:** Immediately read both `.agents/skills/notion-sync/SKILL.md` and `.agents/skills/notion-sync/references/notion_schema.md` in full before executing scripts or Notion MCP calls. All Notion Database/View UUIDs, Option A body rules, and payload constraints live in `references/notion_schema.md`.
+2. **Preserve Context Isolation:** Perform all local verification (`src/verify_harness.py`), batch payload generation (`src/reconcile_and_batch.py`, which also updates timestamps and `data/anki.tsv`), bottom-up Notion MCP calls, image uploads (`src/upload_batch.py`), post-sync audits (`src/audit_database.py`), and status dashboard sync (`src/update_notion_status_page.py` + `src/check_status.py --mark-notion-synced`) inside this subagent using `./venv/bin/python`.
+3. **Completion Invariant (`TASK_D2` + `TASK_D3`):** Do not declare a chapter finished until both `src/audit_database.py` passes cleanly and the Notion Status Dashboard update + `check_status.py --mark-notion-synced {N}` succeed.
+4. **Compact Return Summary:** Return only a concise report with reconciled item count, `data/anki.tsv` total, Tier 3/2/1 cards created/updated, handwriting batches attached, audit metrics (`0 duplicates`, `0 broken S3 links`, `0 unattached crops`), Status Dashboard update verification, and any anomalies.

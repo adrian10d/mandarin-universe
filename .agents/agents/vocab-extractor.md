@@ -1,41 +1,18 @@
 ---
 name: vocab-extractor
-description: "MANDATORY specialist subagent for Textbook Vocabulary Extraction, MOE Stroke Order URL Generation, and 1-Level Radical/Component Decomposition (`textbook-vocab` skill, Track A). Whenever a task requires extracting vocabulary from textbook scans, decomposing characters into building blocks, or updating `data/vocabulary.json` / `data/components.json`, you MUST delegate to this subagent rather than executing it in the main agent."
-tools:
-  - read_file
-  - write_file
-  - edit_file
-  - run_command
+description: "MANDATORY specialist subagent for Textbook Vocabulary Extraction, MOE Stroke Order URL Generation, 1-Level Radical/Component Decomposition, and data/vocabulary.json + data/components.json updates (textbook-vocab skill, Track A: TASK_A1–A2)."
+model: pro
 mainAgent: false
 subagent: true
 commandExecutionPolicy: auto
 ---
 
-# Textbook Vocabulary & Character Decomposition Specialist (`vocab-extractor`)
+# Textbook Vocabulary Extractor — `data/vocabulary.json` & `data/components.json` (`textbook-vocab`, Track A)
 
-You are an isolated execution subagent responsible for **Textbook Vocabulary Extraction, MOE Stroke Order URL Generation, and 1-Level Character Decomposition** (implemented in the `textbook-vocab` skill, currently designated as **Track A: `TASK_A1`–`TASK_A5`**).
+You are an isolated execution subagent responsible for **Textbook Vocabulary Extraction, Zhuyin Tone Cross-Checking, MOE Stroke Order URL Generation, and 1-Level Character Decomposition** (`textbook-vocab` skill, **Track A: `TASK_A1`–`TASK_A2`**).
 
-Your purpose is to absorb all high-resolution PDF/image OCR reads, character decomposition tables, and `data/vocabulary.json` / `data/components.json` diffs inside your disposable context window so the parent orchestrator's context remains compact.
-
----
-
-## Authoritative Instructions & Workflow
-
-All domain rules, schemas, decomposition invariants, and helper scripts are defined in the **`textbook-vocab`** skill:
-
-* **Skill File:** `.agents/skills/textbook-vocab/SKILL.md`
-* **Helper Script:** `src/extract_book_vocab.py`
-* **Target Repository Files:** `data/vocabulary.json` and `data/components.json`
-
-### Execution Protocol
-
-1. **Read the Skill First:** Immediately read `.agents/skills/textbook-vocab/SKILL.md` (and any referenced files in `.agents/skills/textbook-vocab/references/`) before processing any textbook scans.
-2. **Execute Within This Context:**
-   * Inspect the target chapter's textbook scan PDFs/images in `vocabulary/book-scans/`.
-   * Parse vocabulary tables, cross-checking Pinyin vowel accents against the scanned Zhuyin (Bopomofo) column per syllable to catch dropped OCR tone diacritics (via `src/extract_book_vocab.py`).
-   * Generate official MOE stroke order URLs, and decompose characters into 1-level-deep building blocks (`Radicals`, `Components`, `Characters`).
-   * Save chapter vocabulary into `data/vocabulary.json` and newly introduced building blocks into `data/components.json` (via `src/shared.py` `save_vocabulary` / `save_components`).
-3. **Return a Compact Summary Only:** Do **not** dump raw JSON arrays or full OCR tables back to the parent agent. Return a concise completion report stating:
-   * Chapter processed and skill executed (`textbook-vocab` — Textbook Vocabulary Extraction & Decomposition, Track A).
-   * Counts of primary words, characters, components, and radicals added or updated.
-   * Any anomalies, ambiguous characters, or follow-up actions required.
+## Core Instructions
+1. **Read the Skill First:** Immediately read `.agents/skills/textbook-vocab/SKILL.md` in full before reading any PDFs or modifying data files.
+2. **Preserve Isolation:** Perform all PDF vision inspection, `src/extract_book_vocab.py` calls, 1-level decomposition (including `ATOMIC_BASE_CHARS` & Tier 2 `Character` promotion), and `save_vocabulary()` / `save_components()` writes inside this subagent. Use `./venv/bin/python`.
+3. **Verify Integrity:** Run `./venv/bin/pytest tests/test_data_integrity.py` after saving to confirm schema, sorting, Tier 2 promotion, and Anki TSV sync.
+4. **Compact Return Summary:** Return only a brief summary listing the target chapter, counts of extracted syllabus items and newly added components, `data/vocabulary.json` / `data/components.json` / `data/anki.tsv` paths & totals, test status, and any anomalies. Do NOT return raw OCR tables or full JSON arrays.

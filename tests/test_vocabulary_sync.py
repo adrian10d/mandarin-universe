@@ -19,12 +19,13 @@ from src import (
     lookup_quiz_words,
     reconcile_and_batch,
     sync_vocabulary_and_anki,
+    update_notion_status_page,
 )
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
     DICTIONARY_JSONL,
-    LEDGER_JSON,
+    STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     clean_character_name,
@@ -101,8 +102,8 @@ def test_unlearned_queue_protection() -> None:
 
 def test_completed_chapters_integrity() -> None:
     vocab, _, anki_lines = _load_data()
-    ledger = json.loads(Path(LEDGER_JSON).read_text(encoding="utf-8"))
-    synced_chapters = set(ledger.get("notion_synced_chapters", []))
+    status_report = json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8"))
+    synced_chapters = set(status_report.get("summary", {}).get("notion_synced_chapters", []))
     anki_hanzi = {cols[0] for cols in anki_lines}
 
     for item in vocab:
@@ -435,7 +436,7 @@ def test_check_status_synthetic_next_actions() -> None:
             "B2_handwriting_grid_extraction": {"status": "READY", "unprocessed_pdfs": ["note1.pdf"]},
             "C1_reconciliation_and_timestamps": {"status": "BLOCKED", "unreconciled_crops": []},
             "D1_notion_sync": {"status": "BLOCKED"},
-            "E1_anki_export": {"status": "BLOCKED"},
+            "C2_anki_export": {"status": "BLOCKED"},
         }
     }
     syn_actions = check_status.get_next_actions_for_chapter(99, synthetic_ch)
@@ -450,7 +451,7 @@ def test_check_status_synthetic_next_actions() -> None:
             "B2_handwriting_grid_extraction": {"status": "COMPLETED"},
             "C1_reconciliation_and_timestamps": {"status": "READY"},
             "D1_notion_sync": {"status": "BLOCKED"},
-            "E1_anki_export": {"status": "BLOCKED"},
+            "C2_anki_export": {"status": "BLOCKED"},
         }
     }
     c_actions = check_status.get_next_actions_for_chapter(99, synthetic_c_ready)
@@ -463,11 +464,11 @@ def test_check_status_report_and_cli(
     monkeypatch.setattr(check_status, "BOOK_SCANS_DIR", str(tmp_path / "no_scans"))
     monkeypatch.setattr(check_status, "CLASS_NOTES_DIR", str(tmp_path / "no_notes"))
     monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(tmp_path / "no_writing"))
-    no_media_report = check_status.generate_status_report(read_only=True)
+    no_media_report = check_status.generate_status_report()
     assert check_status.verify_check_mode(no_media_report) is True
 
     _setup_synthetic_media_dirs(tmp_path, monkeypatch)
-    report = check_status.generate_status_report(read_only=True)
+    report = check_status.generate_status_report()
     assert check_status.verify_check_mode(report) is True
 
     ch1 = report["chapters"]["chapter_1"]
@@ -510,17 +511,67 @@ def test_check_status_report_and_cli(
     check_status.main()
     assert "MANDARIN NTNU INGESTION STATUS" in capsys.readouterr().out
 
-    tmp_status_dir = tmp_path / "status"
-    tmp_status_dir.mkdir()
-    tmp_readme = tmp_status_dir / "README.md"
-    tmp_readme.write_text("## 2. Current Chapter Ingestion Matrix\n\nold\n\n> [!NOTE]\n", encoding="utf-8")
-    monkeypatch.setattr(check_status, "STATUS_DIR", str(tmp_status_dir))
-    monkeypatch.setattr(check_status, "STATUS_JSON_PATH", str(tmp_status_dir / "ingestion_status.json"))
+    tmp_status_json = tmp_path / "ingestion_status.json"
+    tmp_readme = tmp_path / "README.md"
+    tmp_readme.write_text(
+        "<!-- STATUS_BADGES_START -->\nold\n<!-- STATUS_BADGES_END -->\n"
+        "<!-- STATUS_DASHBOARD_START -->\nold\n<!-- STATUS_DASHBOARD_END -->\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_status, "STATUS_JSON_PATH", str(tmp_status_json))
+    monkeypatch.setattr(check_status, "README_PATH", str(tmp_readme))
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--json"])
     check_status.main()
     capsys.readouterr()
-    assert (tmp_status_dir / "ingestion_status.json").exists()
-    assert "Chapter 1" in tmp_readme.read_text(encoding="utf-8")
+    assert tmp_status_json.exists()
+    readme_out = tmp_readme.read_text(encoding="utf-8")
+    assert "Chapter 1" in readme_out
+    assert "Building_Blocks-" in readme_out
+    assert "Track E" not in readme_out
+
+
+def test_check_status_sync_readme_matrix_states(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tmp_readme = tmp_path / "README.md"
+    tmp_readme.write_text(
+        "<!-- STATUS_BADGES_START -->\nold\n<!-- STATUS_BADGES_END -->\n"
+        "<!-- STATUS_DASHBOARD_START -->\nold\n<!-- STATUS_DASHBOARD_END -->\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_status, "README_PATH", str(tmp_readme))
+    synthetic_report = {
+        "summary": {
+            "total_chapters_tracked": 2,
+            "syllabus_vocabulary_items": 10,
+            "unlearned_derivatives_items": 5,
+        },
+        "chapters": {
+            "chapter_98": {
+                "chapter": 98,
+                "overall_status": "READY_FOR_SYNC",
+                "tasks": {
+                    "A2_book_vocab_extraction": {"count": 5},
+                    "B1_class_notes_deposit": {"count": 1},
+                    "B2_handwriting_grid_extraction": {"crop_count": 5},
+                    "C1_reconciliation_and_timestamps": {"timestamps_populated": 5},
+                },
+            },
+            "chapter_99": {
+                "chapter": 99,
+                "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
+                "tasks": {
+                    "A1_book_scan_deposit": {"status": "COMPLETED"},
+                    "A2_book_vocab_extraction": {"count": 5},
+                    "B1_class_notes_deposit": {"count": 1},
+                    "B2_handwriting_grid_extraction": {"crop_count": 2},
+                    "C1_reconciliation_and_timestamps": {"timestamps_populated": 2},
+                },
+            },
+        },
+    }
+    check_status.sync_readme_matrix(synthetic_report)
+    readme_out = tmp_readme.read_text(encoding="utf-8")
+    assert "⏳ (ready)" in readme_out
+    assert "⏳ (2/5 dates)" in readme_out
 
 
 def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -847,3 +898,114 @@ def test_lookup_quiz_words_functions_and_cli(
     monkeypatch.setattr(sys, "argv", ["lookup_quiz_words.py", "--chapter", "2", "--list-known"])
     lookup_quiz_words.main()
     assert "Known Syllabus Vocabulary" in capsys.readouterr().out
+
+
+def test_check_status_mark_notion_synced_and_update_notion_status_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tmp_status_json = tmp_path / "ingestion_status.json"
+    tmp_status_json.write_text(
+        json.dumps({"summary": {"notion_synced_chapters": [1, 2]}, "chapters": {}}),
+        encoding="utf-8",
+    )
+    tmp_readme = tmp_path / "README.md"
+    tmp_readme.write_text(
+        "<!-- STATUS_BADGES_START -->\nold\n<!-- STATUS_BADGES_END -->\n"
+        "<!-- STATUS_DASHBOARD_START -->\nold\n<!-- STATUS_DASHBOARD_END -->\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_status, "STATUS_JSON_PATH", str(tmp_status_json))
+    monkeypatch.setattr(check_status, "README_PATH", str(tmp_readme))
+    monkeypatch.setattr(sys, "argv", ["check_status.py", "--mark-notion-synced", "10", "--json"])
+    check_status.main()
+    capsys.readouterr()
+    persisted = json.loads(tmp_status_json.read_text(encoding="utf-8"))
+    assert 10 in persisted["summary"]["notion_synced_chapters"]
+    assert 1 in persisted["summary"]["notion_synced_chapters"]
+
+    assert update_notion_status_page.chapter_book_group(1) == "1-1"
+    assert update_notion_status_page.chapter_book_group(6) == "1-2"
+    assert update_notion_status_page.chapter_book_group(11) == "1-3"
+    assert update_notion_status_page.chapter_book_group(16) == "2-1"
+    assert update_notion_status_page.map_overall_status_to_notion_state("FULLY_INGESTED") == "Fully Ingested"
+    assert update_notion_status_page.map_overall_status_to_notion_state("UNKNOWN_STATE") == "Pending Inputs"
+
+    chapters_data = {
+        "chapter_1": {
+            "chapter": 1,
+            "overall_status": "FULLY_INGESTED",
+            "tasks": {
+                "A1_book_scan_deposit": {"status": "COMPLETED"},
+                "A2_book_vocab_extraction": {"status": "COMPLETED", "count": 10},
+                "B1_class_notes_deposit": {"status": "COMPLETED", "count": 2},
+                "B2_handwriting_grid_extraction": {"status": "COMPLETED", "crop_count": 10},
+                "C1_reconciliation_and_timestamps": {"status": "COMPLETED", "timestamps_populated": 10},
+                "C2_anki_export": {"status": "COMPLETED"},
+                "D1_notion_sync": {"status": "COMPLETED"},
+            },
+        },
+        "chapter_10": {
+            "chapter": 10,
+            "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+            "tasks": {
+                "A1_book_scan_deposit": {"status": "COMPLETED"},
+                "A2_book_vocab_extraction": {"status": "PENDING", "count": 0},
+                "B1_class_notes_deposit": {"status": "COMPLETED", "count": 1},
+                "B2_handwriting_grid_extraction": {"status": "PENDING", "crop_count": 0},
+                "C1_reconciliation_and_timestamps": {"status": "BLOCKED", "timestamps_populated": 0},
+                "C2_anki_export": {"status": "BLOCKED"},
+                "D1_notion_sync": {"status": "BLOCKED"},
+            },
+        },
+    }
+    existing_db_json = tmp_path / "existing_db.json"
+    existing_db_json.write_text(
+        json.dumps(
+            {
+                "results": [
+                    {"url": "https://www.notion.so/11111111111111111111111111111111", "Chapter": "Chapter 1"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    payloads = update_notion_status_page.build_status_db_payloads(
+        chapters_data,
+        existing_rows=json.loads(existing_db_json.read_text(encoding="utf-8"))["results"],
+    )
+    assert len(payloads["updates"]) == 1
+    assert payloads["updates"][0]["page_id"] == "11111111111111111111111111111111"
+    assert payloads["create"] is not None
+    assert len(payloads["create"]["pages"]) == 1
+
+    md = update_notion_status_page.build_notion_markdown(
+        {
+            "date": "2026-11-15",
+            "total_master": 100,
+            "syllabus_master": 60,
+            "derivatives_master": 40,
+            "total_live_cards": 100,
+            "syllabus_cards": 60,
+            "derivative_cards": 40,
+            "total_crops": 50,
+            "unique_crop_chars": 50,
+            "cards_with_hw": 50,
+            "completed_count": 9,
+            "completed_chapters": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            "anki_count": 55,
+            "chapters_data": chapters_data,
+        }
+    )
+    assert update_notion_status_page.STATUS_INLINE_VIEW_TAG in md
+
+    monkeypatch.setattr(update_notion_status_page, "WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["update_notion_status_page.py", "--existing-status-db", str(existing_db_json)],
+    )
+    update_notion_status_page.main()
+    out = capsys.readouterr().out
+    assert "Generated Notion Status Dashboard payload" in out
+    assert (tmp_path / "scratch" / "notion_status_db_payload.json").exists()
+    assert (tmp_path / "scratch" / "notion_status_payload.json").exists()
