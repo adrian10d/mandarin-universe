@@ -8,27 +8,27 @@ This repository automates the Mandarin learning workflow for the **NTNU Course i
 
 ```bash
 # Pipeline status & next unblocked actions
-python3 .agents/skills/pipeline-status/scripts/check_status.py
-python3 .agents/skills/pipeline-status/scripts/check_status.py --chapter 8
+python3 src/check_status.py
+python3 src/check_status.py --chapter 8
 
 # Vocabulary & handwriting reconciliation + Anki TSV auto-export (Tracks C & D payload builder)
-python3 .agents/skills/notion-sync/scripts/reconcile_and_batch.py --chapter 8
+python3 src/reconcile_and_batch.py --chapter 8
 
 # Standalone deterministic vocabulary sort & Anki flashcard TSV regeneration
-python3 .agents/scripts/sync_vocabulary_and_anki.py
+python3 src/sync_vocabulary_and_anki.py
 
 # Run unit & integration tests
-python3 -m unittest discover tests
+pytest
 
 # Extract student handwriting character boxes from class note PDF (Track B)
-python3 .agents/skills/handwriting-crop/scripts/extract_handwriting.py \
+python3 src/extract_handwriting.py \
   --pdf "class-notes/chapter-8/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 
 # Notion database integrity audit
-python3 .agents/skills/notion-sync/scripts/audit_database.py scratch/existing_db.json
+python3 src/audit_database.py scratch/existing_db.json
 ```
 
 ---
@@ -37,11 +37,11 @@ python3 .agents/skills/notion-sync/scripts/audit_database.py scratch/existing_db
 
 Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
 
-* **[`pipeline-status`](.agents/skills/pipeline-status/SKILL.md):** Orchestrator and state machine across all 10 chapters. Evaluates unblocked tasks and chapter lifecycles.
-* **[`textbook-vocab`](.agents/skills/textbook-vocab/SKILL.md) (Track A):** Scans textbook vocabulary tables, verifies Zhuyin tone diacritics, generates MOE stroke order links, and builds 1-level radical/component building blocks.
-* **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, and 380px height normalization.
-* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D — Reconciliation, Anki TSV Export & Notion Cloud Sync):** Reconciles dates into `data/vocabulary.json`, automatically exports the 4-column `data/anki.tsv` flashcard deck (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag; also runnable standalone via `.agents/scripts/sync_vocabulary_and_anki.py`), prepares deterministic Notion MCP payloads (Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches, and audits database integrity.
-* **[`quiz-prep`](.agents/skills/quiz-prep/SKILL.md) (Track F):** Generates 100% vector Notability handwriting quiz sheets.
+* **[`pipeline-status`](.agents/skills/pipeline-status/SKILL.md):** Orchestrator and state machine across all 10 chapters. Evaluates unblocked tasks and chapter lifecycles (`src/check_status.py`).
+* **[`textbook-vocab`](.agents/skills/textbook-vocab/SKILL.md) (Track A):** Scans textbook vocabulary tables, verifies Zhuyin tone diacritics (`src/extract_book_vocab.py`), generates MOE stroke order links, and builds 1-level radical/component building blocks.
+* **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, and 380px height normalization (`src/extract_handwriting.py`).
+* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D — Reconciliation, Anki TSV Export & Notion Cloud Sync):** Reconciles dates into `data/vocabulary.json`, automatically exports the 4-column `data/anki.tsv` flashcard deck (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag; also runnable standalone via `src/sync_vocabulary_and_anki.py`), prepares deterministic Notion MCP payloads (`src/reconcile_and_batch.py`, Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches (`src/upload_batch.py`), and audits database integrity (`src/audit_database.py`, `src/update_notion_status_page.py`).
+* **[`quiz-prep`](.agents/skills/quiz-prep/SKILL.md) (Track F):** Generates 100% vector Notability handwriting quiz sheets (`src/lookup_quiz_words.py`, `src/generate_quiz_pdf.py`).
 
 ---
 
@@ -50,9 +50,9 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
 1. **Clean Git Tracking:** Never commit binary files (`*.pdf`, `*.jpg`, `*.png`). They are excluded by `.gitignore` and reside locally in `class-notes/` and `vocabulary/book-scans/`.
 2. **Data Directory Architecture:**
    - `data/static/dictionary.jsonl`: Immutable 9.5k character reference dictionary (MakeMeAHanzi stroke counts & etymologies).
-   - `data/vocabulary.json`: Canonical syllabus curriculum store (Chapters 1..15, learning dates, handwriting crops, POS).
+   - `data/vocabulary.json`: Canonical syllabus curriculum store (Chapters 1..15, learning dates, handwriting crops, POS), validated by `src/models.py`.
    - `data/components.json`: Warehouse of unlearned building blocks (radicals, components, sub-characters).
-   - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json` (`save_vocabulary()` in `.agents/scripts/shared.py` and `.agents/scripts/sync_vocabulary_and_anki.py`).
+   - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json` (`save_vocabulary()` in `src/shared.py` and `src/sync_vocabulary_and_anki.py`, with Pinyin conversion in `src/pinyin.py`).
 3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
 4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation, subagent justification boundaries (never wrap deterministic Python scripts in standalone subagents), and human-discoverable script/skill naming rules.
 5. **Quiz Marking Invariant (Track F):** When identifying quiz words from a classroom whiteboard photo or slide, if visual selection marks (e.g. red/colored check marks, circles, stars) are present on ANY items, ONLY the marked characters/words are extracted down the line. Unmarked items or crossed-out boxes are strictly excluded.

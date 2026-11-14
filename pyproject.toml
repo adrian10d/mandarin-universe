@@ -1,0 +1,127 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mandarin-ntnu"
+version = "0.2.0"
+description = "Mandarin NTNU textbook vocabulary, handwriting crop, Anki TSV, Notion sync, and quiz PDF pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Pillow>=9.0.0",
+    "matplotlib>=3.5.0",
+    "fontTools>=4.30.0",
+    "numpy>=1.20.0",
+    "pypdfium2>=4.0.0",
+    "pydantic>=2.0.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # Formatter conflict: trailing comma missing
+    "ISC001",  # Formatter conflict: implicit string concatenation
+    "D203",    # Docstring conflict: 1 blank line required before class docstring
+    "D213",    # Docstring conflict: multi-line docstring summary should start at second line
+    "D100",    # Missing docstring in public module
+    "D101",    # Missing docstring in public class
+    "D102",    # Missing docstring in public method
+    "D103",    # Missing docstring in public function
+    "D104",    # Missing docstring in public package
+    "D107",    # Missing docstring in __init__
+    "D205",    # 1 blank line required between summary line and description
+    "D400",    # First line should end with a period
+    "D401",    # First line of docstring should be in imperative mood
+    "D415",    # First line should end with a period, question mark, or exclamation point
+    "T201",    # CLI scripts legitimately use print()
+    "PTH",     # Standard os.path is used consistently across CLI scripts
+    "FBT001",  # Boolean-typed positional argument in function definition
+    "FBT002",  # Boolean default positional argument in function definition
+    "FBT003",  # Boolean positional value in function call
+    "PLR2004", # Magic value used in comparison (tone numbers 1..5, coordinates, HTTP codes)
+    "PLR0913", # Too many arguments in function definition (CLI/dataclass/formatter helpers)
+    "S101",    # Use of assert detected (used in tests and runtime invariants)
+    "S310",    # Audit URL open for permitted schemes (used in Notion CDN upload helper)
+    "S603",    # subprocess call: check for execution of untrusted input
+    "S607",    # Starting a process with a partial executable path (pdftoppm, sips, git)
+    "RUF001",  # Ambiguous unicode character in string (Traditional Chinese / Pinyin / Zhuyin)
+    "RUF002",  # Ambiguous unicode character in docstring
+    "RUF003",  # Ambiguous unicode character in comment
+    "ERA001",  # Commented-out code false positives on descriptive comments
+    "BLE001",  # Blind exception catch in resilient CLI/file parsers
+    "TRY003",  # Avoid specifying long messages outside the exception class
+    "EM101",   # Exception must not use a string literal
+    "EM102",   # Exception must not use an f-string literal
+    "INP001",  # File is part of an implicit namespace package (tests/)
+    "ANN401",  # Dynamically typed expressions (typing.Any) are needed for JSON dicts
+    "CPY001",  # Missing copyright notice at top of file
+    "PLR0917", # Too many positional arguments (alongside PLR0913)
+    "PLC0415", # Lazy optional imports inside fallback functions (PIL, pypdfium2, fitz)
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"unittest.mock".msg = "Mocking is banned; test with real Pydantic models, in-memory data, or tmp_path fixtures."
+"pytest_mock".msg = "Mocking is banned; test with real Pydantic models, in-memory data, or tmp_path fixtures."
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+module = [
+    "matplotlib.*",
+    "fontTools.*",
+    "pypdfium2.*",
+    "fitz.*",
+    "PIL.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["vocabulary", "scratch", "archive", "venv", ".git", ".agents", ".hypothesis"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+branch = true
+
+[tool.mutmut]
+paths_to_mutate = ["src/pinyin.py", "src/models.py", "src/shared.py"]
+tests_dir = ["tests/"]
+
+[tool.vulture]
+ignore_names = [
+    "model_config",
+    "DictionaryEntry",
+    "stroke_url",
+    "type",
+    "hint",
+    "phonetic",
+    "semantic",
+    "definition",
+    "decomposition",
+    "radical",
+    "etymology",
+    "artifact",
+    "count",
+    "timestamps_populated",
+    "total_vocab",
+    "overall_status",
+    "total_chapters_tracked",
+    "total_vocabulary_items",
+    "syllabus_vocabulary_items",
+    "unlearned_derivatives_items",
+    "anki_export_present",
+    "version",
+    "last_updated",
+]

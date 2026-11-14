@@ -27,23 +27,23 @@ All Notion schema UUIDs, reconciliation rules, Anki TSV export rules, batch uplo
 * **Skill File:** `.agents/skills/notion-sync/SKILL.md`
 * **Schema Reference:** `.agents/skills/notion-sync/references/notion_schema.md`
 * **Helper Scripts:**
-  * `.agents/skills/notion-sync/scripts/reconcile_and_batch.py` (Reconciliation, `data/anki.tsv` auto-export & deterministic MCP payload builder)
-  * `.agents/scripts/sync_vocabulary_and_anki.py` (Standalone deterministic vocabulary sorter & `data/anki.tsv` flashcard exporter)
-  * `.agents/skills/notion-sync/scripts/upload_batch.py` (Binary file upload helper)
-  * `.agents/skills/notion-sync/scripts/audit_database.py` (Post-sync Notion database integrity audit)
-  * `.agents/skills/notion-sync/scripts/update_notion_status_page.py` (Notion Status Dashboard payload generator)
+  * `src/reconcile_and_batch.py` (Reconciliation, `data/anki.tsv` auto-export & deterministic MCP payload builder)
+  * `src/sync_vocabulary_and_anki.py` (Standalone deterministic vocabulary sorter & `data/anki.tsv` flashcard exporter)
+  * `src/upload_batch.py` (Binary file upload helper)
+  * `src/audit_database.py` (Post-sync Notion database integrity audit)
+  * `src/update_notion_status_page.py` (Notion Status Dashboard payload generator)
 
 ### Execution Protocol
 
 1. **Read the Skill First:** Immediately read `.agents/skills/notion-sync/SKILL.md` and `.agents/skills/notion-sync/references/notion_schema.md` before making any Notion MCP calls.
 2. **Enforce Core Guardrails:**
-   * Let `reconcile_and_batch.py` build all JSON payloads deterministically and auto-export `data/anki.tsv`; never hand-craft Notion properties or page bodies.
+   * Let `src/reconcile_and_batch.py` build all JSON payloads deterministically and auto-export `data/anki.tsv`; never hand-craft Notion properties or page bodies.
    * Always enforce `"allow_async": false` and Option A page body format (`# {Character} - {Pinyin}` + embedded `file-upload://` image block when handwriting is present).
    * Never call `notion-delete-pages`.
-   * Process file attachments strictly in `<= 10` item batches via the 4-step upload flow (`notion-create-file-upload` $\rightarrow$ `upload_batch.py` $\rightarrow$ `notion-create-attachment` $\rightarrow$ `reconcile_and_batch.py --build-attach-payloads` + `notion-update-page`).
-   * Run `audit_database.py` (`TASK_D5`) after synchronization to verify zero schema or relation drift.
-   * Run `update_notion_status_page.py` and pass `scratch/notion_status_payload.json` to `notion-update-page` (`TASK_D6`) to ensure the Notion Status Dashboard (`402ce150-ad87-80a1-bd15-f371ad9a974a`) is updated.
+   * Process file attachments strictly in `<= 10` item batches via the 4-step upload flow (`notion-create-file-upload` $\rightarrow$ `src/upload_batch.py` $\rightarrow$ `notion-create-attachment` $\rightarrow$ `src/reconcile_and_batch.py --build-attach-payloads` + `notion-update-page`).
+   * Run `src/audit_database.py` (`TASK_D5`) after synchronization to verify zero schema or relation drift.
+   * Run `src/update_notion_status_page.py` and pass `scratch/notion_status_payload.json` to `notion-update-page` (`TASK_D6`) to ensure the Notion Status Dashboard (`402ce150-ad87-80a1-bd15-f371ad9a974a`) is updated.
 3. **Return a Compact Summary Only:** Do **not** dump raw Notion MCP JSON responses or payload files back to the parent agent. Return a concise completion report stating:
    * Chapter processed and skill executed (`notion-sync` — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Sync, Tracks C & D).
    * Counts of reconciled dates, exported `data/anki.tsv` cards, Tier 3/2/1 pages created, existing pages graduated/updated, and handwriting images attached.
-   * Post-sync database audit (`audit_database.py`) pass/fail status and Status Dashboard update confirmation.
+   * Post-sync database audit (`src/audit_database.py`) pass/fail status and Status Dashboard update confirmation.

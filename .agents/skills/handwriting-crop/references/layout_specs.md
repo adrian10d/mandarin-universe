@@ -2,7 +2,7 @@
 
 ## 1. Grid Extraction Math
 
-- **Input resolution:** Convert student worksheet PDFs to 600 DPI using `pdftoppm -jpeg -r 600 input.pdf scratch/tmp_page` (or `pypdfium2` / `PyMuPDF` fallback in `extract_handwriting.py`).
+- **Input resolution:** Convert student worksheet PDFs to 600 DPI using `pdftoppm -jpeg -r 600 input.pdf scratch/tmp_page` (or `pypdfium2` / `PyMuPDF` fallback in `src/extract_handwriting.py`).
 - **Target crop height:** Standardized `380px` (via `sips --resampleHeight 380` on macOS or `Pillow` LANCZOS resize on Windows/Linux).
 - **Multi-character box width formula:** `w = box_width_base + (char_count - 1) * box_stride`
 - **Padding rule:** Apply `+70px` padding on all four edges (`new_y = y - 70`, `new_x = x - 70`, `new_h = h + 140`, `new_w = w + 140`) to prevent clipping sweeping brush strokes and dots.

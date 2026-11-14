@@ -9,7 +9,7 @@ This document provides the task registry for status tracking, pipeline orchestra
 The ingestion pipeline decouples data entry into two independent entry tracks that converge at reconciliation:
 * **Book Scan First (`BOOK_SCAN_FIRST_PENDING_HANDWRITING`):** Textbook scans (`Track A`, `textbook-vocab`) can be extracted and decomposed before handwriting worksheets exist.
 * **Handwriting First (`HANDWRITING_FIRST_PENDING_BOOK_SCAN`):** Class handwriting PDFs (`Track B`, `handwriting-crop`) can be cropped and indexed into `manifest.json` before textbook scans arrive.
-* **Convergence (`Track C` $\rightarrow$ `Track D`):** Once both tracks have artifacts on disk, `reconcile_and_batch.py` (`notion-sync`) merges dates into `data/vocabulary.json`, automatically regenerates the 4-column Anki flashcard TSV (`data/anki.tsv`), and generates payloads for Notion cloud synchronization.
+* **Convergence (`Track C` $\rightarrow$ `Track D`):** Once both tracks have artifacts on disk, `src/reconcile_and_batch.py` (`notion-sync`) merges dates into `data/vocabulary.json`, automatically regenerates the 4-column Anki flashcard TSV (`data/anki.tsv`), and generates payloads for Notion cloud synchronization.
 
 ---
 
@@ -23,10 +23,10 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
 * **`TASK_A2_BOOK_VOCAB_EXTRACTION`**
   * **Preconditions:** `TASK_A1`.
   * **Input:** `vocabulary/book-scans/vocabulary-chapter-{N}.pdf`
-  * **Output:** Staged syllabus records (`Vocabulary`, `Proper Noun`, `Phrases`) with Zhuyin tone cross-check via `.agents/skills/textbook-vocab/scripts/extract_book_vocab.py`.
+  * **Output:** Staged syllabus records (`Vocabulary`, `Proper Noun`, `Phrases`) with Zhuyin tone cross-check via `src/extract_book_vocab.py`.
 * **`TASK_A3_STROKE_URL_GENERATION`**
   * **Preconditions:** `TASK_A2`.
-  * **Output:** URL-encoded MOE Stroke Order search URLs (`build_stroke_url` in `extract_book_vocab.py`).
+  * **Output:** URL-encoded MOE Stroke Order search URLs (`build_stroke_url` in `src/extract_book_vocab.py`).
 * **`TASK_A4_BUILDING_BLOCK_DECOMPOSITION`**
   * **Preconditions:** `TASK_A2`, `data/static/dictionary.jsonl`.
   * **Output:** 1-level-deep building blocks: Tier 2 single characters (`Character`) and Tier 3 leaves (`Radical`, `Component` with `components: []`).
@@ -43,7 +43,7 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
   * **Output:** `class-notes/chapter-{N}/Note <Date> <Time>.pdf`
 * **`TASK_B2_NOTE_METADATA_EXTRACTION`**
   * **Preconditions:** `TASK_B1`.
-  * **Output:** Session date `YYYY-MM-DD` parsed from the PDF filename by `.agents/skills/handwriting-crop/scripts/extract_handwriting.py`.
+  * **Output:** Session date `YYYY-MM-DD` parsed from the PDF filename by `src/extract_handwriting.py`.
 * **`TASK_B3_PDF_RASTERIZATION_600DPI`**
   * **Preconditions:** `TASK_B1`.
   * **Output:** Temporary 600 DPI page images in `scratch/tmp_page-*.jpg`.
@@ -61,11 +61,11 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
 
 ### Track C: Reconciliation, Master List Integration & Anki TSV Export ([`notion-sync`](../../notion-sync/SKILL.md))
 
-All Track C tasks are executed deterministically by `.agents/skills/notion-sync/scripts/reconcile_and_batch.py` (and standalone via `.agents/scripts/sync_vocabulary_and_anki.py`):
+All Track C tasks are executed deterministically by `src/reconcile_and_batch.py` (and standalone via `src/sync_vocabulary_and_anki.py`):
 
-* **`TASK_C1_VOCAB_HANDWRITING_RECONCILIATION`** — Matches `data/vocabulary.json` chapter items against `class-notes/my-writing/chapter-{N}/manifest.json` (applying `CHAR_ALIASES` from `.agents/scripts/shared.py` and storing logical workspace-relative `jpg_path`).
+* **`TASK_C1_VOCAB_HANDWRITING_RECONCILIATION`** — Matches `data/vocabulary.json` chapter items against `class-notes/my-writing/chapter-{N}/manifest.json` (applying `CHAR_ALIASES` from `src/shared.py` and storing logical workspace-relative `jpg_path`).
 * **`TASK_C2_PHRASE_HANDWRITING_EXCEPTION`** — Flags multi-character phrases (e.g. `好不好`, `哪國`) that proceed as legitimate syllabus flashcard items without dedicated individual handwriting crops once chapter learning dates are assigned.
-* **`TASK_C3_TIMESTAMP_AND_ANKI_SYNC`** — Writes updated `timestamp` and `jpg_path` fields to `data/vocabulary.json` and automatically regenerates the 4-column `data/anki.tsv` flashcard file (`Hanzi \t Pinyin \t English \t Chapter_{N}`) via `shared.py` `save_vocabulary(..., auto_export_anki=True)` and `export_anki_tsv()` (applying syllable-based numbered Pinyin conversion via `convert_to_numbered()` and filtering out unlearned building blocks).
+* **`TASK_C3_TIMESTAMP_AND_ANKI_SYNC`** — Writes updated `timestamp` and `jpg_path` fields to `data/vocabulary.json` and automatically regenerates the 4-column `data/anki.tsv` flashcard file (`Hanzi \t Pinyin \t English \t Chapter_{N}`) via `src/shared.py` `save_vocabulary(..., auto_export_anki=True)` and `export_anki_tsv()` (applying syllable-based numbered Pinyin conversion via `convert_to_numbered()` and filtering out unlearned building blocks).
 * **`TASK_C4_CHARACTER_GRADUATION_DETECTION`** — Detects existing derivative cards (`Character`, `Component`) that are graduating to standalone syllabus `Vocabulary` while preserving existing `Components` relations.
 
 ---
@@ -77,18 +77,18 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 * **`TASK_D1_NOTION_DATABASE_QUERY`** — Live snapshot of the Notion database into `scratch/existing_db.json` for deduplication.
 * **`TASK_D2_NOTION_BOTTOM_UP_SEEDING`** — Creates Tier 3 (`mcp_create_tier3.json`) $\rightarrow$ Tier 2 (`mcp_create_tier2.json`) $\rightarrow$ Tier 1 (`mcp_create_tier1.json`) pages with Option A H1 body (`# {Character} - {Pinyin}`).
 * **`TASK_D3_NOTION_CARD_GRADUATION`** — Updates existing pages via `mcp_update_existing.json` with `"allow_async": false`.
-* **`TASK_D4_NOTION_HANDWRITING_BATCH_UPLOAD`** — Uploads and dual-attaches handwriting crops in strict 10-item batches via the 4-Step Native File Attachment Protocol (`upload_batch.py` + `--build-attach-payloads`).
-* **`TASK_D5_NOTION_DATABASE_AUDIT`** — Runs `.agents/skills/notion-sync/scripts/audit_database.py` to verify zero duplicates, zero broken links, 100% crop attachment, and filtered view synchronization, followed by `check_status.py --mark-notion-synced {N}`.
-* **`TASK_D6_NOTION_STATUS_PAGE_UPDATE`** — Updates the dedicated Notion Status Dashboard Page (`402ce150-ad87-80a1-bd15-f371ad9a974a`) and synchronizes local `status/README.md` via `.agents/skills/notion-sync/scripts/update_notion_status_page.py` + `notion-update-page` with the latest metrics, chapter matrix, and completed breakdown.
+* **`TASK_D4_NOTION_HANDWRITING_BATCH_UPLOAD`** — Uploads and dual-attaches handwriting crops in strict 10-item batches via the 4-Step Native File Attachment Protocol (`src/upload_batch.py` + `--build-attach-payloads`).
+* **`TASK_D5_NOTION_DATABASE_AUDIT`** — Runs `src/audit_database.py` to verify zero duplicates, zero broken links, 100% crop attachment, and filtered view synchronization, followed by `src/check_status.py --mark-notion-synced {N}`.
+* **`TASK_D6_NOTION_STATUS_PAGE_UPDATE`** — Updates the dedicated Notion Status Dashboard Page (`402ce150-ad87-80a1-bd15-f371ad9a974a`) and synchronizes local `status/README.md` via `src/update_notion_status_page.py` + `notion-update-page` with the latest metrics, chapter matrix, and completed breakdown.
 
 ---
 
 ### Track F: Handwriting Quiz Practice Sheet Pipeline ([`quiz-prep`](../../quiz-prep/SKILL.md))
 
-* **`TASK_F1_QUIZ_WORD_LOOKUP`** — Extracts target quiz words from classroom whiteboard photos or lists (strictly filtering to only marked/checked characters whenever visual indicators are present) and builds `scratch/quiz_spec.json` via `.agents/skills/quiz-prep/scripts/lookup_quiz_words.py`.
+* **`TASK_F1_QUIZ_WORD_LOOKUP`** — Extracts target quiz words from classroom whiteboard photos or lists (strictly filtering to only marked/checked characters whenever visual indicators are present) and builds `scratch/quiz_spec.json` via `src/lookup_quiz_words.py`.
 * **`TASK_F2_QUIZ_GROUPING_AND_HOOK_DRAFT`** — Delegated to `quiz-hook-drafter` subagent to anchor words against previously learned vocabulary, cluster into semantic/radical groups, sort by ascending `total_strokes`, and draft super-short (1–3 word, zero Hanzi) mental hooks.
-* **`TASK_F3_INLINE_WIDGET_HOOK_CONFIRMATION`** — Presents the interactive HTML mental hook editor (`generate_quiz_pdf.py --emit-widget-html`).
-* **`TASK_F4_VECTOR_QUIZ_PDF_GENERATION`** — Renders the 100% vector Notability practice PDF (`quizes/chapter {N} quiz {M}.pdf`) via `.agents/skills/quiz-prep/scripts/generate_quiz_pdf.py`.
+* **`TASK_F3_INLINE_WIDGET_HOOK_CONFIRMATION`** — Presents the interactive HTML mental hook editor (`src/generate_quiz_pdf.py --emit-widget-html`).
+* **`TASK_F4_VECTOR_QUIZ_PDF_GENERATION`** — Renders the 100% vector Notability practice PDF (`quizes/chapter {N} quiz {M}.pdf`) via `src/generate_quiz_pdf.py`.
 
 ---
 
