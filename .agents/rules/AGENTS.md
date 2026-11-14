@@ -5,7 +5,7 @@
 1. **Explicit Process Naming:** Whenever referring to pipeline stages, tasks, or skills (in user responses, plans, or subagent prompts), **never** rely solely on internal track letters (`Track A`, `Track B`, etc.). Always pair any track shorthand with the **explicit skill name and functional description** so future pipeline changes never point to the wrong process:
    * **`pipeline-status`** — Pipeline Status Inspection & Task Orchestration (`.agents/skills/pipeline-status/SKILL.md`)
    * **`textbook-vocab`** — Textbook Vocabulary OCR, MOE Stroke URLs & 1-Level Character Decomposition (`.agents/skills/textbook-vocab/SKILL.md`, currently Track A: `TASK_A1`–`TASK_A5`)
-   * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, `src/extract_handwriting.py`, `src/render_contact_sheet.py`, currently Track B: `TASK_B1`–`TASK_B9`)
+   * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Auto `16x9` Square Detection & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, `src/extract_handwriting.py`, `src/render_contact_sheet.py`, currently Track B: `TASK_B1`–`TASK_B9`)
    * **`notion-sync`** — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`; pre-Notion visual/golden audit via `src/verify_harness.py`; standalone Anki/vocab sync via `src/sync_vocabulary_and_anki.py`)
    * **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`; strictly enforces visual selection mark filtering on input photos)
 
@@ -29,7 +29,7 @@ To prevent the main conversation context from bloating and compacting during pip
 
 3. **Subagent vs. Deterministic Script Boundary Rule:**
    * **Create or keep a specialist subagent ONLY when** a stage requires:
-     1. Multimodal vision or semantic LLM judgment (`vocab-extractor`, `handwriting-cropper` grid calibration, `quiz-hook-drafter`), OR
+     1. Multimodal vision or semantic LLM judgment (`vocab-extractor`, `handwriting-cropper` worksheet transcription & contact-sheet QA, `quiz-hook-drafter`), OR
      2. Multi-step MCP tool orchestration that produces large intermediate JSON payloads (`notion-syncer`).
    * **Never wrap a 100% deterministic local Python script in a standalone subagent or skill** — fold its execution into the adjacent pipeline step (`save_vocabulary()` / `src/reconcile_and_batch.py`) and expose a clearly named CLI script in `src/`.
 
@@ -48,7 +48,7 @@ To prevent the main conversation context from bloating and compacting during pip
 | Process & Skill Name | Specialist Subagent (`.agents/agents/`) | Antigravity `Model` Arg **(MANDATORY)** | Claude Code `model` Arg | Rationale |
 | :--- | :--- | :--- | :--- | :--- |
 | **`textbook-vocab`**: Textbook Vocabulary OCR & 1-Level Character Decomposition (Track A) | `vocab-extractor` | `"pro"` *(or `"inherit"` if parent is Pro/Opus)* | `"sonnet"` or `"opus"` | Requires high multimodal vision accuracy for dense Traditional Chinese scan tables and accurate radical/component decomposition. |
-| **`handwriting-crop`**: Handwriting Practice PDF Cropping & Grid Normalization (Track B) | `handwriting-cropper` | `"flash"` *(use `"pro"` only if visual grid calibration on a new layout is needed)* | `"haiku"` *(or `"sonnet"` for calibration)* | `extract_handwriting.py` handles 600 DPI rasterization, 70px padding, and 380px resize deterministically; upgrade only when visually debugging stroke clipping. |
+| **`handwriting-crop`**: Handwriting Practice PDF Cropping & Auto Grid Extraction (Track B) | `handwriting-cropper` | `"flash"` *(use `"pro"` only if visual debugging is needed)* | `"haiku"` *(or `"sonnet"` for debugging)* | `extract_handwriting.py` handles 600 DPI rasterization, automatic `16x9` square detection, proportional 70px padding, and 380px resize deterministically; upgrade only for dense stroke/transcription ambiguity. |
 | **`notion-sync`**: Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Sync (Tracks C & D) | `notion-syncer` | `"flash"` | `"haiku"` | `reconcile_and_batch.py` syncs dates, auto-exports `data/anki.tsv`, and pre-builds deterministic JSON payloads; the subagent performs mechanical 10-item batch MCP calls and runs `audit_database.py`. |
 | **`quiz-prep`**: Handwriting Quiz Mental Hook Drafting & Semantic Grouping (Track F: `TASK_F2`) | `quiz-hook-drafter` | `"flash"` *(or `"pro"` for complex semantic nuance)* | `"haiku"` *(or `"sonnet"`)* | Inspects known vocabulary and drafts super-short 1–3 word mental hooks and stroke-ordered groups in `scratch/quiz_spec.json`; Main Agent handles interactive HTML widget confirmation and final vector PDF render. |
 
@@ -57,9 +57,9 @@ To prevent the main conversation context from bloating and compacting during pip
 Because subagents start with a fresh, isolated context window and **do not** see the Main Agent's conversation history, the Main Agent **must** pass a complete, self-contained prompt whenever invoking a subagent:
 
 1. **Target Chapter(s):** Explicit chapter number(s) to process (e.g., `Chapter 8`).
-2. **Process & Skill Reference:** Both the explicit skill name/path and functional description alongside any track label (e.g., *"Execute `handwriting-crop` (`.agents/skills/handwriting-crop/SKILL.md`) — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (Track B: `TASK_B2`–`TASK_B7`)"*).
+2. **Process & Skill Reference:** Both the explicit skill name/path and functional description alongside any track label (e.g., *"Execute `handwriting-crop` (`.agents/skills/handwriting-crop/SKILL.md`) — Handwriting Practice PDF 600 DPI Rasterization, Auto Square Detection & Box Cropping (Track B: `TASK_B2`–`TASK_B9`)"*).
 3. **Concrete Input & Output Paths (from `check_status.py`):** Exact input file paths discovered by `check_status.py` (e.g., `vocabulary/book-scans/vocabulary-chapter-9.pdf` or `class-notes/chapter-8/*.pdf`) and expected target outputs (e.g., `class-notes/my-writing/chapter-8/manifest.json`).
-4. **User Constraints / Overrides:** Any chapter-specific instructions or flags mentioned by the user (e.g., grid profile overrides, dry-run mode, or specific characters to re-crop).
+4. **User Constraints / Overrides:** Any chapter-specific instructions or flags mentioned by the user (e.g., dry-run mode, specific page offsets, or specific characters to re-crop).
 5. **Expected Return Summary:** Instruct the subagent to return only a compact status summary (counts, output paths, audit pass/fail, and any anomalies) without dumping raw JSON payloads or OCR tables.
 
 ---

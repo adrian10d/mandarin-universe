@@ -88,7 +88,7 @@ def compute_inner_inset(
     raw_box_height: int = WORKSHEET_BOX_HEIGHT_PX,
     pad_px: int = WORKSHEET_PAD_PX,
 ) -> int:
-    """Computes the post-scaling padding inset (approx 46px at 380px height)."""
+    """Computes the post-scaling padding inset (approx 55px at 380px height)."""
     denominator = raw_box_height + 2 * pad_px
     if denominator <= 0:
         return 0

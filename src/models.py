@@ -64,6 +64,18 @@ class ManifestEntry(BaseModel):
     row: int | None = None
 
 
+class WorksheetCropSpec(BaseModel):
+    """Normalized crop specification for a single word or sub-character on a worksheet page."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    name: str = Field(min_length=1)
+    char_count: int = Field(default=1, ge=1)
+    row: int | None = Field(default=None, ge=0)
+    col: int = Field(default=0, ge=0)
+    page: int | None = Field(default=None, ge=1)
+
+
 class EtymologyEntry(BaseModel):
     """MakeMeAHanzi character etymology metadata."""
 
