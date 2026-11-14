@@ -4834,6 +4834,18 @@
     ]
   },
   {
+    "character": "女",
+    "pinyin": "nǚ",
+    "english": "girl-, female-",
+    "chapter": 9,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "timestamp": "2026-11-12",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B3",
+    "jpg_path": "class-notes/my-writing/chapter-9/女.jpg",
+    "components": []
+  },
+  {
     "character": "下個星期",
     "pinyin": "xià ge xīngqí",
     "english": "next week",
@@ -4873,9 +4885,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8C%B6%E9%A4%A8",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/茶館.jpg",
     "components": [
       "茶",
       "館"
@@ -4888,9 +4900,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "V",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B8%B6",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/帶.jpg",
     "components": [
       "卌",
       "冖",
@@ -4904,9 +4916,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "V",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%80%9B",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/逛.jpg",
     "components": [
       "辶",
       "狂"
@@ -4919,9 +4931,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%99%9F",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/號.jpg",
     "components": [
       "号",
       "虎"
@@ -4934,9 +4946,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Adv",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%82%84",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/還.jpg",
     "components": [
       "辶",
       "睘"
@@ -4949,9 +4961,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BB%BA%E8%AD%B0",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/建議.jpg",
     "components": [
       "建",
       "議"
@@ -4964,9 +4976,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Adv",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%B1",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/就.jpg",
     "components": [
       "京",
       "尤"
@@ -4979,9 +4991,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Vp",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B1%BA%E5%AE%9A",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/決定.jpg",
     "components": [
       "決",
       "定"
@@ -4994,25 +5006,13 @@
     "chapter": 9,
     "category": "Proper Noun",
     "part_of_speech": "",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B2%93%E7%A9%BA",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/貓空.jpg",
     "components": [
       "貓",
       "空"
     ]
-  },
-  {
-    "character": "女",
-    "pinyin": "nǚ",
-    "english": "girl-, female-",
-    "chapter": 9,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "timestamp": "",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B3",
-    "jpg_path": "",
-    "components": []
   },
   {
     "character": "特別",
@@ -5021,9 +5021,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Vs",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%89%B9%E5%88%A5",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/特別.jpg",
     "components": [
       "特",
       "別"
@@ -5036,9 +5036,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%B9",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/她.jpg",
     "components": [
       "女",
       "也"
@@ -5051,9 +5051,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%88",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/月.jpg",
     "components": []
   },
   {
@@ -5063,9 +5063,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Conj",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A6%81%E6%98%AF",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/要是.jpg",
     "components": [
       "要",
       "是"
@@ -5078,9 +5078,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "N",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%9C%E5%B8%82",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/夜市.jpg",
     "components": [
       "夜",
       "市"
@@ -5093,9 +5093,9 @@
     "chapter": 9,
     "category": "Vocabulary",
     "part_of_speech": "Vaux",
-    "timestamp": "",
+    "timestamp": "2026-11-13",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%87%89%E8%A9%B2",
-    "jpg_path": "",
+    "jpg_path": "class-notes/my-writing/chapter-9/應該.jpg",
     "components": [
       "應",
       "該"

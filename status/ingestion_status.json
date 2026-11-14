@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-12T20:15:55.680842",
+  "last_updated": "2026-11-14T19:15:52.291149",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -15,9 +15,9 @@
       9,
       10
     ],
-    "total_vocabulary_items": 742,
+    "total_vocabulary_items": 755,
     "syllabus_vocabulary_items": 343,
-    "unlearned_derivatives_items": 399,
+    "unlearned_derivatives_items": 412,
     "anki_export_present": true
   },
   "chapters": {
@@ -420,7 +420,7 @@
     },
     "chapter_9": {
       "chapter": 9,
-      "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
+      "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -434,35 +434,37 @@
         },
         "B1_class_notes_deposit": {
           "status": "COMPLETED",
-          "count": 2,
+          "count": 4,
           "files": [
             "Note Nov 11, 2026 15_56_53.pdf",
-            "Note Nov 12, 2026 14_28_42.pdf"
+            "Note Nov 12, 2026 14_28_42.pdf",
+            "Note Nov 12, 2026 15_58_19.pdf",
+            "Note Nov 13, 2026 14_23_20.pdf"
           ],
-          "details": "2 note PDF(s) deposited"
+          "details": "4 note PDF(s) deposited"
         },
         "B2_handwriting_grid_extraction": {
           "status": "COMPLETED",
-          "crop_count": 15,
+          "crop_count": 32,
           "has_manifest": true,
           "unprocessed_pdfs": [],
-          "details": "15 cropped images in class-notes/my-writing/chapter-9/"
+          "details": "32 cropped images in class-notes/my-writing/chapter-9/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "PARTIAL",
-          "timestamps_populated": 14,
+          "status": "COMPLETED",
+          "timestamps_populated": 30,
           "total_vocab": 30,
           "unreconciled_crops": [],
-          "details": "14/30 items reconciled from current PDFs; awaiting remaining class notes"
+          "details": "30/30 items have timestamps populated"
         },
         "D1_notion_sync": {
-          "status": "PARTIAL",
-          "details": "14/30 cards reconciled (15 crops); awaiting remaining class notes"
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
         },
         "E1_anki_export": {
-          "status": "PARTIAL",
+          "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "14/30 current timestamped items exported to Anki; awaiting remaining class notes"
+          "details": "Found in data/anki.tsv with tag Chapter_9"
         }
       }
     },

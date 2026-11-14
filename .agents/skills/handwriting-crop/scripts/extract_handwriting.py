@@ -127,7 +127,10 @@ def process_pdf(pdf_path, layout_name, words, out_dir, target_height=DEFAULT_TAR
             manifest = {}
 
     try:
-        for idx, (name, char_count) in enumerate(words):
+        for idx, item in enumerate(words):
+            if not item or not item[0]:
+                continue
+            name, char_count = item
             y = layout["y_offset"] + idx * layout["row_step"]
             x = layout["x_offset"]
             h = layout["box_height"]
