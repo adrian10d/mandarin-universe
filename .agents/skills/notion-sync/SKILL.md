@@ -6,7 +6,7 @@ description: Reconciles textbook vocabulary with handwriting crops (data/vocabul
 # Reconciliation, `data/anki.tsv` Export & Notion Cloud Sync (`notion-sync`, Tracks C & D)
 
 **Inputs:** `data/vocabulary.json`, `data/components.json`, `class-notes/my-writing/chapter-{N}/manifest.json`
-**Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv`, live Notion pages + attachments, updated `status/ledger.json` + `status/ingestion_status.json` + root `README.md`
+**Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv`, live Notion pages + attachments, updated `Pipeline Status` DB + Status Dashboard, updated `ingestion_status.json` + root `README.md`
 **Scripts:** `src/reconcile_and_batch.py`, `src/sync_vocabulary_and_anki.py`, `src/verify_harness.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, `src/check_status.py` | **Schema & IDs:** [`references/notion_schema.md`](references/notion_schema.md)
 
 Read [`references/notion_schema.md`](references/notion_schema.md) first for all Notion database/view UUIDs, Option A body format, `allow_async: false`, and batch constraints. Use `./venv/bin/python`.
@@ -71,14 +71,14 @@ Required pass criteria: `0` duplicate titles, `0` broken S3 URLs, `0` unattached
 
 ---
 
-## Step 5: Status Dashboard & Ledger Sync (`TASK_D3`)
+## Step 5: Status Dashboard & Pipeline Status DB Sync (`TASK_D3`)
 
-1. Generate the Notion Status Dashboard payload (`page_id` in `references/notion_schema.md`):
+1. Query the Notion `Pipeline Status` DB (`view://418ce150-ad87-809b-b485-000ce3123ce1`, `mode: "view"`) into `scratch/existing_status_db.json`, then generate the dashboard & DB sync payloads:
    ```bash
-   ./venv/bin/python -m src.update_notion_status_page
+   ./venv/bin/python -m src.update_notion_status_page --existing-status-db scratch/existing_status_db.json
    ```
-2. Apply `scratch/notion_status_payload.json` with `notion-update-page` (`"allow_async": false`).
-3. Record completion in `status/ledger.json`, regenerate `status/ingestion_status.json`, and auto-sync root `README.md`:
+2. Apply row updates/creates in `scratch/notion_status_db_payload.json` (`notion-update-page` / `notion-create-pages`, `"allow_async": false`) and apply `scratch/notion_status_payload.json` with `notion-update-page` (`"allow_async": false`, preserving the inline `<database>` tag).
+3. Record completion in `ingestion_status.json` (`summary.notion_synced_chapters`) and auto-sync root `README.md`:
    ```bash
    ./venv/bin/python -m src.check_status --mark-notion-synced {N}
    ```

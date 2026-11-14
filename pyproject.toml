@@ -110,7 +110,7 @@ branch = true
 [tool.mutmut]
 paths_to_mutate = ["src/pinyin.py", "src/models.py", "src/shared.py"]
 tests_dir = ["tests/"]
-also_copy = ["data/", "status/"]
+also_copy = ["data/", "ingestion_status.json"]
 
 [tool.vulture]
 ignore_names = [

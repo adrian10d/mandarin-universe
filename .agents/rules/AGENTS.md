@@ -21,7 +21,7 @@
    * Delegate Track A (`vocab-extractor`), Track B (`handwriting-cropper`), Tracks C & D (`notion-syncer`), and Track F `TASK_F2` (`quiz-hook-drafter`) to their isolated subagents. Launch Track A and Track B **in parallel** when both are unblocked.
    * **Track F (`quiz-prep`) Main-Agent Exception:** The Main Agent inspects whiteboard targets (`TASK_F1`), displays the interactive confirmation widget (`TASK_F3`), and renders the final PDF (`TASK_F4`) while delegating semantic grouping and hook drafting (`TASK_F2`) to `quiz-hook-drafter`.
 3. **Subagent Boundary:** Keep subagents only for vision/semantic judgment (`vocab-extractor`, `handwriting-cropper`, `quiz-hook-drafter`) or heavy MCP tool fan-out (`notion-syncer`). Never wrap purely deterministic local scripts in a dedicated subagent.
-4. **Notion Completion Invariant:** A chapter is never `FULLY_INGESTED` until both **`TASK_D2`** (`src/audit_database.py`) and **`TASK_D3`** (`src/update_notion_status_page.py` -> `notion-update-page` on `402ce150-ad87-80a1-bd15-f371ad9a974a` + `check_status.py --mark-notion-synced`) succeed.
+4. **Notion Completion Invariant:** A chapter is never `FULLY_INGESTED` until both **`TASK_D2`** (`src/audit_database.py`) and **`TASK_D3`** (`src/update_notion_status_page.py --existing-status-db` -> `Pipeline Status` DB `418ce150-ad87-80f9-a62c-e13e31bed755` + Status Page `402ce150-ad87-80a1-bd15-f371ad9a974a` + `check_status.py --mark-notion-synced`) succeed.
 
 ---
 
@@ -67,7 +67,7 @@ gh api -X PATCH repos/adrian10d/mandarin-universe/issues/{issue_number} -f type=
 ### Gate 3: Merge, Local Sync & Parity Verification
 1. Before marking ready (`gh pr ready`), regenerate and verify live status & doc parity (or run `--check` in headless environments):
    ```bash
-   ./venv/bin/python -m src.check_status          # updates status/ingestion_status.json + root README.md
+   ./venv/bin/python -m src.check_status          # updates ingestion_status.json + root README.md
    ./venv/bin/pytest tests/test_doc_parity.py tests/test_doc_command_paths.py
    ```
    Update `CLAUDE.md`, `AGENTS.md`, or `.agents/skills/` if any workflow changed.

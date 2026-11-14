@@ -32,13 +32,11 @@ __all__ = [
     "DATA_SOURCE_ID",
     "DERIVATIVE_CATEGORIES",
     "DICTIONARY_JSONL",
-    "LEDGER_JSON",
     "MEDIA_ROOT",
     "MY_WRITING_DIR",
     "PINYIN_ACCENTS",
     "QUIZES_DIR",
     "STATIC_DIR",
-    "STATUS_DIR",
     "STATUS_JSON_PATH",
     "SYLLABUS_CATEGORIES",
     "TONE_MAP",
@@ -124,9 +122,7 @@ COMPONENTS_JSON = os.path.join(DATA_DIR, "components.json")
 ANKI_TSV = os.path.join(DATA_DIR, "anki.tsv")
 DICTIONARY_JSONL = os.path.join(STATIC_DIR, "dictionary.jsonl")
 
-STATUS_DIR = os.path.join(WORKSPACE_ROOT, "status")
-STATUS_JSON_PATH = os.path.join(STATUS_DIR, "ingestion_status.json")
-LEDGER_JSON = os.path.join(STATUS_DIR, "ledger.json")
+STATUS_JSON_PATH = os.path.join(WORKSPACE_ROOT, "ingestion_status.json")
 
 DATA_SOURCE_ID = os.environ.get("NOTION_DATA_SOURCE_ID", "3e9ce150-ad87-80a9-830f-000b635afc70")
 

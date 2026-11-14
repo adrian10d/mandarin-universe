@@ -17,6 +17,10 @@
   * **Ch 4:** `view://3f8ce150-ad87-805f-91a5-000c9c5246c5` | **Ch 5:** `view://402ce150-ad87-8018-9567-000ca8cf7032` | **Ch 6:** `view://403ce150-ad87-80b6-a5e2-000ccc726c75`
   * **Ch 7:** `view://40cce150-ad87-80a4-a3c5-000c62cb5fef` | **Ch 8:** `view://411ce150-ad87-80f3-9447-000c7a8ee658` | **Ch 9:** `view://416ce150-ad87-8049-b678-000ca045ca75`
 * **Status Dashboard Page:** `https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a` (`page_id: "402ce150-ad87-80a1-bd15-f371ad9a974a"`)
+* **Pipeline Status Database:** `https://app.notion.com/p/418ce150ad8780f9a62ce13e31bed755` (`database_id: "418ce150-ad87-80f9-a62c-e13e31bed755"`, `data_source_id: "collection://418ce150-ad87-8062-9921-000bd14f1b6e"`)
+  * **All Chapters View (`mode: "view"`):** `view://418ce150-ad87-809b-b485-000ce3123ce1`
+  * **By Book View (`mode: "view"`):** `view://418ce150-ad87-81fd-824b-000c4b5017e3`
+  * **Status Page Inline View (`inline="true"`):** `url="https://app.notion.com/p/418ce150ad8781d9906fe78d03161b75"` (`view://418ce150-ad87-8127-bd87-000cdf5d29a0`)
 
 ---
 

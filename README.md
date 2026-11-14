@@ -51,9 +51,7 @@ Mandarin NTNU/
 │   ├── components.json        # Unlearned building blocks (Radicals, Components, Characters)
 │   ├── anki.tsv               # Auto-generated 4-column Anki flashcard export
 │   └── static/dictionary.jsonl# Offline MakeMeAHanzi stroke-count & etymology lookup
-├── status/
-│   ├── ingestion_status.json  # Machine-readable pipeline state snapshot
-│   └── ledger.json            # Monotonic Notion-synced chapters record
+├── ingestion_status.json      # Machine-readable pipeline state & synced-chapters snapshot
 ├── src/                       # Core Python modules (pyproject.toml -> ./venv/bin/)
 ├── tests/                     # Pytest suite, AST gatekeeper, and doc parity checks
 ├── workflows/                 # Deterministic headless Builder/Breaker verification harness

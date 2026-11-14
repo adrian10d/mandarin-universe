@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from src.models import Ledger
-from src.shared import ANKI_TSV, COMPONENTS_JSON, LEDGER_JSON, STATUS_JSON_PATH, VOCABULARY_JSON, WORKSPACE_ROOT
+from src.models import IngestionStatusReport
+from src.shared import ANKI_TSV, COMPONENTS_JSON, STATUS_JSON_PATH, VOCABULARY_JSON, WORKSPACE_ROOT
 
 ROOT = Path(WORKSPACE_ROOT)
 
@@ -15,9 +15,9 @@ ROOT = Path(WORKSPACE_ROOT)
 def _load_ground_truth() -> tuple[list[dict[str, object]], list[dict[str, object]], int, list[int]]:
     vocab = json.loads(Path(VOCABULARY_JSON).read_text(encoding="utf-8"))
     comps = json.loads(Path(COMPONENTS_JSON).read_text(encoding="utf-8"))
-    ledger = Ledger.model_validate(json.loads(Path(LEDGER_JSON).read_text(encoding="utf-8")))
+    report = IngestionStatusReport.model_validate(json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8")))
     anki_rows = [line for line in Path(ANKI_TSV).read_text(encoding="utf-8").splitlines() if line.strip()]
-    return vocab, comps, len(anki_rows), ledger.notion_synced_chapters
+    return vocab, comps, len(anki_rows), report.summary.notion_synced_chapters
 
 
 def test_root_readme_badges_and_verified_totals() -> None:
@@ -99,10 +99,15 @@ def test_root_readme_chapter_matrix_parity() -> None:
 def test_retired_docs_absent_and_status_json_synced() -> None:
     vocab, comps, _, _ = _load_ground_truth()
     assert not (ROOT / "status" / "README.md").exists()
+    assert not (ROOT / "status" / "ledger.json").exists()
+    assert not (ROOT / "status").exists()
+    assert (ROOT / "ingestion_status.json").exists()
     assert not (ROOT / "TODO.md").exists()
     assert not (ROOT / "requirements.txt").exists()
 
     readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "status/ledger.json" not in readme_text
+    assert "status/ingestion_status.json" not in readme_text
     assert not re.search(r"components\.json\s+#\s+\d+\s+unlearned building blocks", readme_text)
     assert re.search(r"^\|\s*\*\*Chapter\s+10\*\*\s*\|\s*`INPUTS_READY_PENDING_EXTRACTION`", readme_text, re.MULTILINE)
 

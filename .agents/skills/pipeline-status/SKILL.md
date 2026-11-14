@@ -5,8 +5,8 @@ description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter re
 
 # Pipeline Status & Orchestration (`pipeline-status`)
 
-**Inputs:** `vocabulary/book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `status/ledger.json`
-**Outputs:** `status/ingestion_status.json`, synced root `README.md` dashboard & badges
+**Inputs:** `vocabulary/book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
+**Outputs:** `ingestion_status.json`, synced root `README.md` dashboard & badges
 **Script:** `./venv/bin/python -m src.check_status` (add `--check` for read-only CI validation)
 
 ---
@@ -16,8 +16,8 @@ description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter re
 Always run `./venv/bin/python -m src.check_status` first before routing chapter work:
 * `--chapter {N}` — Inspect single-chapter task readiness and next actions.
 * `--json` — Machine-readable output for orchestrators and subagents.
-* `--check` — Read-only schema & ledger validation (required for CI / unmounted media).
-* `--mark-notion-synced {N}` — Record completed Notion sync + audit in `status/ledger.json`.
+* `--check` — Read-only schema & synced-chapter validation (required for CI / unmounted media).
+* `--mark-notion-synced {N}` — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
 
 ---
 
@@ -43,7 +43,7 @@ Quiz Photo/List (Track F1) ─▶ Hook Draft (F2) ─▶ HTML Edit (F3) ─▶ V
 4. `READY_FOR_RECONCILIATION` — Both inputs present; awaiting `TASK_C1` date sync and `data/anki.tsv` export.
 5. `PARTIALLY_INGESTED_AWAITING_MORE_NOTES` — Partial crops reconciled; awaiting remaining class sessions.
 6. `READY_FOR_SYNC` — All chapter items reconciled and exported (`TASK_C1` + `TASK_C2` done); awaiting `TASK_D1`–`TASK_D3`.
-7. `FULLY_INGESTED` — Notion cards seeded/uploaded (`D1`), audited (`D2`), and dashboard + ledger synced (`D3`).
+7. `FULLY_INGESTED` — Notion cards seeded/uploaded (`D1`), audited (`D2`), and Pipeline Status DB + dashboard + `ingestion_status.json` synced (`D3`).
 
 ---
 

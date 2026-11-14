@@ -11,15 +11,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from src.models import IngestionStatusReport, Ledger
+from src.models import IngestionStatusReport
 from src.shared import (
     ANKI_TSV,
     BOOK_SCANS_DIR,
     CLASS_NOTES_DIR,
     COMPONENTS_JSON,
-    LEDGER_JSON,
     MY_WRITING_DIR,
-    STATUS_DIR,
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
@@ -28,6 +26,7 @@ from src.shared import (
 )
 
 README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
+DEFAULT_NOTION_SYNCED_CHAPTERS: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8, 9)
 
 
 def _extract_chapter_numbers_from_dir(directory: str, pattern: str) -> set[int]:
@@ -76,27 +75,29 @@ def load_master_list() -> list[dict[str, Any]]:
     return vocab + comps
 
 
-def load_ledger() -> dict[str, Any]:
-    """Loads status/ledger.json or returns the default synced chapter list."""
-    ledger_path = Path(LEDGER_JSON)
-    if ledger_path.exists():
-        try:
-            data = json.loads(ledger_path.read_text(encoding="utf-8"))
-            return Ledger.model_validate(data).model_dump()
-        except (OSError, ValueError):
-            pass
-    return {"notion_synced_chapters": [1, 2, 3, 4, 5, 6, 7]}
-
-
-def save_ledger(ledger: dict[str, Any]) -> None:
-    """Validates and writes status/ledger.json."""
-    validated = Ledger.model_validate(ledger).model_dump()
-    Path(STATUS_DIR).mkdir(parents=True, exist_ok=True)
-    Path(LEDGER_JSON).write_text(json.dumps(validated, ensure_ascii=False, indent=2), encoding="utf-8")
+def _resolve_synced_chapters(prev_status: dict[str, Any], mark_notion_synced: int | None) -> set[int]:
+    """Resolves Notion-synced chapters from previous ingestion_status.json plus optional new mark."""
+    summary = prev_status.get("summary")
+    synced: set[int] = set()
+    if isinstance(summary, dict) and "notion_synced_chapters" in summary:
+        synced = {int(ch) for ch in summary.get("notion_synced_chapters", [])}
+    else:
+        prev_chapters = prev_status.get("chapters") or {}
+        for ch_data in prev_chapters.values():
+            if (
+                isinstance(ch_data, dict)
+                and ch_data.get("tasks", {}).get("D1_notion_sync", {}).get("status") == "COMPLETED"
+            ):
+                synced.add(int(ch_data["chapter"]))
+        if not synced and not Path(STATUS_JSON_PATH).exists():
+            synced = set(DEFAULT_NOTION_SYNCED_CHAPTERS)
+    if mark_notion_synced is not None:
+        synced.add(mark_notion_synced)
+    return synced
 
 
 def load_previous_status() -> dict[str, Any]:
-    """Loads existing status/ingestion_status.json if present."""
+    """Loads existing root ingestion_status.json if present."""
     status_path = Path(STATUS_JSON_PATH)
     if not status_path.exists():
         return {}
@@ -447,20 +448,10 @@ def inspect_chapter(
     }
 
 
-def generate_status_report(
-    mark_notion_synced: int | None = None,
-    *,
-    read_only: bool = False,
-) -> dict[str, Any]:
+def generate_status_report(mark_notion_synced: int | None = None) -> dict[str, Any]:
     """Generates the global ingestion status report across all discovered chapters."""
-    ledger = load_ledger()
-    synced_chapters = set(ledger.get("notion_synced_chapters", []))
-    if mark_notion_synced is not None:
-        synced_chapters.add(mark_notion_synced)
-        if not read_only:
-            save_ledger({"notion_synced_chapters": sorted(synced_chapters)})
-
     prev_status = load_previous_status()
+    synced_chapters = _resolve_synced_chapters(prev_status, mark_notion_synced)
     prev_chapters = prev_status.get("chapters", {})
     chapters = discover_chapters()
     master_list = load_master_list()
@@ -485,6 +476,7 @@ def generate_status_report(
         "summary": {
             "total_chapters_tracked": len(chapters),
             "chapters": chapters,
+            "notion_synced_chapters": sorted(synced_chapters),
             "total_vocabulary_items": len(master_list),
             "syllabus_vocabulary_items": len([it for it in master_list if it.get("chapter") is not None]),
             "unlearned_derivatives_items": len(derivatives),
@@ -792,19 +784,18 @@ def sync_readme_matrix(report: dict[str, Any]) -> None:
 
 
 def verify_check_mode(report: dict[str, Any]) -> bool:
-    """Validates report schema and ledger consistency in read-only --check mode."""
-    IngestionStatusReport.model_validate(report)
-    ledger = Ledger.model_validate(load_ledger())
+    """Validates report schema and synced-chapter consistency in read-only --check mode."""
+    validated = IngestionStatusReport.model_validate(report)
     chapters_map = report.get("chapters", {})
     errors: list[str] = []
-    for ch in ledger.notion_synced_chapters:
+    for ch in validated.summary.notion_synced_chapters:
         ch_data = chapters_map.get(f"chapter_{ch}")
         if not ch_data:
             errors.append(f"Synced chapter {ch} missing from status report.")
             continue
         tasks = ch_data.get("tasks", {})
         errors.extend(
-            f"Chapter {ch} in ledger has {task_key} status={tasks.get(task_key, {}).get('status')}"
+            f"Chapter {ch} marked Notion-synced has {task_key} status={tasks.get(task_key, {}).get('status')}"
             for task_key in ("A2_book_vocab_extraction", "C1_reconciliation_and_timestamps", "C2_anki_export")
             if tasks.get(task_key, {}).get("status") != "COMPLETED"
         )
@@ -816,7 +807,7 @@ def verify_check_mode(report: dict[str, Any]) -> bool:
 
 
 def _persist_report(report: dict[str, Any]) -> None:
-    """Saves status/ingestion_status.json and updates root README.md."""
+    """Saves root ingestion_status.json and updates root README.md."""
     prev_report = load_previous_status()
     if prev_report:
         r_copy = dict(report)
@@ -826,8 +817,9 @@ def _persist_report(report: dict[str, Any]) -> None:
         if r_copy == p_copy and "last_updated" in prev_report:
             report["last_updated"] = prev_report["last_updated"]
 
-    Path(STATUS_DIR).mkdir(parents=True, exist_ok=True)
-    Path(STATUS_JSON_PATH).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    status_path = Path(STATUS_JSON_PATH)
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     sync_readme_matrix(report)
 
 
@@ -937,7 +929,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Read-only CI check mode (does not mutate status files)")
     args = parser.parse_args()
 
-    report = generate_status_report(mark_notion_synced=args.mark_notion_synced, read_only=args.check)
+    report = generate_status_report(mark_notion_synced=args.mark_notion_synced)
     if args.check:
         if not verify_check_mode(report):
             sys.exit(1)

@@ -250,8 +250,20 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     anki_path = tmp_path / "anki.tsv"
     anki_bytes = b"no\tni3\tyou\tChapter_1\n"
     anki_path.write_bytes(anki_bytes)
-    ledger_path = tmp_path / "ledger.json"
-    ledger_path.write_text(json.dumps({"notion_synced_chapters": [1]}), encoding="utf-8")
+    status_path = tmp_path / "ingestion_status.json"
+    summary_base = {
+        "total_chapters_tracked": 1,
+        "chapters": [1],
+        "notion_synced_chapters": [1],
+        "total_vocabulary_items": 1,
+        "syllabus_vocabulary_items": 1,
+        "unlearned_derivatives_items": 0,
+        "anki_export_present": True,
+    }
+    status_path.write_text(
+        json.dumps({"version": "1.0.0", "last_updated": "now", "summary": summary_base, "chapters": {}}),
+        encoding="utf-8",
+    )
     golden_path = tmp_path / "golden.json"
     golden_path.write_text(
         json.dumps(
@@ -271,7 +283,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
         vocab_path=vocab_path,
         components_path=comps_path,
         anki_path=anki_path,
-        ledger_path=ledger_path,
+        status_path=status_path,
         run_pytest=False,
     )
     assert ok_res == {"ok": True, "graduated_chapters": [1], "errors": []}
@@ -280,13 +292,23 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     vocab_path.write_text(json.dumps([]), encoding="utf-8")
     comps_path.write_text(json.dumps([]), encoding="utf-8")
     anki_path.write_bytes(b"bad\trows\there\tChapter_1\n\n\n")
-    ledger_path.write_text(json.dumps({"notion_synced_chapters": []}), encoding="utf-8")
+    status_path.write_text(
+        json.dumps(
+            {
+                "version": "1.0.0",
+                "last_updated": "now",
+                "summary": {**summary_base, "notion_synced_chapters": []},
+                "chapters": {},
+            }
+        ),
+        encoding="utf-8",
+    )
     mismatch_res = verify_harness.verify_golden_oracle(
         golden_path=golden_path,
         vocab_path=vocab_path,
         components_path=comps_path,
         anki_path=anki_path,
-        ledger_path=ledger_path,
+        status_path=status_path,
         run_pytest=False,
     )
     assert mismatch_res["ok"] is False
