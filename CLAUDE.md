@@ -11,14 +11,11 @@ This repository automates the Mandarin learning workflow for the **NTNU Course i
 python3 .agents/skills/pipeline-status/scripts/check_status.py
 python3 .agents/skills/pipeline-status/scripts/check_status.py --chapter 8
 
-# Vocabulary & handwriting reconciliation (Tracks C & D payload builder)
+# Vocabulary & handwriting reconciliation + Anki TSV auto-export (Tracks C & D payload builder)
 python3 .agents/skills/notion-sync/scripts/reconcile_and_batch.py --chapter 8
 
-# Deterministically sort vocabulary and auto-regenerate Anki flashcard TSV
-python3 .agents/scripts/sort_vocabulary.py
-
-# Anki flashcard TSV export (Track E)
-python3 .agents/skills/anki-export/scripts/generate_anki_import.py
+# Standalone deterministic vocabulary sort & Anki flashcard TSV regeneration
+python3 .agents/scripts/sync_vocabulary_and_anki.py
 
 # Run unit & integration tests
 python3 -m unittest discover tests
@@ -43,8 +40,7 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
 * **[`pipeline-status`](.agents/skills/pipeline-status/SKILL.md):** Orchestrator and state machine across all 10 chapters. Evaluates unblocked tasks and chapter lifecycles.
 * **[`textbook-vocab`](.agents/skills/textbook-vocab/SKILL.md) (Track A):** Scans textbook vocabulary tables, verifies Zhuyin tone diacritics, generates MOE stroke order links, and builds 1-level radical/component building blocks.
 * **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, and 380px height normalization.
-* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D):** Reconciles dates into `data/vocabulary.json`, prepares deterministic Notion MCP payloads (Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches, and audits database integrity.
-* **[`anki-export`](.agents/skills/anki-export/SKILL.md) (Track E):** Generates 4-column `data/anki.tsv` (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag) with protected study queues.
+* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D — Reconciliation, Anki TSV Export & Notion Cloud Sync):** Reconciles dates into `data/vocabulary.json`, automatically exports the 4-column `data/anki.tsv` flashcard deck (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag; also runnable standalone via `.agents/scripts/sync_vocabulary_and_anki.py`), prepares deterministic Notion MCP payloads (Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches, and audits database integrity.
 * **[`quiz-prep`](.agents/skills/quiz-prep/SKILL.md) (Track F):** Generates 100% vector Notability handwriting quiz sheets.
 
 ---
@@ -56,31 +52,31 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
    - `data/static/dictionary.jsonl`: Immutable 9.5k character reference dictionary (MakeMeAHanzi stroke counts & etymologies).
    - `data/vocabulary.json`: Canonical syllabus curriculum store (Chapters 1..15, learning dates, handwriting crops, POS).
    - `data/components.json`: Warehouse of unlearned building blocks (radicals, components, sub-characters).
-   - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json`.
+   - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json` (`save_vocabulary()` in `.agents/scripts/shared.py` and `.agents/scripts/sync_vocabulary_and_anki.py`).
 3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
-4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation and handoff rules.
+4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation, subagent justification boundaries (never wrap deterministic Python scripts in standalone subagents), and human-discoverable script/skill naming rules.
 5. **Quiz Marking Invariant (Track F):** When identifying quiz words from a classroom whiteboard photo or slide, if visual selection marks (e.g. red/colored check marks, circles, stars) are present on ANY items, ONLY the marked characters/words are extracted down the line. Unmarked items or crossed-out boxes are strictly excluded.
 6. **Documentation & README Parity Invariant:** Never allow documentation to lag behind the current development stage. Whenever chapters graduate, tasks progress, metrics change, or engine updates occur, the agent must proactively audit and update all project documentation (root `README.md` badges/tables, `status/README.md` matrix/notes, and `.agents/` rules/skills) before concluding the task or synchronizing the PR.
 
 ---
 
-## 4. Git Workflow, Branching & Commit Conventions
+## 4. Git Workflow, Branching & 3-Gate Change Lifecycle
 
 To ensure clean history and effortless discovery across textbook volumes (`1-1`, `1-2`, `1-3`, `2-1`, etc.):
 
 * **Branch Naming:**
   * `ingest/{book_id}-ch{chapter_number}` — Chapter ingestion milestones (e.g., `ingest/1-2-ch9`, `ingest/1-2-ch10`).
   * `data/{topic}` — Curriculum content/vocabulary fixes (e.g., `data/canguan-pinyin`).
-  * `engine/{topic}` — Tooling, scripts, subagents, and CI/CD upgrades (e.g., `engine/ci-check`).
+  * `engine/{topic}` — Tooling, scripts, subagents, and CI/CD upgrades (e.g., `engine/consolidate-anki-export`).
 * **Commit Messages:**
   * `ingest({book_id}-ch{chapter_number}): <summary>` — Chapter curriculum milestones (e.g., `ingest(1-2-ch9): extract textbook vocabulary`).
   * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>` — Content/vocabulary corrections.
   * `engine: <summary>` or `fix(engine): <summary>` — Script, prompt, or test improvements.
   * `docs: <summary>` — Documentation updates.
-* **Issues & Pull Requests:**
-  * Title / Header format: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * **Issues:** High-level tracker linking to live branch URL. No brittle file paths or arbitrary headers.
-  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
-  * **Aligned Ingestion Checklist & Non-Ingestion Changes:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). **Strict Completion Invariant:** A stage MUST remain unchecked (`- [ ]`) with its count updated until 100% complete (`{N}/{N}`); never mark `[x]` or ask to check off partial counts. Whenever a PR contains changes beyond chapter vocabulary ingestion (e.g., engine, CI, skills, rules), they must always be documented under `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
-  * **Mandatory PR Continuity Invariant (Everything in a PR):** Everything done by the assistant (features, ingesting chapters, crops, bug fixes, engine tweaks, doc/rule updates) must ALWAYS be reflected in an open GitHub PR (brand new or appended to the active PR). Never leave completed tasks or changes sitting only in local commits or uncommitted files without pushing to `origin` and synchronizing the PR description and checklist.
-  * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.
+* **3-Gate Change Lifecycle (Issues & Pull Requests):**
+  1. **Gate 1 — Issue Creation & Full Metadata:** Create a brief GitHub Issue (`Summary`, `Scope`, `* **Branch:** [...]`) with all 4 metadata fields set in the same turn: native GitHub Issue **Type** (`Task`, `Bug`, or `Feature` via `gh api -X PATCH repos/adrian10d/mandarin-universe/issues/{id} -f type=Task`), **Labels** (`ingest`, `data`, `engine`, `enhancement`, `documentation`, `bug`), **Assignee** (`@me`), and **Branch Link**. Wait for user acceptance before touching code.
+  2. **Gate 2 — Branch + Empty-Commit Draft PR Initialization:** Create the branch, push an initial empty commit (`git commit --allow-empty`), and open the **Draft PR** (`gh pr create --draft --assignee "@me" --label ...`) with unchecked `- [ ]` tasks matching the Issue scope 1:1. Any side fixes or session-discovered rule updates MUST be placed in a separate section below `---` under `### Additional Changes (Engine, Tooling, Skills & Documentation)`—never mixed into the main checklist.
+  3. **Gate 3 — Execute, Sync PR & Post-Merge Local Sync:**
+     * **Strict Completion Invariant:** A stage MUST remain unchecked (`- [ ]`) with its count updated until 100% complete (`{N}/{N}`); never mark `[x]` on partial counts.
+     * **Mandatory PR Continuity Invariant (Everything in a PR):** Everything done by the assistant must ALWAYS be reflected in an open GitHub PR. Never leave completed tasks or changes sitting only in local commits or uncommitted files without pushing to `origin` and synchronizing the PR description and checklist.
+     * **Squash Merge & Mandatory Post-Merge Local Sync:** Always merge PRs using **squash merge** (`gh pr merge <pr_number> --squash --delete-branch`). Immediately after merging into `main`, switch to `main`, pull the latest remote state (`git checkout main && git pull --ff-only origin main && git fetch --prune`), delete the local merged branch if still present (`git branch -D <branch>`), and verify `git status -sb` shows a clean `## main...origin/main`.

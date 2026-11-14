@@ -9,7 +9,7 @@ This document provides the task registry for status tracking, pipeline orchestra
 The ingestion pipeline decouples data entry into two independent entry tracks that converge at reconciliation:
 * **Book Scan First (`BOOK_SCAN_FIRST_PENDING_HANDWRITING`):** Textbook scans (`Track A`, `textbook-vocab`) can be extracted and decomposed before handwriting worksheets exist.
 * **Handwriting First (`HANDWRITING_FIRST_PENDING_BOOK_SCAN`):** Class handwriting PDFs (`Track B`, `handwriting-crop`) can be cropped and indexed into `manifest.json` before textbook scans arrive.
-* **Convergence (`Track C` $\rightarrow$ `Track D` & `Track E`):** Once both tracks have artifacts on disk, `reconcile_and_batch.py` merges dates and generates payloads for Notion (`notion-sync`) and Anki (`anki-export`).
+* **Convergence (`Track C` $\rightarrow$ `Track D`):** Once both tracks have artifacts on disk, `reconcile_and_batch.py` (`notion-sync`) merges dates into `data/vocabulary.json`, automatically regenerates the 4-column Anki flashcard TSV (`data/anki.tsv`), and generates payloads for Notion cloud synchronization.
 
 ---
 
@@ -59,13 +59,13 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
 
 ---
 
-### Track C: Reconciliation & Master List Integration ([`notion-sync`](../../notion-sync/SKILL.md))
+### Track C: Reconciliation, Master List Integration & Anki TSV Export ([`notion-sync`](../../notion-sync/SKILL.md))
 
-All Track C tasks are executed deterministically by `.agents/skills/notion-sync/scripts/reconcile_and_batch.py`:
+All Track C tasks are executed deterministically by `.agents/skills/notion-sync/scripts/reconcile_and_batch.py` (and standalone via `.agents/scripts/sync_vocabulary_and_anki.py`):
 
 * **`TASK_C1_VOCAB_HANDWRITING_RECONCILIATION`** — Matches `data/vocabulary.json` chapter items against `class-notes/my-writing/chapter-{N}/manifest.json` (applying `CHAR_ALIASES` from `.agents/scripts/shared.py` and storing logical workspace-relative `jpg_path`).
 * **`TASK_C2_PHRASE_HANDWRITING_EXCEPTION`** — Flags multi-character phrases (e.g. `好不好`, `哪國`) that proceed as legitimate syllabus flashcard items without dedicated individual handwriting crops once chapter learning dates are assigned.
-* **`TASK_C3_TIMESTAMP_SYNCHRONIZATION`** — Writes updated `timestamp` and `jpg_path` fields to `data/vocabulary.json` and auto-regenerates `data/anki.tsv` via `shared.py` `save_vocabulary()`.
+* **`TASK_C3_TIMESTAMP_AND_ANKI_SYNC`** — Writes updated `timestamp` and `jpg_path` fields to `data/vocabulary.json` and automatically regenerates the 4-column `data/anki.tsv` flashcard file (`Hanzi \t Pinyin \t English \t Chapter_{N}`) via `shared.py` `save_vocabulary(..., auto_export_anki=True)` and `export_anki_tsv()` (applying syllable-based numbered Pinyin conversion via `convert_to_numbered()` and filtering out unlearned building blocks).
 * **`TASK_C4_CHARACTER_GRADUATION_DETECTION`** — Detects existing derivative cards (`Character`, `Component`) that are graduating to standalone syllabus `Vocabulary` while preserving existing `Components` relations.
 
 ---
@@ -80,15 +80,6 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 * **`TASK_D4_NOTION_HANDWRITING_BATCH_UPLOAD`** — Uploads and dual-attaches handwriting crops in strict 10-item batches via the 4-Step Native File Attachment Protocol (`upload_batch.py` + `--build-attach-payloads`).
 * **`TASK_D5_NOTION_DATABASE_AUDIT`** — Runs `.agents/skills/notion-sync/scripts/audit_database.py` to verify zero duplicates, zero broken links, 100% crop attachment, and filtered view synchronization, followed by `check_status.py --mark-notion-synced {N}`.
 * **`TASK_D6_NOTION_STATUS_PAGE_UPDATE`** — Updates the dedicated Notion Status Dashboard Page (`402ce150-ad87-80a1-bd15-f371ad9a974a`) and synchronizes local `status/README.md` via `.agents/skills/notion-sync/scripts/update_notion_status_page.py` + `notion-update-page` with the latest metrics, chapter matrix, and completed breakdown.
-
----
-
-### Track E: Anki Study Queue Export Pipeline ([`anki-export`](../../anki-export/SKILL.md))
-
-* **`TASK_E1_PINYIN_NUMBERED_CONVERSION`** — Tokenizes accented Pinyin from `data/vocabulary.json` into numbered Pinyin via `.agents/scripts/shared.py` (`pinyin_helper.py`).
-* **`TASK_E2_ANKI_QUEUE_FILTER`** — Includes only items where `Timestamp` is non-empty and `Category` is in `['Vocabulary', 'Proper Noun', 'Phrases']` (`SYLLABUS_CATEGORIES`). Building blocks in `data/components.json` are automatically excluded.
-* **`TASK_E3_ANKI_TSV_GENERATION`** — Generates 4-column `data/anki.tsv` (`Hanzi \t Pinyin \t English \t Chapter_{N}`) via `.agents/skills/anki-export/scripts/generate_anki_import.py` or `shared.py` `export_anki_tsv()`.
-* **`TASK_E4_ANKI_USER_IMPORT`** — User imports `data/anki.tsv` into Anki mapping Fields 1–4 to `Hanzi`, `Pinyin`, `English`, `Tags`.
 
 ---
 
@@ -120,7 +111,7 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 | **B8** | Scan Cleanup | B6 | None | Hygiene |
 | **C1** | Vocab-Writing Reconcile | A5, B6 | C2, C3, C4 | Upload Payloads |
 | **C2** | Non-Writing Phrases | C1 | D2 | Phrase Notion Upload |
-| **C3** | Timestamp Sync | C1, B7 | D3, E2 | Anki Export & Notion Sync |
+| **C3** | Timestamp & Anki TSV Sync | C1, B7 | D3 | Anki Import & Notion Sync |
 | **C4** | Graduation Detection | A5, D1 | D3 | Graduation Updates |
 | **D1** | Notion DB Snapshot | None (API) | D2, D3 | Duplicate Prevention |
 | **D2** | Notion Bottom-Up Seed | C1, D1 | D4 | Image Attachment |
@@ -128,10 +119,6 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 | **D4** | Notion 10-Batch Upload | D2/D3, B6 | D5 | Audit Verification |
 | **D5** | Notion Audit | D4 | D6 | Release Complete |
 | **D6** | Notion Status Page Update | D5 | None | Dashboard Complete |
-| **E1** | Pinyin Conversion | Master CSV | E3 | Anki TSV |
-| **E2** | Queue Protection Filter | C3, Master CSV | E3 | Anki TSV |
-| **E3** | Anki TSV Export | E1, E2 | E4 | Anki Import |
-| **E4** | Anki User Import | E3 | None | User Study |
 | **F1** | Quiz Word Lookup | A5, B6 (opt) | F2 | Quiz Enrichment |
 | **F2** | Grouping & Hook Draft | F1 | F3 | Inline Hook Editor |
 | **F3** | Inline Hook Confirm | F2 | F4 | Vector PDF Render |

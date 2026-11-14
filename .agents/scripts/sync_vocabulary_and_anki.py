@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-sort_vocabulary.py
+sync_vocabulary_and_anki.py
 Deterministically sorts data/vocabulary.json and data/components.json,
-and automatically regenerates data/anki.tsv in lockstep.
+and automatically regenerates the 4-column Anki flashcard file (data/anki.tsv) in lockstep.
 """
 
 import json
@@ -44,6 +44,7 @@ def main():
     print(f"  ✓ Sorted data/vocabulary.json ({len(vocab)} syllabus items)")
     print(f"  ✓ Sorted data/components.json ({len(comps)} building blocks)")
     print(f"  ✓ Regenerated data/anki.tsv ({anki_count} unique flashcards)")
+    print(f"  ✓ Output saved at: {ANKI_TSV}")
     print("All files strictly synchronized and sorted.")
 
 
