@@ -8,4 +8,4 @@ assignees: ["adrian10d"]
 
 Ingestion tracker for **Textbook {book_id}, Chapter {chapter_number}**.
 
-* **Branch:** [ingest/{book_id}-ch{chapter_number}](https://github.com/adrian10d/mandarin-universe/tree/ingest/{book_id}-ch{chapter_number})
+* **Target Branch:** `ingest/{book_id}-ch{chapter_number}`

@@ -20,7 +20,7 @@ from src.shared import (
 )
 
 STATUS_PAGE_ID = "402ce150-ad87-80a1-bd15-f371ad9a974a"
-NOTION_DB_URL = "https://app.notion.com/p/3e9ce150ad878021be16dc92f07b5d20"
+NOTION_DB_URL = "https://www.notion.so/3e9ce150ad878021be16dc92f07b5d20"
 
 
 def load_json(path: str) -> Any:
@@ -108,27 +108,27 @@ def _format_chapter_matrix_row(ch_num: int, ch_info: dict[str, Any]) -> str:
     if status == "FULLY_INGESTED":
         return (
             f"| <b>Chapter {ch_num}</b> | <code>FULLY_INGESTED</code> | ✅ | ✅ {v_cnt} items | "
-            f"✅ {n_cnt} notes | ✅ {c_cnt} crops | ✅ {r_cnt}/{v_cnt} dates | ✅ {v_cnt} cards | ✅ {v_cnt} exported |"
+            f"✅ {n_cnt} notes | ✅ {c_cnt} crops | ✅ {r_cnt}/{v_cnt} dates | ✅ {v_cnt} exported | ✅ {v_cnt} cards |"
         )
     if status == "READY_FOR_SYNC":
         return (
             f"| <b>Chapter {ch_num}</b> | <code>READY_FOR_SYNC</code> | ✅ | ✅ | ✅ | ✅ | ✅ | "
-            "⏳ (ready for sync) | ✅ |"
+            "✅ | ⏳ (ready for sync) |"
         )
     if status == "PARTIALLY_INGESTED_AWAITING_MORE_NOTES":
         return (
             f"| <b>Chapter {ch_num}</b> | <code>PARTIAL (AWAITING NOTES)</code> | ✅ | ✅ {v_cnt} items | "
             f"✅ {n_cnt} notes | ⏸️ {c_cnt} crops | ⏸️ {r_cnt}/{v_cnt} dates | "
-            f"⏸️ {r_cnt}/{v_cnt} cards | ⏸️ {r_cnt}/{v_cnt} exported |"
+            f"⏸️ {r_cnt}/{v_cnt} exported | ⏸️ {r_cnt}/{v_cnt} cards |"
         )
     if status == "INPUTS_READY_PENDING_EXTRACTION":
         return (
             f"| <b>Chapter {ch_num}</b> | <code>INPUTS_READY</code> | ✅ | ⏳ Ready for OCR | "
-            "❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Queued | ⏸️ Blocked |"
+            "❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Blocked | ⏸️ Queued |"
         )
     return (
         f"| <b>Chapter {ch_num}</b> | <code>PENDING_RAW_INPUTS</code> | ✅ | ⏳ Pending OCR | "
-        "❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Queued | ⏸️ Blocked |"
+        "❌ Pending | ❌ 0 crops | ⏸️ Blocked | ⏸️ Blocked | ⏸️ Queued |"
     )
 
 
@@ -190,7 +190,7 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         "",
         (
             "| Chapter | Pipeline State | Track A: Book Scan | Track A: Vocab OCR | Track B: Notes PDF "
-            "| Track B: Writing Crops | Track C: Reconciled | Track D: Notion DB | Track E: Anki Export |"
+            "| Track B: Writing Crops | Track C: Reconciled | Track C: Anki Export | Track D: Notion DB |"
         ),
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]

@@ -1,111 +1,106 @@
-# Mandarin Universe 🌌
+# Mandarin NTNU Study Pipeline
 
-[![CI Status](https://github.com/adrian10d/mandarin-universe/actions/workflows/ci.yml/badge.svg)](https://github.com/adrian10d/mandarin-universe/actions/workflows/ci.yml)
+<!-- STATUS_BADGES_START -->
+[![Chapters Ingested](https://img.shields.io/badge/Chapters-9%20%2F%2010%20Ingested-blue?style=flat-square)](#curriculum-status)
+[![Active Flashcards](https://img.shields.io/badge/Anki_Deck-338%20Cards-green?style=flat-square)](data/anki.tsv)
+[![Vocabulary Master](https://img.shields.io/badge/Vocabulary-343%20Words-orange?style=flat-square)](data/vocabulary.json)
+[![Building Blocks](https://img.shields.io/badge/Building_Blocks-412%20Items-purple?style=flat-square)](data/components.json)
 [![Notion Status Dashboard](https://img.shields.io/badge/Notion-Status_Dashboard-000000?style=flat-square&logo=notion&logoColor=white)](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
-[![Ingested Chapters](https://img.shields.io/badge/Chapters-9%20%2F%2010%20Ingested-brightgreen?style=flat-square)]()
-[![Active Flashcards](https://img.shields.io/badge/Anki_Deck-338%20Cards-blue?style=flat-square)]()
-[![Syllabus Vocabulary](https://img.shields.io/badge/Vocabulary-343%20Words-informational?style=flat-square)]()
+<!-- STATUS_BADGES_END -->
 
-Automated curriculum ingestion engine, multi-tier knowledge graph, and spaced-repetition flashcard generator for the **NTNU Course in Contemporary Chinese** (當代中文課程).
+A structured learning data pipeline that transforms NTNU *Practical Audio-Visual Chinese* textbook scans and iPad handwritten worksheet PDFs into:
+1. A verified local vocabulary and character-decomposition store ([`data/vocabulary.json`](data/vocabulary.json) + [`data/components.json`](data/components.json)).
+2. A deduplicated Anki flashcard deck ([`data/anki.tsv`](data/anki.tsv)) with syllable-spaced tone numbers and chapter/date tags.
+3. A bottom-up **Notion Knowledge Graph** linking syllabus words to constituent **Characters**, **Components**, and **Radicals** with attached handwriting crops.
+4. **100% vector Notability practice quiz PDFs** optimized for iPad progressive-disclosure handwriting drills.
 
 ---
 
-## 📖 Curriculum Status
+## Curriculum Status
 
-* **Book 1-1 (Lessons 1–5):** Fully Ingested & Synced ✅
-* **Book 1-2 (Lessons 6–9):** Fully Ingested & Synced ✅
-* **Book 1-2 (Lesson 10):** Active / Inputs Ready 🔄
+<!-- STATUS_DASHBOARD_START -->
+* **Active Textbook:** Practical Audio-Visual Chinese `1-2` (Chapters 6–10; Book `1-1` Ch 1–5 complete).
+* **Verified Totals:** **9 / 10** chapters fully ingested, **343** syllabus vocabulary items (`data/vocabulary.json`), **412** building-block derivatives (`data/components.json`), and **338** unique Anki flashcards (`data/anki.tsv`).
 * **Live Notion Knowledge Graph:** [Mandarin NTNU Status Page](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
 
-| Chapter | State | Textbook Vocab | Notes PDF | Handwriting Crops | Reconciled | Notion Synced | Anki Export |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Chapter 1** | `FULLY_INGESTED` | ✅ 42 | ✅ 4 | ✅ 40 | ✅ 42/42 | ✅ | ✅ 42 |
-| **Chapter 2** | `FULLY_INGESTED` | ✅ 46 | ✅ 3 | ✅ 46 | ✅ 46/46 | ✅ | ✅ 46 |
-| **Chapter 3** | `FULLY_INGESTED` | ✅ 41 | ✅ 4 | ✅ 39 | ✅ 41/41 | ✅ | ✅ 41 |
-| **Chapter 4** | `FULLY_INGESTED` | ✅ 35 | ✅ 4 | ✅ 35 | ✅ 35/35 | ✅ | ✅ 35 |
-| **Chapter 5** | `FULLY_INGESTED` | ✅ 37 | ✅ 4 | ✅ 36 | ✅ 37/37 | ✅ | ✅ 37 |
-| **Chapter 6** | `FULLY_INGESTED` | ✅ 39 | ✅ 2 | ✅ 35 | ✅ 39/39 | ✅ | ✅ 39 |
-| **Chapter 7** | `FULLY_INGESTED` | ✅ 39 | ✅ 3 | ✅ 36 | ✅ 39/39 | ✅ | ✅ 39 |
-| **Chapter 8** | `FULLY_INGESTED` | ✅ 34 | ✅ 5 | ✅ 35 | ✅ 34/34 | ✅ | ✅ 34 |
-| **Chapter 9** | `FULLY_INGESTED` | ✅ 30 | ✅ 4 | ✅ 32 | ✅ 30/30 | ✅ | ✅ 30 |
-| **Chapter 10** | `INPUTS_READY` | ⏳ Ready | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+| Chapter | Overall State | Track A: Book Scan | Track A: Vocab OCR | Track B: Notes PDF | Track B: Crops | Track C: Reconciled | Track C: Anki Export | Track D: Notion Sync |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Chapter 1** | `FULLY_INGESTED` | ✅ | ✅ (42 words) | ✅ (4 notes) | ✅ (40 crops) | ✅ (42/42 dates) | ✅ (42 exported) | ✅ |
+| **Chapter 2** | `FULLY_INGESTED` | ✅ | ✅ (46 words) | ✅ (3 notes) | ✅ (46 crops) | ✅ (46/46 dates) | ✅ (46 exported) | ✅ |
+| **Chapter 3** | `FULLY_INGESTED` | ✅ | ✅ (41 words) | ✅ (4 notes) | ✅ (39 crops) | ✅ (41/41 dates) | ✅ (41 exported) | ✅ |
+| **Chapter 4** | `FULLY_INGESTED` | ✅ | ✅ (35 words) | ✅ (4 notes) | ✅ (35 crops) | ✅ (35/35 dates) | ✅ (35 exported) | ✅ |
+| **Chapter 5** | `FULLY_INGESTED` | ✅ | ✅ (37 words) | ✅ (4 notes) | ✅ (36 crops) | ✅ (37/37 dates) | ✅ (37 exported) | ✅ |
+| **Chapter 6** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (2 notes) | ✅ (35 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
+| **Chapter 7** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (3 notes) | ✅ (36 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
+| **Chapter 8** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (5 notes) | ✅ (35 crops) | ✅ (34/34 dates) | ✅ (34 exported) | ✅ |
+| **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ (30 exported) | ✅ |
+| **Chapter 10** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+
+> [!NOTE]
+> **Data Integrity Notes:** `data/anki.tsv` exports **338** unique Hanzi cards from **343** syllabus items because cross-chapter duplicate words are deduplicated into merged flashcards. Handwriting crop counts on disk can exceed syllabus word counts when extra practice characters/phrases from class worksheets are cropped.
+<!-- STATUS_DASHBOARD_END -->
 
 ---
 
-## 🏗️ Architecture & Data Layout
+## Architecture & Data Layout
 
 ```text
-mandarin-universe/
+Mandarin NTNU/
 ├── data/
-│   ├── vocabulary.json        # 343 syllabus items (Chapter, date, crop, POS)
-│   ├── components.json        # 412 unlearned building blocks (Radical, Component)
-│   ├── anki.tsv               # Auto-synchronized 4-column Anki import TSV
-│   └── static/
-│       └── dictionary.jsonl   # Immutable MakeMeAHanzi 9.5k character dictionary
-├── class-notes/
-│   └── my-writing/            # Standardized 380px student handwriting crops
+│   ├── vocabulary.json        # Sorted syllabus vocabulary & phrases
+│   ├── components.json        # Unlearned building blocks (Radicals, Components, Characters)
+│   ├── anki.tsv               # Auto-generated 4-column Anki flashcard export
+│   └── static/dictionary.jsonl# Offline MakeMeAHanzi stroke-count & etymology lookup
 ├── status/
-│   ├── ledger.json            # Permanent Notion sync ledger
-│   └── ingestion_status.json  # Live pipeline state machine report
-├── src/                       # Flat Python package (models, Pinyin, CLI scripts)
-├── workflows/                 # Antigravity Builder/Breaker verification workflow
-├── .agents/                   # Declarative agent skills, subagents, and rules
-├── tests/                     # Automated unit, property, and golden test suites
-└── .github/                   # CI/CD workflows and PR templates
+│   ├── ingestion_status.json  # Machine-readable pipeline state snapshot
+│   └── ledger.json            # Monotonic Notion-synced chapters record
+├── src/                       # Core Python modules (pyproject.toml -> ./venv/bin/)
+├── tests/                     # Pytest suite, AST gatekeeper, and doc parity checks
+├── workflows/                 # Deterministic headless Builder/Breaker verification harness
+├── .agents/
+│   ├── rules/AGENTS.md        # Single authoritative agent orchestration & Git handbook
+│   ├── agents/                # Specialist subagent definitions
+│   └── skills/                # Modular workflow skills (pipeline-status, tracks A–D, F)
+└── .github/                   # CI workflow, PR template, and Issue templates
 ```
+
+*(Media directories `vocabulary/book-scans/`, `class-notes/`, `class-notes/my-writing/`, and `quizes/` live locally/under `MANDARIN_MEDIA_DIR` and are `.gitignore`d.)*
 
 ---
 
-## ⚡ Quick CLI Commands
+## Quick CLI Reference
+
+Use the project virtual environment (`./venv/bin/`); install or update dev dependencies with `./venv/bin/pip install -e ".[dev]"`:
 
 ```bash
-# Check pipeline status and next unblocked actions
-python3 -m src.check_status
+# Refresh machine status & sync this README dashboard (or --check for CI read-only verification)
+./venv/bin/python -m src.check_status
+./venv/bin/python -m src.check_status --check --chapter 10
 
-# Sort vocabulary and auto-regenerate Anki flashcard deck (data/anki.tsv)
-python3 -m src.sync_vocabulary_and_anki
+# Re-sort JSON stores and regenerate data/anki.tsv
+./venv/bin/python -m src.sync_vocabulary_and_anki
 
-# Run all unit and integration tests
-pytest
+# Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
+./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "class-notes/my-writing/chapter-10"
 
-# Extract student handwriting crops from a class note PDF
-python3 -m src.extract_handwriting \
-  --pdf "class-notes/chapter-8/Note.pdf" \
-  --words-json scratch/words.json \
-  --out-dir "class-notes/my-writing/chapter-8"
+# Reconcile chapter timestamps & build deterministic Notion batch payloads
+./venv/bin/python -m src.reconcile_and_batch --chapter 10
 
-# Render per-chapter visual QA contact sheet (PNG)
-python3 -m src.render_contact_sheet --chapter 8
+# Audit live Notion database dump against local stores & strict handwriting coverage
+./venv/bin/python -m src.audit_database scratch/existing_db.json --strict-handwriting --filtered-view-json scratch/by_chapter.json --chapter 10
 
-# Run pre-Notion visual QA & golden differential verification gate
-python3 -m src.verify_harness --chapter 8
+# Render a 100% vector Notability handwriting quiz PDF
+./venv/bin/python -m src.generate_quiz_pdf --spec scratch/quiz_spec.json --out "quizes/chapter 10 quiz 1.pdf"
 
-# Run database integrity audit on Notion snapshot
-python3 -m src.audit_database scratch/existing_db.json --chapter 8
+# Run full test suite & code quality checks
+./venv/bin/pytest
+./venv/bin/pre-commit run --all-files
 ```
 
 ---
 
-## 🌿 Git & Ingestion Workflow
+## Agent & Git Workflow
 
-To ensure clean history and parallel chapter progression across textbook volumes:
-
-* **Branches:**
-  * `ingest/{book_id}-ch{chapter_number}` — e.g. `ingest/1-2-ch9`, `ingest/1-2-ch10`
-  * `data/{topic}` — Content & vocabulary corrections (e.g. `data/canguan-pinyin`)
-  * `engine/{topic}` — Tooling, scripts, subagents, CI/CD (e.g. `engine/ci-check`)
-* **Commits:**
-  * `ingest({book_id}-ch{chapter_number}): <summary>`
-  * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>`
-  * `engine: <summary>` or `fix(engine): <summary>`
-  * `docs: <summary>`
-* **Issues & Pull Requests (3-Gate Change Workflow):**
-  * **Gate 1 (Issue & Metadata):** High-level tracker linking to live branch URL with native GitHub Issue `Type` (`Task`/`Bug`/`Feature`), `Labels`, and `Assignee` (`@adrian10d`) set upfront before acceptance.
-  * **Gate 2 (Branch & Draft PR):** Opened immediately upon branch creation (`git commit --allow-empty` + `gh pr create --draft`). The main `### Task Checklist` (`- [ ]` / `- [x]`) strictly mirrors the linked Issue scope; any extra changes (engine, CI, skills, rules) are documented separately below `---` under `### Additional Changes (Engine, Tooling, Skills & Documentation)`.
-  * **Gate 3 (PR Continuity & Post-Merge Sync):** All tasks, features, and fixes are continuously tracked and pushed to the open GitHub PR (`Closes #{issue_id}`). Immediately after merging into `main`, the local workspace is synchronized (`git checkout main && git pull --ff-only origin main && git fetch --prune`).
-
----
-
-## 🤖 AI Agent Guidelines
-
-For AI coding assistants (Antigravity, Claude Code, Cursor), see [`CLAUDE.md`](./CLAUDE.md) and [`.agents/rules/AGENTS.md`](./.agents/rules/AGENTS.md) for context isolation, subagent routing, and strict zero-binary commit invariants.
+* **Authoritative Handbook:** See [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation, subagent routing/model selection, and the full Issue -> Branch -> Draft PR -> Squash Merge lifecycle.
+* **Agent Entrypoints:** [`CLAUDE.md`](CLAUDE.md) imports `.agents/rules/AGENTS.md` directly and surfaces critical hard stops.
+* **Automation:** Headless CI (`.github/workflows/ci.yml`) runs Ruff formatting/linting, strict `mypy`, `vulture`, branch-coverage `pytest` (>=85%), doc parity checks, and `python -m src.check_status --check` with `MANDARIN_MEDIA_DIR` unmounted.

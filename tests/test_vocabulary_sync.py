@@ -435,7 +435,7 @@ def test_check_status_synthetic_next_actions() -> None:
             "B2_handwriting_grid_extraction": {"status": "READY", "unprocessed_pdfs": ["note1.pdf"]},
             "C1_reconciliation_and_timestamps": {"status": "BLOCKED", "unreconciled_crops": []},
             "D1_notion_sync": {"status": "BLOCKED"},
-            "E1_anki_export": {"status": "BLOCKED"},
+            "C2_anki_export": {"status": "BLOCKED"},
         }
     }
     syn_actions = check_status.get_next_actions_for_chapter(99, synthetic_ch)
@@ -450,7 +450,7 @@ def test_check_status_synthetic_next_actions() -> None:
             "B2_handwriting_grid_extraction": {"status": "COMPLETED"},
             "C1_reconciliation_and_timestamps": {"status": "READY"},
             "D1_notion_sync": {"status": "BLOCKED"},
-            "E1_anki_export": {"status": "BLOCKED"},
+            "C2_anki_export": {"status": "BLOCKED"},
         }
     }
     c_actions = check_status.get_next_actions_for_chapter(99, synthetic_c_ready)
@@ -512,15 +512,67 @@ def test_check_status_report_and_cli(
 
     tmp_status_dir = tmp_path / "status"
     tmp_status_dir.mkdir()
-    tmp_readme = tmp_status_dir / "README.md"
-    tmp_readme.write_text("## 2. Current Chapter Ingestion Matrix\n\nold\n\n> [!NOTE]\n", encoding="utf-8")
+    tmp_readme = tmp_path / "README.md"
+    tmp_readme.write_text(
+        "<!-- STATUS_BADGES_START -->\nold\n<!-- STATUS_BADGES_END -->\n"
+        "<!-- STATUS_DASHBOARD_START -->\nold\n<!-- STATUS_DASHBOARD_END -->\n",
+        encoding="utf-8",
+    )
     monkeypatch.setattr(check_status, "STATUS_DIR", str(tmp_status_dir))
     monkeypatch.setattr(check_status, "STATUS_JSON_PATH", str(tmp_status_dir / "ingestion_status.json"))
+    monkeypatch.setattr(check_status, "README_PATH", str(tmp_readme))
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--json"])
     check_status.main()
     capsys.readouterr()
     assert (tmp_status_dir / "ingestion_status.json").exists()
-    assert "Chapter 1" in tmp_readme.read_text(encoding="utf-8")
+    readme_out = tmp_readme.read_text(encoding="utf-8")
+    assert "Chapter 1" in readme_out
+    assert "Building_Blocks-" in readme_out
+    assert "Track E" not in readme_out
+
+
+def test_check_status_sync_readme_matrix_states(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tmp_readme = tmp_path / "README.md"
+    tmp_readme.write_text(
+        "<!-- STATUS_BADGES_START -->\nold\n<!-- STATUS_BADGES_END -->\n"
+        "<!-- STATUS_DASHBOARD_START -->\nold\n<!-- STATUS_DASHBOARD_END -->\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_status, "README_PATH", str(tmp_readme))
+    synthetic_report = {
+        "summary": {
+            "total_chapters_tracked": 2,
+            "syllabus_vocabulary_items": 10,
+            "unlearned_derivatives_items": 5,
+        },
+        "chapters": {
+            "chapter_98": {
+                "chapter": 98,
+                "overall_status": "READY_FOR_SYNC",
+                "tasks": {
+                    "A2_book_vocab_extraction": {"count": 5},
+                    "B1_class_notes_deposit": {"count": 1},
+                    "B2_handwriting_grid_extraction": {"crop_count": 5},
+                    "C1_reconciliation_and_timestamps": {"timestamps_populated": 5},
+                },
+            },
+            "chapter_99": {
+                "chapter": 99,
+                "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
+                "tasks": {
+                    "A1_book_scan_deposit": {"status": "COMPLETED"},
+                    "A2_book_vocab_extraction": {"count": 5},
+                    "B1_class_notes_deposit": {"count": 1},
+                    "B2_handwriting_grid_extraction": {"crop_count": 2},
+                    "C1_reconciliation_and_timestamps": {"timestamps_populated": 2},
+                },
+            },
+        },
+    }
+    check_status.sync_readme_matrix(synthetic_report)
+    readme_out = tmp_readme.read_text(encoding="utf-8")
+    assert "⏳ (ready)" in readme_out
+    assert "⏳ (2/5 dates)" in readme_out
 
 
 def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

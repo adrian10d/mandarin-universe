@@ -23,8 +23,11 @@ from src.shared import (
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
+    WORKSPACE_ROOT,
     clean_character_name,
 )
+
+README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
 
 
 def _extract_chapter_numbers_from_dir(directory: str, pattern: str) -> set[int]:
@@ -238,7 +241,7 @@ def _evaluate_d1_status(
     return "PENDING_PREREQUISITES", "Awaiting reconciliation"
 
 
-def _evaluate_e1_status(
+def _evaluate_c2_status(
     *,
     ch_anki_tag: str,
     has_anki: bool,
@@ -248,7 +251,7 @@ def _evaluate_e1_status(
     ts_count: int,
     vocab_count: int,
 ) -> tuple[str, str]:
-    """Determines status and details string for task E1_anki_export."""
+    """Determines status and details string for task C2_anki_export."""
     if has_anki and not unprocessed_pdfs:
         return "COMPLETED", f"Found in data/anki.tsv with tag {ch_anki_tag}"
     if has_vocab_extracted and missing_from_anki:
@@ -277,8 +280,8 @@ def _determine_overall_status(
         return "FULLY_INGESTED"
     c1_status = tasks["C1_reconciliation_and_timestamps"]["status"]
     d1_status = tasks["D1_notion_sync"]["status"]
-    e1_status = tasks["E1_anki_export"]["status"]
-    if c1_status == "COMPLETED" and (d1_status != "COMPLETED" or e1_status != "COMPLETED"):
+    c2_status = tasks["C2_anki_export"]["status"]
+    if c1_status == "COMPLETED" and (d1_status != "COMPLETED" or c2_status != "COMPLETED"):
         return "READY_FOR_SYNC"
     if has_vocab_extracted and has_writing_crops and c1_status == "READY":
         return "READY_FOR_RECONCILIATION"
@@ -370,7 +373,7 @@ def inspect_chapter(
         vocab_count=vocab_count,
         crop_count=len(writing_files),
     )
-    e1_status, e1_details = _evaluate_e1_status(
+    c2_status, c2_details = _evaluate_c2_status(
         ch_anki_tag=ch_anki_tag,
         has_anki=has_anki,
         has_vocab_extracted=has_vocab_extracted,
@@ -384,9 +387,7 @@ def inspect_chapter(
         "A1_book_scan_deposit": {
             "status": "COMPLETED" if has_book_scan else "PENDING_INPUT",
             "artifact": f"vocabulary/book-scans/vocabulary-chapter-{ch}.pdf" if has_book_scan else None,
-            "details": f"Found PDF ({book_scan_path.stat().st_size:,} bytes)"
-            if has_book_scan
-            else "No textbook scan uploaded yet",
+            "details": "Found textbook scan PDF" if has_book_scan else "No textbook scan uploaded yet",
         },
         "A2_book_vocab_extraction": {
             "status": "COMPLETED" if has_vocab_extracted else ("READY" if has_book_scan else "BLOCKED_BY_SCAN"),
@@ -422,10 +423,10 @@ def inspect_chapter(
             "status": d1_status,
             "details": d1_details,
         },
-        "E1_anki_export": {
-            "status": e1_status,
+        "C2_anki_export": {
+            "status": c2_status,
             "missing_from_anki": missing_from_anki,
-            "details": e1_details,
+            "details": c2_details,
         },
     }
 
@@ -572,7 +573,7 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     b2 = tasks.get("B2_handwriting_grid_extraction", {})
     c1 = tasks.get("C1_reconciliation_and_timestamps", {})
     d1 = tasks.get("D1_notion_sync", {})
-    e1 = tasks.get("E1_anki_export", {})
+    c2 = tasks.get("C2_anki_export", {})
 
     if c1.get("status") not in ("COMPLETED", "PARTIAL"):
         vocab_ready = a2.get("status") == "COMPLETED"
@@ -609,11 +610,11 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
                     "blocked": True,
                 }
             )
-    elif e1.get("status") not in ("COMPLETED", "PARTIAL"):
+    elif c2.get("status") not in ("COMPLETED", "PARTIAL"):
         actions.append(
             {
                 "track": "Track C (Reconciliation & Anki Export)",
-                "task_id": "TASK_C3_TIMESTAMP_AND_ANKI_SYNC",
+                "task_id": "TASK_C2_ANKI_TSV_EXPORT",
                 "action": (
                     "Regenerate 'data/anki.tsv' from timestamped syllabus vocabulary "
                     "using syllable-based numbered Pinyin conversion."
@@ -632,7 +633,7 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         actions.append(
             {
                 "track": "Track D (Notion)",
-                "task_id": "TASK_D4_NOTION_HANDWRITING_BATCH_UPLOAD",
+                "task_id": "TASK_D1_NOTION_CLOUD_SYNC",
                 "action": (
                     "Upload flashcard pages and attach handwriting images to Notion collection "
                     "via safe 10-item batches."
@@ -657,50 +658,137 @@ def get_next_actions_for_chapter(ch: int, ch_data: dict[str, Any]) -> list[dict[
     return _track_a_and_b_actions(ch, tasks) + _track_c_and_d_actions(ch, tasks)
 
 
+def _count_anki_cards() -> int:
+    """Returns unique card count exported in data/anki.tsv."""
+    anki_path = Path(ANKI_TSV)
+    if not anki_path.exists():
+        return 0
+    return sum(1 for line in anki_path.read_text(encoding="utf-8").splitlines() if line.strip())
+
+
+def _replace_marker_block(content: str, marker_name: str, body: str) -> str:
+    """Replaces text between HTML comment markers if present."""
+    start = f"<!-- {marker_name}_START -->"
+    end = f"<!-- {marker_name}_END -->"
+    pattern = re.compile(rf"({re.escape(start)}\n).*?(\n{re.escape(end)})", re.DOTALL)
+    return pattern.sub(rf"\g<1>{body}\g<2>", content)
+
+
+def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
+    """Formats a single chapter row for the root README.md ingestion matrix."""
+    ch_num = ch_data["chapter"]
+    tasks = ch_data["tasks"]
+    state = ch_data["overall_status"]
+    v_cnt = tasks.get("A2_book_vocab_extraction", {}).get("count", 0)
+    n_cnt = tasks.get("B1_class_notes_deposit", {}).get("count", 0)
+    c_cnt = tasks.get("B2_handwriting_grid_extraction", {}).get("crop_count", 0)
+    r_cnt = tasks.get("C1_reconciliation_and_timestamps", {}).get("timestamps_populated", 0)
+
+    if state == "FULLY_INGESTED":
+        return (
+            f"| **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
+            f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ✅ |"
+        )
+    if state == "READY_FOR_SYNC":
+        return (
+            f"| **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
+            f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ⏳ (ready) |"
+        )
+    scan_cell = "✅" if tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED" else "❌"
+    vocab_cell = f"✅ ({v_cnt} words)" if v_cnt else ("⏳" if scan_cell == "✅" else "⏸️")
+    notes_cell = f"✅ ({n_cnt} notes)" if n_cnt else "❌"
+    crops_cell = f"✅ ({c_cnt} crops)" if c_cnt else "❌"
+    rec_cell = f"⏳ ({r_cnt}/{v_cnt} dates)" if r_cnt else "⏸️"
+    anki_cell = f"⏳ ({r_cnt} exported)" if r_cnt else "⏸️"
+    return (
+        f"| **Chapter {ch_num}** | `{state}` | {scan_cell} | {vocab_cell} | {notes_cell} "
+        f"| {crops_cell} | {rec_cell} | {anki_cell} | ⏸️ |"
+    )
+
+
 def sync_readme_matrix(report: dict[str, Any]) -> None:
-    """Synchronizes the markdown table in status/README.md with the latest report."""
-    readme_path = Path(STATUS_DIR) / "README.md"
+    """Synchronizes root README.md badges, curriculum summary, and chapter matrix with the report."""
+    readme_path = Path(README_PATH)
     if not readme_path.exists():
         return
     try:
         content = readme_path.read_text(encoding="utf-8")
+        summary = report.get("summary", {})
+        chapters = list(report.get("chapters", {}).values())
+        ingested_cnt = sum(1 for ch_d in chapters if ch_d.get("overall_status") == "FULLY_INGESTED")
+        total_chapters = int(summary.get("total_chapters_tracked", len(chapters)))
+        vocab_cnt = int(summary.get("syllabus_vocabulary_items", 0))
+        comp_cnt = int(summary.get("unlearned_derivatives_items", 0))
+        anki_cnt = _count_anki_cards()
+
+        badges_block = "\n".join(
+            [
+                (
+                    "[![Chapters Ingested](https://img.shields.io/badge/Chapters-"
+                    f"{ingested_cnt}%20%2F%20{total_chapters}%20Ingested-blue?style=flat-square)](#curriculum-status)"
+                ),
+                (
+                    "[![Active Flashcards](https://img.shields.io/badge/Anki_Deck-"
+                    f"{anki_cnt}%20Cards-green?style=flat-square)](data/anki.tsv)"
+                ),
+                (
+                    "[![Vocabulary Master](https://img.shields.io/badge/Vocabulary-"
+                    f"{vocab_cnt}%20Words-orange?style=flat-square)](data/vocabulary.json)"
+                ),
+                (
+                    "[![Building Blocks](https://img.shields.io/badge/Building_Blocks-"
+                    f"{comp_cnt}%20Items-purple?style=flat-square)](data/components.json)"
+                ),
+                (
+                    "[![Notion Status Dashboard](https://img.shields.io/badge/Notion-Status_Dashboard-"
+                    "000000?style=flat-square&logo=notion&logoColor=white)]"
+                    "(https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)"
+                ),
+            ]
+        )
+
         matrix_lines = [
             (
                 "| Chapter | Overall State | Track A: Book Scan | Track A: Vocab OCR | Track B: Notes PDF "
-                "| Track B: Writing Crops | Track C: Reconciled | Track D: Notion Sync | Track E: Anki Export |"
+                "| Track B: Crops | Track C: Reconciled | Track C: Anki Export | Track D: Notion Sync |"
             ),
             "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            *[_format_readme_matrix_row(ch_data) for ch_data in chapters],
         ]
-        for ch_data in report.get("chapters", {}).values():
-            ch_num = ch_data["chapter"]
-            tasks = ch_data["tasks"]
-            state = ch_data["overall_status"]
-            v_cnt = tasks.get("A2_book_vocab_extraction", {}).get("count", "✅")
-            n_cnt = tasks.get("B1_class_notes_deposit", {}).get("count", "✅")
-            c_cnt = tasks.get("B2_handwriting_grid_extraction", {}).get("crop_count", "✅")
-            r_cnt = tasks.get("C1_reconciliation_and_timestamps", {}).get("timestamps_populated", "✅")
-            if state == "FULLY_INGESTED":
-                matrix_lines.append(
-                    f"| **Chapter {ch_num}** | `FULLY_INGESTED` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
-                    f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ | ✅ ({v_cnt} exported) |"
-                )
-            elif state == "READY_FOR_SYNC":
-                matrix_lines.append(
-                    f"| **Chapter {ch_num}** | `READY_FOR_SYNC` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
-                    f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ⏳ (ready for sync) | ✅ ({v_cnt} exported) |"
-                )
-            else:
-                matrix_lines.append(
-                    f"| **Chapter {ch_num}** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |"
-                )
-        matrix_table = "\n".join(matrix_lines)
-        pattern = r"(## 2\. Current Chapter Ingestion Matrix\n\n).*?(\n\n> \[!NOTE\])"
-        if re.search(pattern, content, re.DOTALL):
-            new_content = re.sub(pattern, f"\\1{matrix_table}\\2", content, flags=re.DOTALL)
-            if new_content != content:
-                readme_path.write_text(new_content, encoding="utf-8")
+        dashboard_block = "\n".join(
+            [
+                (
+                    "* **Active Textbook:** Practical Audio-Visual Chinese `1-2` "
+                    "(Chapters 6–10; Book `1-1` Ch 1–5 complete)."
+                ),
+                (
+                    f"* **Verified Totals:** **{ingested_cnt} / {total_chapters}** chapters fully ingested, "
+                    f"**{vocab_cnt}** syllabus vocabulary items (`data/vocabulary.json`), "
+                    f"**{comp_cnt}** building-block derivatives (`data/components.json`), and "
+                    f"**{anki_cnt}** unique Anki flashcards (`data/anki.tsv`)."
+                ),
+                (
+                    "* **Live Notion Knowledge Graph:** "
+                    "[Mandarin NTNU Status Page](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)"
+                ),
+                "",
+                *matrix_lines,
+                "",
+                "> [!NOTE]",
+                (
+                    f"> **Data Integrity Notes:** `data/anki.tsv` exports **{anki_cnt}** unique Hanzi cards from "
+                    f"**{vocab_cnt}** syllabus items because cross-chapter duplicate words are deduplicated into "
+                    "merged flashcards. Handwriting crop counts on disk can exceed syllabus word counts when extra "
+                    "practice characters/phrases from class worksheets are cropped."
+                ),
+            ]
+        )
+        new_content = _replace_marker_block(content, "STATUS_BADGES", badges_block)
+        new_content = _replace_marker_block(new_content, "STATUS_DASHBOARD", dashboard_block)
+        if new_content != content:
+            readme_path.write_text(new_content, encoding="utf-8")
     except OSError as exc:
-        print(f"[Warning] Failed to sync status/README.md: {exc}", file=sys.stderr)
+        print(f"[Warning] Failed to sync README.md: {exc}", file=sys.stderr)
 
 
 def verify_check_mode(report: dict[str, Any]) -> bool:
@@ -717,7 +805,7 @@ def verify_check_mode(report: dict[str, Any]) -> bool:
         tasks = ch_data.get("tasks", {})
         errors.extend(
             f"Chapter {ch} in ledger has {task_key} status={tasks.get(task_key, {}).get('status')}"
-            for task_key in ("A2_book_vocab_extraction", "C1_reconciliation_and_timestamps", "E1_anki_export")
+            for task_key in ("A2_book_vocab_extraction", "C1_reconciliation_and_timestamps", "C2_anki_export")
             if tasks.get(task_key, {}).get("status") != "COMPLETED"
         )
     if errors:
@@ -728,7 +816,7 @@ def verify_check_mode(report: dict[str, Any]) -> bool:
 
 
 def _persist_report(report: dict[str, Any]) -> None:
-    """Saves status/ingestion_status.json and updates status/README.md."""
+    """Saves status/ingestion_status.json and updates root README.md."""
     prev_report = load_previous_status()
     if prev_report:
         r_copy = dict(report)
@@ -821,7 +909,7 @@ def _print_all_chapters(report: dict[str, Any], *, as_json: bool, read_only: boo
         b_scan = "✅" if tasks["A1_book_scan_deposit"]["status"] == "COMPLETED" else "❌"
         notes = "✅" if tasks["B1_class_notes_deposit"]["status"] == "COMPLETED" else "❌"
         crops = "✅" if tasks["B2_handwriting_grid_extraction"]["status"] == "COMPLETED" else "❌"
-        anki = "✅" if tasks["E1_anki_export"]["status"] == "COMPLETED" else "❌"
+        anki = "✅" if tasks["C2_anki_export"]["status"] == "COMPLETED" else "❌"
         state_str = ch_data["overall_status"]
         print(f"Chapter {ch_num:<2} | {state_str:<32} | {b_scan:<6} | {notes:<6} | {crops:<7} | {anki:<6}")
 

@@ -13,4 +13,4 @@ assignees: ["adrian10d"]
 - **1. <Task 1>:** <Concise description>
 - **2. <Task 2>:** <Concise description>
 
-* **Branch:** [engine/{topic}](https://github.com/adrian10d/mandarin-universe/tree/engine/{topic})
+* **Target Branch:** `engine/{topic}`
