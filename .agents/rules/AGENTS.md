@@ -5,8 +5,8 @@
 1. **Explicit Process Naming:** Whenever referring to pipeline stages, tasks, or skills (in user responses, plans, or subagent prompts), **never** rely solely on internal track letters (`Track A`, `Track B`, etc.). Always pair any track shorthand with the **explicit skill name and functional description** so future pipeline changes never point to the wrong process:
    * **`pipeline-status`** — Pipeline Status Inspection & Task Orchestration (`.agents/skills/pipeline-status/SKILL.md`)
    * **`textbook-vocab`** — Textbook Vocabulary OCR, MOE Stroke URLs & 1-Level Character Decomposition (`.agents/skills/textbook-vocab/SKILL.md`, currently Track A: `TASK_A1`–`TASK_A5`)
-   * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, currently Track B: `TASK_B1`–`TASK_B7`)
-   * **`notion-sync`** — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`; standalone Anki/vocab sync via `src/sync_vocabulary_and_anki.py`)
+   * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, `src/extract_handwriting.py`, `src/render_contact_sheet.py`, currently Track B: `TASK_B1`–`TASK_B9`)
+   * **`notion-sync`** — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`; pre-Notion visual/golden audit via `src/verify_harness.py`; standalone Anki/vocab sync via `src/sync_vocabulary_and_anki.py`)
    * **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`; strictly enforces visual selection mark filtering on input photos)
 
 2. **Human Discoverability Rule (Self-Documenting Titles & Script Names):**

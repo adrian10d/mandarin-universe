@@ -43,6 +43,8 @@ __all__ = [
     "SYLLABUS_CATEGORIES",
     "TONE_MAP",
     "VOCABULARY_JSON",
+    "WORKSHEET_BOX_HEIGHT_PX",
+    "WORKSHEET_PAD_PX",
     "WORKSPACE_ROOT",
     "ZHUYIN_TONES",
     "clean_character_name",
@@ -130,6 +132,9 @@ DATA_SOURCE_ID = os.environ.get("NOTION_DATA_SOURCE_ID", "3e9ce150-ad87-80a9-830
 
 SYLLABUS_CATEGORIES: tuple[str, ...] = ("Vocabulary", "Proper Noun", "Phrases")
 DERIVATIVE_CATEGORIES: tuple[str, ...] = ("Radical", "Component", "Character")
+
+WORKSHEET_PAD_PX = 70
+WORKSHEET_BOX_HEIGHT_PX = 440
 
 CHAR_ALIASES: dict[str, str] = {
     "台南": "臺南",

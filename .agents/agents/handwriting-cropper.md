@@ -26,7 +26,8 @@ All grid layout parameters, padding invariants, resizing rules, and helper scrip
 * **Skill File:** `.agents/skills/handwriting-crop/SKILL.md`
 * **Layout Reference:** `.agents/skills/handwriting-crop/references/layout_specs.md`
 * **Extraction Script:** `src/extract_handwriting.py`
-* **Output Directory:** `class-notes/my-writing/chapter-{N}/` (cropped `.jpg` files and `manifest.json`)
+* **Visual QA Montage:** `src/render_contact_sheet.py`
+* **Output Directory:** `class-notes/my-writing/chapter-{N}/` (cropped `.jpg` files, `manifest.json`, and `contact_sheet.png`)
 
 ### Execution Protocol
 
@@ -34,7 +35,7 @@ All grid layout parameters, padding invariants, resizing rules, and helper scrip
 2. **Execute Within This Context:**
    * Process the target chapter's class notes PDFs in `class-notes/` using `src/extract_handwriting.py`.
    * Verify 600 DPI rasterization, `15_ROW` vs `16_ROW` grid calibration, 70px protective padding, and 380px standardized height resampling.
-   * Visually inspect sample cropped PNGs if needed to confirm no character strokes are clipped and no adjacent grid lines bleed into boxes.
+   * Ensure `class-notes/my-writing/chapter-{N}/contact_sheet.png` is rendered (or run `python3 -m src.render_contact_sheet --chapter {N}`) and visually inspect that single montage in 1 shot to verify no strokes cross the dashed inner boundary guide.
    * Ensure `class-notes/my-writing/chapter-{N}/manifest.json` is generated and populated with session dates (`YYYY-MM-DD`).
 3. **Return a Compact Summary Only:** Do **not** dump full coordinate tables or raw `manifest.json` contents back to the parent agent. Return a concise completion report stating:
    * Chapter processed and skill executed (`handwriting-crop` — Handwriting Practice PDF Cropping & Grid Normalization, Track B).

@@ -112,7 +112,7 @@ When `src/check_status.py` identifies unblocked actions, dispatch the correspond
 ### 2. Handwriting Practice PDF Cropping & Grid Normalization (`handwriting-crop` skill — Track B: `TASK_B1`–`TASK_B7`)
 * **Specialist Subagent:** [`handwriting-cropper`](../../agents/handwriting-cropper.md) (**MANDATORY** `Model: "flash"` for standard extraction, or `"pro"` if visual grid calibration is required; `model: "haiku"`/`"sonnet"` in Claude)
 * **Authoritative Skill:** [`.agents/skills/handwriting-crop/SKILL.md`](../handwriting-crop/SKILL.md)
-* **Process Scope:** 600 DPI PDF rasterization, `15_ROW` vs `16_ROW` grid calibration, 70px padded character box cropping, 380px height normalization, and generating `class-notes/my-writing/chapter-{N}/manifest.json` (`src/extract_handwriting.py`).
+* **Process Scope:** 600 DPI PDF rasterization, `15_ROW` vs `16_ROW` grid calibration, 70px padded character box cropping, 380px height normalization, generating `class-notes/my-writing/chapter-{N}/manifest.json` (`src/extract_handwriting.py`), and rendering `contact_sheet.png` visual QA (`src/render_contact_sheet.py`).
 * **Parallelism Note:** If both `textbook-vocab` (Track A) and `handwriting-crop` (Track B) are unblocked for a chapter, launch `vocab-extractor` and `handwriting-cropper` **in parallel**.
 
 ### 3. Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`notion-sync` skill — Tracks C & D: `TASK_C1`–`TASK_C4`, `TASK_D1`–`TASK_D6`)
@@ -121,7 +121,7 @@ When `src/check_status.py` identifies unblocked actions, dispatch the correspond
 * **Process Scope:**
   * **Reconciliation & Anki TSV Auto-Export (`TASK_C1`–`TASK_C4`):** Matching extracted textbook vocabulary with cropped handwriting manifests, syncing class session dates (`YYYY-MM-DD`), auto-regenerating the 4-column `data/anki.tsv` flashcard file, and building deterministic Notion MCP payloads via `src/reconcile_and_batch.py` (or standalone via `src/sync_vocabulary_and_anki.py`).
   * **Notion Cloud Sync (`TASK_D1`–`TASK_D4`):** Bottom-up knowledge graph page seeding (`Tier 3` $\rightarrow$ `Tier 2` $\rightarrow$ `Tier 1`) with `"allow_async": false` and Option A page bodies, plus 10-item batch handwriting image uploads (`src/upload_batch.py`).
-  * **Database Integrity Audit (`TASK_D5`):** Post-sync verification via `src/audit_database.py`.
+  * **Database Integrity Audit (`TASK_D5`) & Pre-Notion Gate:** Pre-Notion visual/golden check via `src/verify_harness.py` and post-sync verification via `src/audit_database.py`.
   * **Status Dashboard Update (`TASK_D6`):** Real-time Notion Status Dashboard update on page `402ce150-ad87-80a1-bd15-f371ad9a974a` via `src/update_notion_status_page.py`.
 
 ### 4. Subagent Handoff Prompt Contract

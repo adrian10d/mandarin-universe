@@ -125,4 +125,6 @@ ignore_names = [
     "anki_export_present",
     "version",
     "last_updated",
+    "_validate_status_findings_consistency",
+    "_validate_status_issues_consistency",
 ]

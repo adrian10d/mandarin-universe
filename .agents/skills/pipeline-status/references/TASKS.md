@@ -56,6 +56,9 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
 * **`TASK_B7_HANDWRITING_MANIFEST_GENERATION`** & **`TASK_B8_SCRATCH_SCAN_CLEANUP`**
   * **Preconditions:** `TASK_B2`, `TASK_B6`.
   * **Output:** Updated `class-notes/my-writing/chapter-{N}/manifest.json` and purged `scratch/tmp_page-*.jpg`.
+* **`TASK_B9_CONTACT_SHEET_RENDERING`**
+  * **Preconditions:** `TASK_B6`.
+  * **Output:** Visual QA montage `class-notes/my-writing/chapter-{N}/contact_sheet.png` rendered by `src/render_contact_sheet.py` (audited by `src/verify_harness.py` before Notion upload).
 
 ---
 
@@ -109,6 +112,7 @@ See [`notion-sync/SKILL.md`](../../notion-sync/SKILL.md) and [`notion-sync/refer
 | **B6** | 380px Height Resize | B5 | B7, C1, F1 | Handwriting Availability |
 | **B7** | Manifest Generation | B2, B6 | C3 | Timestamp Sync |
 | **B8** | Scan Cleanup | B6 | None | Hygiene |
+| **B9** | Contact-Sheet Render | B6 | D1 | Pre-Notion Visual QA |
 | **C1** | Vocab-Writing Reconcile | A5, B6 | C2, C3, C4 | Upload Payloads |
 | **C2** | Non-Writing Phrases | C1 | D2 | Phrase Notion Upload |
 | **C3** | Timestamp & Anki TSV Sync | C1, B7 | D3 | Anki Import & Notion Sync |
