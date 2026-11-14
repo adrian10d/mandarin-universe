@@ -35,18 +35,18 @@ Mandarin NTNU/
 | **Chapter 6** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (2 notes) | ✅ (35 crops) | ✅ (39/39 dates) | ✅ | ✅ (39 exported) |
 | **Chapter 7** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (3 notes) | ✅ (36 crops) | ✅ (39/39 dates) | ✅ | ✅ (39 exported) |
 | **Chapter 8** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (5 notes) | ✅ (35 crops) | ✅ (34/34 dates) | ✅ | ✅ (34 exported) |
-| **Chapter 9** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+| **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ | ✅ (30 exported) |
 | **Chapter 10** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 
 > [!NOTE]
-> **Current Active State (Chapters 1–8 Fully Ingested):**
-> Chapters 1 through 8 are fully reconciled, uploaded, and verified in the Notion database and exported to Anki:
-> - **Track A (`textbook-vocab`):** 34 Chapter 8 syllabus vocabulary items extracted with MOE stroke URLs and building block decompositions.
-> - **Track B (`handwriting-crop`):** 35 standardized 380px handwriting crops with 70px border padding generated and indexed in `manifest.json`.
-> - **Track C (`notion-sync` reconciliation):** All 34 syllabus items reconciled and dated (`2026-11-05` through `2026-11-10`).
-> - **Track D (`notion-sync` cloud sync):** All Tier 3, Tier 2, and Tier 1 pages seeded; all 34 handwriting crops uploaded in safe 10-item batches and verified via `audit_database.py` (0 integrity discrepancies across 696 cards).
-> - **Track E (`anki-export`):** 34 Chapter 8 cards exported to `data/anki.tsv` (308 total active cards across Ch 1–8).
-> Chapters 9 and 10 await textbook vocabulary extraction (`TASK_A2`) and class note deposits (`TASK_B1`).
+> **Current Active State (Chapters 1–9 Fully Ingested):**
+> Chapters 1 through 9 are fully reconciled, uploaded, and verified in the Notion database and exported to Anki:
+> - **Track A (`textbook-vocab`):** 30 Chapter 9 syllabus vocabulary items extracted with MOE stroke URLs and building block decompositions.
+> - **Track B (`handwriting-crop`):** 32 standardized 380px handwriting crops with 70px border padding generated and indexed in `manifest.json`.
+> - **Track C (`notion-sync` reconciliation):** All 30 syllabus items reconciled and dated (`2026-11-11` through `2026-11-13`).
+> - **Track D (`notion-sync` cloud sync):** All Tier 3, Tier 2, and Tier 1 pages seeded; all 31 handwriting crops uploaded in safe 10-item batches and verified via `audit_database.py` (0 integrity discrepancies across 790 cards).
+> - **Track E (`anki-export`):** 30 Chapter 9 cards exported to `data/anki.tsv` (338 total active cards across Ch 1–9).
+> Chapter 10 awaits textbook vocabulary extraction (`TASK_A2`) and class note deposits (`TASK_B1`).
 
 ---
 

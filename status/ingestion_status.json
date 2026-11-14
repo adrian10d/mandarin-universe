@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-11-11T23:16:52.910048",
+  "last_updated": "2026-11-14T19:15:52.291149",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -15,9 +15,9 @@
       9,
       10
     ],
-    "total_vocabulary_items": 665,
-    "syllabus_vocabulary_items": 313,
-    "unlearned_derivatives_items": 352,
+    "total_vocabulary_items": 755,
+    "syllabus_vocabulary_items": 343,
+    "unlearned_derivatives_items": 412,
     "anki_export_present": true
   },
   "chapters": {
@@ -420,7 +420,7 @@
     },
     "chapter_9": {
       "chapter": 9,
-      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -428,38 +428,43 @@
           "details": "Found PDF (1,908,006 bytes)"
         },
         "A2_book_vocab_extraction": {
-          "status": "READY",
-          "count": 0,
-          "details": "Awaiting extraction from textbook scan"
+          "status": "COMPLETED",
+          "count": 30,
+          "details": "30 words in master list"
         },
         "B1_class_notes_deposit": {
-          "status": "PENDING_INPUT",
-          "count": 0,
-          "files": [],
-          "details": "No handwriting note PDFs uploaded"
+          "status": "COMPLETED",
+          "count": 4,
+          "files": [
+            "Note Nov 11, 2026 15_56_53.pdf",
+            "Note Nov 12, 2026 14_28_42.pdf",
+            "Note Nov 12, 2026 15_58_19.pdf",
+            "Note Nov 13, 2026 14_23_20.pdf"
+          ],
+          "details": "4 note PDF(s) deposited"
         },
         "B2_handwriting_grid_extraction": {
-          "status": "BLOCKED_BY_NOTES",
-          "crop_count": 0,
-          "has_manifest": false,
+          "status": "COMPLETED",
+          "crop_count": 32,
+          "has_manifest": true,
           "unprocessed_pdfs": [],
-          "details": "Ready for extraction from class notes"
+          "details": "32 cropped images in class-notes/my-writing/chapter-9/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "PENDING_PREREQUISITES",
-          "timestamps_populated": 0,
-          "total_vocab": 0,
+          "status": "COMPLETED",
+          "timestamps_populated": 30,
+          "total_vocab": 30,
           "unreconciled_crops": [],
-          "details": "Requires vocabulary extraction"
+          "details": "30/30 items have timestamps populated"
         },
         "D1_notion_sync": {
-          "status": "PENDING_PREREQUISITES",
-          "details": "Awaiting reconciliation"
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
         },
         "E1_anki_export": {
-          "status": "PENDING_TIMESTAMPS",
+          "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Pending export script execution"
+          "details": "Found in data/anki.tsv with tag Chapter_9"
         }
       }
     },

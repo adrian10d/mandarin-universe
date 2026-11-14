@@ -16,6 +16,8 @@ from typing import List, Dict, Any, Optional
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts")))
 from shared import (  # noqa: E402
     MY_WRITING_DIR,
+    VOCABULARY_JSON,
+    COMPONENTS_JSON,
     SYLLABUS_CATEGORIES,
     DERIVATIVE_CATEGORIES,
     DISK_CROP_ALIASES as CHAR_ALIASES,
@@ -70,18 +72,39 @@ def audit_rows(
 
     # Build valid page ID catalog for relation verification
     valid_page_ids = set()
+    id_to_char: Dict[str, str] = {}
     for item in rows_data:
+        c_title = item.get("Character", "").strip()
         u = item.get("url", "")
         pid_no_dashes = u.split("?")[0].rstrip("/").split("/")[-1]
         if len(pid_no_dashes) == 32:
             valid_page_ids.add(pid_no_dashes.lower())
             pid_dashed = f"{pid_no_dashes[:8]}-{pid_no_dashes[8:12]}-{pid_no_dashes[12:16]}-{pid_no_dashes[16:20]}-{pid_no_dashes[20:]}".lower()
             valid_page_ids.add(pid_dashed)
+            if c_title:
+                id_to_char[pid_no_dashes.lower()] = c_title
         elif item.get("id"):
-            valid_page_ids.add(item["id"].replace("-", "").lower())
+            raw_id = item["id"].replace("-", "").lower()
+            valid_page_ids.add(raw_id)
             valid_page_ids.add(item["id"].lower())
+            if c_title:
+                id_to_char[raw_id] = c_title
+
+    # Load local repository stores for Component graph & metadata parity checks
+    local_vocab_by_char: Dict[str, Dict[str, Any]] = {}
+    local_comp_by_char: Dict[str, Dict[str, Any]] = {}
+    if os.path.exists(VOCABULARY_JSON):
+        with open(VOCABULARY_JSON, "r", encoding="utf-8") as f:
+            for v in json.load(f):
+                local_vocab_by_char[v["character"]] = v
+    if os.path.exists(COMPONENTS_JSON):
+        with open(COMPONENTS_JSON, "r", encoding="utf-8") as f:
+            for c in json.load(f):
+                local_comp_by_char[c["character"]] = c
 
     broken_component_relations = []
+    component_relation_drift = []
+    derivatives_missing_metadata = []
 
     for item in rows_data:
         char = item.get("Character", "").strip()
@@ -94,6 +117,7 @@ def audit_rows(
 
         # Check relation integrity for Components
         comps_raw = item.get("Components")
+        resolved_notion_comps: List[str] = []
         if comps_raw:
             try:
                 comps = json.loads(comps_raw) if isinstance(comps_raw, str) else comps_raw
@@ -102,6 +126,8 @@ def audit_rows(
                         cid = str(c).split("?")[0].rstrip("/").split("/")[-1].replace("-", "").lower()
                         if cid and cid not in valid_page_ids:
                             broken_component_relations.append(f"{char} -> {c}")
+                        elif cid in id_to_char:
+                            resolved_notion_comps.append(id_to_char[cid])
             except Exception:
                 pass
 
@@ -117,6 +143,15 @@ def audit_rows(
         is_derivative = cat in DERIVATIVE_CATEGORIES and not chap_str
         is_syllabus = cat in SYLLABUS_CATEGORIES or chap_str is not None
 
+        # Compare Notion Components relation against local data stores
+        local_entry = local_vocab_by_char.get(char) if is_syllabus else local_comp_by_char.get(char)
+        if local_entry is not None:
+            local_comps = list(dict.fromkeys(local_entry.get("components") or []))
+            if set(resolved_notion_comps) != set(local_comps):
+                component_relation_drift.append(
+                    f"{char} ({cat}): notion={resolved_notion_comps} vs local={local_comps}"
+                )
+
         if is_derivative:
             if chap:
                 derivatives_with_chapter.append(char)
@@ -124,6 +159,15 @@ def audit_rows(
                 derivatives_with_timestamp.append(char)
             if has_hw:
                 derivatives_with_handwriting.append(char)
+            missing_fields = []
+            if not (item.get("Pinyin") or "").strip():
+                missing_fields.append("Pinyin")
+            if not (item.get("English") or "").strip():
+                missing_fields.append("English")
+            if not (item.get("Stroke Order") or "").strip():
+                missing_fields.append("Stroke Order")
+            if missing_fields:
+                derivatives_missing_metadata.append(f"{char} ({cat}): missing {', '.join(missing_fields)}")
 
         if is_syllabus:
             syllabus_cards.append(char)
@@ -199,6 +243,10 @@ def audit_rows(
         )
     if broken_component_relations:
         failed_reasons.append(f"{len(broken_component_relations)} broken/unresolved Component relations: {broken_component_relations}")
+    if component_relation_drift:
+        failed_reasons.append(f"{len(component_relation_drift)} cards with Notion vs local Component relation drift: {component_relation_drift}")
+    if derivatives_missing_metadata:
+        failed_reasons.append(f"{len(derivatives_missing_metadata)} derivative cards missing Pinyin/English/Stroke Order in Notion: {derivatives_missing_metadata}")
     if broken_s3_urls:
         failed_reasons.append(f"{len(broken_s3_urls)} cards with broken/expiring raw S3 URLs")
     if duplicates:
@@ -243,6 +291,8 @@ def audit_rows(
         "derivatives_with_chapter": derivatives_with_chapter,
         "derivatives_with_timestamp": derivatives_with_timestamp,
         "derivatives_with_handwriting": derivatives_with_handwriting,
+        "derivatives_missing_metadata": derivatives_missing_metadata,
+        "component_relation_drift": component_relation_drift,
         "syllabus_missing_chapter": syllabus_missing_chapter,
         "syllabus_hw_missing_timestamp": syllabus_hw_missing_timestamp,
         "index_desync_missing_from_filtered_view": index_desync_missing_from_filtered_view if filtered_rows_data is not None else None,

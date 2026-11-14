@@ -7,28 +7,60 @@ on:
     branches: [ main ]
 
 jobs:
-  test:
+  unit-tests:
+    name: Unit & Pinyin Conversion Tests
     runs-on: ubuntu-latest
-
     steps:
-    - name: Check out repository
-      uses: actions/checkout@v4
-
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v5
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
         python-version: "3.11"
         cache: "pip"
+    - run: pip install -r requirements.txt
+    - run: python -m unittest tests/test_pinyin.py
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+  integration-consistency:
+    name: Integration & Deck Consistency
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: "pip"
+    - run: pip install -r requirements.txt
+    - run: python -m unittest tests/test_vocabulary_sync.py
 
-    - name: Run unit & integration tests
-      run: |
-        python -m unittest discover tests
+  data-integrity:
+    name: Schema & Data Store Integrity
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: "pip"
+    - run: pip install -r requirements.txt
+    - run: python -m unittest tests/test_data_integrity.py
 
-    - name: Verify pipeline status & data integrity
-      run: |
-        python .agents/skills/pipeline-status/scripts/check_status.py
+  repo-hygiene:
+    name: Repo Hygiene & Zero-Binary Policy
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - run: python -m unittest tests/test_repo_hygiene.py
+
+  pipeline-status:
+    name: Pipeline State & Orchestration
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: "pip"
+    - run: pip install -r requirements.txt
+    - run: python .agents/skills/pipeline-status/scripts/check_status.py

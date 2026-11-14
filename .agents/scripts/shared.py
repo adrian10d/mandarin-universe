@@ -74,6 +74,7 @@ ANKI_IMPORT_FILE = ANKI_TSV
 
 STATUS_DIR = os.path.join(WORKSPACE_ROOT, "status")
 STATUS_JSON_PATH = os.path.join(STATUS_DIR, "ingestion_status.json")
+LEDGER_JSON = os.path.join(STATUS_DIR, "ledger.json")
 
 DATA_SOURCE_ID = os.environ.get("NOTION_DATA_SOURCE_ID", "3e9ce150-ad87-80a9-830f-000b635afc70")
 
@@ -111,12 +112,14 @@ DERIVATIVE_CATEGORIES: Tuple[str, ...] = ("Radical", "Component", "Character")
 # 3. Character Alias Resolution
 CHAR_ALIASES: Dict[str, str] = {
     "台南": "臺南",
+    "台東": "臺東",
     "姐姐 (=姊姊)": "姐姐",
     "烏龍茶": "烏龍",
 }
 
 DISK_CROP_ALIASES: Dict[str, str] = {
     "台南": "臺南",
+    "台東": "臺東",
     "姐姐 (=姊姊)": "姐姐",
     "烏龍茶": "烏龍",
 }

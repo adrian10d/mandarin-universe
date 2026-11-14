@@ -59,6 +59,8 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
    - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json`.
 3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
 4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation and handoff rules.
+5. **Quiz Marking Invariant (Track F):** When identifying quiz words from a classroom whiteboard photo or slide, if visual selection marks (e.g. red/colored check marks, circles, stars) are present on ANY items, ONLY the marked characters/words are extracted down the line. Unmarked items or crossed-out boxes are strictly excluded.
+6. **Documentation & README Parity Invariant:** Never allow documentation to lag behind the current development stage. Whenever chapters graduate, tasks progress, metrics change, or engine updates occur, the agent must proactively audit and update all project documentation (root `README.md` badges/tables, `status/README.md` matrix/notes, and `.agents/` rules/skills) before concluding the task or synchronizing the PR.
 
 ---
 
@@ -77,5 +79,8 @@ To ensure clean history and effortless discovery across textbook volumes (`1-1`,
   * `docs: <summary>` — Documentation updates.
 * **Issues & Pull Requests:**
   * Title / Header format: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * Uses the standardized 7-step checklist in `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE/ingest_vocabulary.md`.
+  * **Issues:** High-level tracker linking to live branch URL. No brittle file paths or arbitrary headers.
+  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
+  * **Aligned Ingestion Checklist & Non-Ingestion Changes:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). **Strict Completion Invariant:** A stage MUST remain unchecked (`- [ ]`) with its count updated until 100% complete (`{N}/{N}`); never mark `[x]` or ask to check off partial counts. Whenever a PR contains changes beyond chapter vocabulary ingestion (e.g., engine, CI, skills, rules), they must always be documented under `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
+  * **Mandatory PR Continuity Invariant (Everything in a PR):** Everything done by the assistant (features, ingesting chapters, crops, bug fixes, engine tweaks, doc/rule updates) must ALWAYS be reflected in an open GitHub PR (brand new or appended to the active PR). Never leave completed tasks or changes sitting only in local commits or uncommitted files without pushing to `origin` and synchronizing the PR description and checklist.
   * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.

@@ -2,9 +2,9 @@
 
 [![CI Status](https://github.com/adrian10d/mandarin-universe/actions/workflows/ci.yml/badge.svg)](https://github.com/adrian10d/mandarin-universe/actions/workflows/ci.yml)
 [![Notion Status Dashboard](https://img.shields.io/badge/Notion-Status_Dashboard-000000?style=flat-square&logo=notion&logoColor=white)](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
-[![Ingested Chapters](https://img.shields.io/badge/Chapters-8%20%2F%2010%20Ingested-brightgreen?style=flat-square)]()
-[![Active Flashcards](https://img.shields.io/badge/Anki_Deck-308%20Cards-blue?style=flat-square)]()
-[![Syllabus Vocabulary](https://img.shields.io/badge/Vocabulary-313%20Words-informational?style=flat-square)]()
+[![Ingested Chapters](https://img.shields.io/badge/Chapters-9%20%2F%2010%20Ingested-brightgreen?style=flat-square)]()
+[![Active Flashcards](https://img.shields.io/badge/Anki_Deck-338%20Cards-blue?style=flat-square)]()
+[![Syllabus Vocabulary](https://img.shields.io/badge/Vocabulary-343%20Words-informational?style=flat-square)]()
 
 Automated curriculum ingestion engine, multi-tier knowledge graph, and spaced-repetition flashcard generator for the **NTNU Course in Contemporary Chinese** (當代中文課程).
 
@@ -13,8 +13,8 @@ Automated curriculum ingestion engine, multi-tier knowledge graph, and spaced-re
 ## 📖 Curriculum Status
 
 * **Book 1-1 (Lessons 1–5):** Fully Ingested & Synced ✅
-* **Book 1-2 (Lessons 6–8):** Fully Ingested & Synced ✅
-* **Book 1-2 (Lessons 9–10):** Active / Inputs Ready 🔄
+* **Book 1-2 (Lessons 6–9):** Fully Ingested & Synced ✅
+* **Book 1-2 (Lesson 10):** Active / Inputs Ready 🔄
 * **Live Notion Knowledge Graph:** [Mandarin NTNU Status Page](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
 
 | Chapter | State | Textbook Vocab | Notes PDF | Handwriting Crops | Reconciled | Notion Synced | Anki Export |
@@ -27,7 +27,7 @@ Automated curriculum ingestion engine, multi-tier knowledge graph, and spaced-re
 | **Chapter 6** | `FULLY_INGESTED` | ✅ 39 | ✅ 2 | ✅ 35 | ✅ 39/39 | ✅ | ✅ 39 |
 | **Chapter 7** | `FULLY_INGESTED` | ✅ 39 | ✅ 3 | ✅ 36 | ✅ 39/39 | ✅ | ✅ 39 |
 | **Chapter 8** | `FULLY_INGESTED` | ✅ 34 | ✅ 5 | ✅ 35 | ✅ 34/34 | ✅ | ✅ 34 |
-| **Chapter 9** | `INPUTS_READY` | ⏳ Ready | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+| **Chapter 9** | `FULLY_INGESTED` | ✅ 30 | ✅ 4 | ✅ 32 | ✅ 30/30 | ✅ | ✅ 30 |
 | **Chapter 10** | `INPUTS_READY` | ⏳ Ready | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 
 ---
@@ -37,8 +37,8 @@ Automated curriculum ingestion engine, multi-tier knowledge graph, and spaced-re
 ```text
 mandarin-universe/
 ├── data/
-│   ├── vocabulary.json        # 313 syllabus items (Chapter, date, crop, POS)
-│   ├── components.json        # 352 unlearned building blocks (Radical, Component)
+│   ├── vocabulary.json        # 343 syllabus items (Chapter, date, crop, POS)
+│   ├── components.json        # 412 unlearned building blocks (Radical, Component)
 │   ├── anki.tsv               # Auto-synchronized 4-column Anki import TSV
 │   └── static/
 │       └── dictionary.jsonl   # Immutable MakeMeAHanzi 9.5k character dictionary
@@ -92,9 +92,11 @@ To ensure clean history and parallel chapter progression across textbook volumes
   * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>`
   * `engine: <summary>` or `fix(engine): <summary>`
   * `docs: <summary>`
-* **Pull Requests:**
-  * Standardized title: `# Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * Follows the 7-step checklist in `.github/PULL_REQUEST_TEMPLATE.md`.
+* **Issues & Pull Requests:**
+  * **Issues:** High-level tracker linking to live branch URL (title: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`).
+  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
+  * **Aligned Ingestion Checklist & Non-Ingestion Changes:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). Any non-ingestion changes (engine, CI, skills, rules) must always be documented in `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
+  * **Mandatory PR Continuity Invariant (Everything in a PR):** All tasks, features, and fixes must be continuously tracked in an open GitHub PR; zero work is left in uncommitted local state. Commit, push, and synchronize the PR description immediately upon completing tasks.
 
 ---
 

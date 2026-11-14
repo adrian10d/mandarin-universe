@@ -80,7 +80,7 @@ The ingestion pipeline decouples data entry into two independent tracks that con
 * **Track C (`notion-sync` — Vocabulary–Handwriting Reconciliation):** Merges Track A vocabulary with Track B cropped characters and populates class session dates (`YYYY-MM-DD`).
 * **Track D (`notion-sync` — Notion Cloud Batch Sync & Audit):** Deduplicates against live database snapshot, seeds bottom-up knowledge graph pages, graduates cards, and uploads handwriting images via safe 10-item batches.
 * **Track E (`anki-export` — Anki 4-Column TSV Export):** Generates 4-column TSV (`data/anki.tsv`) with syllable-based numbered Pinyin and protected queues.
-* **Track F (`quiz-prep` — Handwriting Quiz Practice Sheet Generation):** Extracts quiz target words from whiteboard photos, orders by semantic/radical groups and stroke count, presents an interactive HTML hook editor, and renders 100% vector Notability PDFs (`quizes/chapter {N} quiz {M}.pdf`).
+* **Track F (`quiz-prep` — Handwriting Quiz Practice Sheet Generation):** Extracts quiz target words from whiteboard photos, delegates to `quiz-hook-drafter` to anchor against known vocab and draft super-short (1–3 word) mental hooks ordered by stroke count, presents an interactive HTML hook editor, and renders 100% vector Notability PDFs (`quizes/chapter {N} quiz {M}.pdf`).
 
 For complete task definitions, invariants, and DAG contracts, consult [`references/TASKS.md`](./references/TASKS.md).
 
