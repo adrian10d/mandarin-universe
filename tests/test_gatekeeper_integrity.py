@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import subprocess
 import tomllib
 from pathlib import Path
@@ -12,11 +13,11 @@ from src.shared import WORKSPACE_ROOT
 
 ROOT = Path(WORKSPACE_ROOT)
 
-FORBIDDEN_MARKERS: tuple[str, ...] = (
-    "#" + " noqa",
-    "#" + " type: ignore",
-    "#" + " pragma: no cover",
+FORBIDDEN_COMMENT_RE = re.compile(
+    r"#\s*(?:(?:ruff:\s*)?noqa\b|type:\s*ignore\b|pragma:\s*no\s+cover\b|fmt:\s*(?:off|skip)\b)",
+    re.IGNORECASE,
 )
+SKIP_XFAIL_NAMES = frozenset({"skip", "skipif", "skipunless", "xfail"})
 
 
 def _all_python_sources() -> list[Path]:
@@ -30,13 +31,26 @@ def test_zero_suppression_comments_in_src_and_tests() -> None:
     for py_path in _all_python_sources():
         rel = py_path.relative_to(ROOT).as_posix()
         for line_no, line in enumerate(py_path.read_text(encoding="utf-8").splitlines(), 1):
-            lower_line = line.lower()
-            violations.extend(
-                f"{rel}:{line_no} contains forbidden marker '{marker}'"
-                for marker in FORBIDDEN_MARKERS
-                if marker in lower_line
-            )
+            match = FORBIDDEN_COMMENT_RE.search(line)
+            if match:
+                violations.append(f"{rel}:{line_no} contains forbidden marker '{match.group(0)}'")
     assert violations == [], "Suppression comments are strictly banned:\n" + "\n".join(violations)
+
+
+def test_suppression_regex_catches_all_variants() -> None:
+    sample_markers = [
+        "#" + " noqa",
+        "#" + "noqa: F401",
+        "#" + " ruff: noqa",
+        "#" + " type: ignore",
+        "#" + " type:ignore[attr-defined]",
+        "#" + " pragma: no cover",
+        "#" + " pragma:no cover",
+        "#" + " fmt: off",
+        "#" + " fmt: skip",
+    ]
+    for marker in sample_markers:
+        assert FORBIDDEN_COMMENT_RE.search(f"x = 1  {marker}") is not None, f"Failed to detect {marker}"
 
 
 def test_pyproject_strict_configuration_lock() -> None:
@@ -65,9 +79,15 @@ def test_pyproject_strict_configuration_lock() -> None:
 def _is_skip_or_xfail_decorator(dec: ast.expr) -> bool:
     unwrapped = dec.func if isinstance(dec, ast.Call) else dec
     if isinstance(unwrapped, ast.Attribute):
-        return unwrapped.attr in {"skip", "skipIf", "skipUnless", "xfail"}
+        return unwrapped.attr.lower() in SKIP_XFAIL_NAMES
     if isinstance(unwrapped, ast.Name):
-        return unwrapped.id in {"skip", "skipIf", "skipUnless", "xfail"}
+        return unwrapped.id.lower() in SKIP_XFAIL_NAMES
+    return False
+
+
+def _is_inline_skip_or_xfail_call(node: ast.Call) -> bool:
+    if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+        return node.func.value.id == "pytest" and node.func.attr.lower() in {"skip", "xfail"}
     return False
 
 
@@ -84,6 +104,8 @@ def _count_ast_test_metrics(source: str) -> tuple[int, int, int]:
             for dec in node.decorator_list:
                 if _is_skip_or_xfail_decorator(dec):
                     skips += 1
+        elif isinstance(node, ast.Call) and _is_inline_skip_or_xfail_call(node):
+            skips += 1
         elif isinstance(node, ast.Assert) or (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)

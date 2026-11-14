@@ -59,23 +59,23 @@ mandarin-universe/
 
 ```bash
 # Check pipeline status and next unblocked actions
-python3 src/check_status.py
+python3 -m src.check_status
 
 # Sort vocabulary and auto-regenerate Anki flashcard deck (data/anki.tsv)
-python3 src/sync_vocabulary_and_anki.py
+python3 -m src.sync_vocabulary_and_anki
 
 # Run all unit and integration tests
 pytest
 
 # Extract student handwriting crops from a class note PDF
-python3 src/extract_handwriting.py \
+python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-8/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 
 # Run database integrity audit on Notion snapshot
-python3 src/audit_database.py scratch/existing_db.json --chapter 8
+python3 -m src.audit_database scratch/existing_db.json --chapter 8
 ```
 
 ---

@@ -67,7 +67,7 @@ Prepare `words.json` as an ordered list of `[character, char_count]` pairs match
 
 Execute the bundled cross-platform automation script:
 ```bash
-python3 src/extract_handwriting.py \
+python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-{N}/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \

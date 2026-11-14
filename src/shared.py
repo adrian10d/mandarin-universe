@@ -253,12 +253,15 @@ def merge_duplicate_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
         key=lambda x: (
             int(x["chapter"]) if isinstance(x.get("chapter"), int) else 999,
             str(x.get("timestamp") or "9999-99-99"),
+            str(x.get("pinyin") or ""),
+            str(x.get("english") or ""),
         ),
     )
     base = dict(sorted_entries[0])
     base["english"] = _merge_slash_segments([str(e.get("english") or "") for e in sorted_entries])
     base["pinyin"] = _merge_slash_segments([str(e.get("pinyin") or "") for e in sorted_entries])
     base["part_of_speech"] = _merge_slash_segments([str(e.get("part_of_speech") or "") for e in sorted_entries])
+    base["stroke_url"] = next((str(e["stroke_url"]) for e in sorted_entries if e.get("stroke_url")), "")
     base["timestamp"] = next((str(e["timestamp"]) for e in sorted_entries if e.get("timestamp")), "")
     base["jpg_path"] = next((str(e["jpg_path"]) for e in sorted_entries if e.get("jpg_path")), "")
     merged_comps: list[str] = []

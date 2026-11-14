@@ -781,7 +781,7 @@ def _print_single_chapter(chapter: int, report: dict[str, Any], *, as_json: bool
     print("=" * 70 + "\n")
 
 
-def _print_all_chapters(report: dict[str, Any], *, as_json: bool) -> None:
+def _print_all_chapters(report: dict[str, Any], *, as_json: bool, read_only: bool = False) -> None:
     """Prints global summary table and pending actions across all chapters."""
     if as_json:
         all_actions: dict[str, Any] = {}
@@ -794,7 +794,8 @@ def _print_all_chapters(report: dict[str, Any], *, as_json: bool) -> None:
         print(json.dumps({"summary": report["summary"], "chapters": all_actions}, indent=2, ensure_ascii=False))
         return
 
-    print(f"Status file generated at: {STATUS_JSON_PATH}")
+    if not read_only:
+        print(f"Status file generated at: {STATUS_JSON_PATH}")
     print("\n" + "=" * 70)
     print("MANDARIN NTNU INGESTION STATUS & ORCHESTRATION")
     print("=" * 70)
@@ -851,7 +852,7 @@ def main() -> None:
     if args.chapter:
         _print_single_chapter(args.chapter, report, as_json=args.json)
     else:
-        _print_all_chapters(report, as_json=args.json)
+        _print_all_chapters(report, as_json=args.json, read_only=args.check)
 
 
 if __name__ == "__main__":

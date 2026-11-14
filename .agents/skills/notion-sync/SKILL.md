@@ -32,9 +32,9 @@ Query all rows from `collection://3e9ce150-ad87-80a9-830f-000b635afc70` (or the 
 ### Step 2: Reconcile, Sync Dates, Auto-Export Anki TSV & Generate MCP Payloads
 Run the payload builder for target chapter `{N}`:
 ```bash
-python3 src/reconcile_and_batch.py --chapter {N}
+python3 -m src.reconcile_and_batch --chapter {N}
 ```
-*(Or to standalone sort `data/vocabulary.json` and regenerate `data/anki.tsv` at any time: `python3 src/sync_vocabulary_and_anki.py`).*
+*(Or to standalone sort `data/vocabulary.json` and regenerate `data/anki.tsv` at any time: `python3 -m src.sync_vocabulary_and_anki`).*
 
 This syncs `manifest.json` dates into `data/vocabulary.json`, **automatically regenerates `data/anki.tsv` via `src/shared.py` (`save_vocabulary(..., auto_export_anki=True)`)**, and writes ready-to-call MCP payloads to `scratch/`:
 1. **Bottom-Up Creation (`notion-create-pages`):**
@@ -52,13 +52,13 @@ Read the pre-chunked batches in `scratch/upload_payload_handwriting_batches.json
    ```
 2. **Stream Binaries (`BypassSandbox: true`):**
    ```bash
-   python3 src/upload_batch.py scratch/batch{K}_tickets.json
+   python3 -m src.upload_batch scratch/batch{K}_tickets.json
    ```
 3. **Commit Attachments:** Call `notion-create-attachment` (`{"source_file_id": "<file_upload_id>"}`) for each ticket in batch `K`.
 4. **Attach to Property & Page Body (`allow_async: false`):**
    Generate the exact `update_properties` + `replace_content` calls:
    ```bash
-   python3 src/reconcile_and_batch.py \
+   python3 -m src.reconcile_and_batch \
      --build-attach-payloads scratch/batch{K}_tickets.json \
      --created-pages scratch/created_t2.json scratch/created_t1.json
    ```
@@ -86,7 +86,7 @@ Whenever `src/reconcile_and_batch.py` or `src/sync_vocabulary_and_anki.py` saves
 2. Query filtered view `view://3e9ce150-ad87-8002-92f9-000c2755be66` (`By chapter`, `mode: "view"`) $\rightarrow$ `scratch/filtered_view_audit.json`.
 3. Run the audit script:
 ```bash
-python3 src/audit_database.py scratch/full_db_audit.json \
+python3 -m src.audit_database scratch/full_db_audit.json \
   --filtered-view-json scratch/filtered_view_audit.json \
   --chapter {N}
 ```
@@ -100,11 +100,11 @@ After the database integrity audit (`TASK_D5`) succeeds, the Notion Status Dashb
 
 1. **Build Dashboard Payload:**
    ```bash
-   python3 src/update_notion_status_page.py
+   python3 -m src.update_notion_status_page
    ```
 2. **Update Notion Dashboard Page:**
    Pass `scratch/notion_status_payload.json` (`page_id: "402ce150-ad87-80a1-bd15-f371ad9a974a"`, `command: "replace_content"`) directly to `notion-update-page`.
 3. **Record Status:**
    ```bash
-   python3 src/check_status.py --mark-notion-synced {N}
+   python3 -m src.check_status --mark-notion-synced {N}
    ```

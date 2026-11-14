@@ -175,6 +175,7 @@ def format_vocab_item(
 def main() -> None:
     """CLI entry point for formatting a textbook vocabulary entry with Zhuyin tone check."""
     parser = argparse.ArgumentParser(description="Format textbook vocabulary entry with Zhuyin tone cross-check")
+    parser.add_argument("--id", default="", help="Deprecated legacy item ID (ignored)")
     parser.add_argument("--char", required=True, help="Character / word")
     parser.add_argument("--pinyin", required=True, help="Pinyin from scan")
     parser.add_argument("--zhuyin", default="", help="Scanned Zhuyin column to verify tones (e.g. 'ㄉㄢˋ ㄕˋ')")

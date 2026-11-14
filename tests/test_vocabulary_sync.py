@@ -398,19 +398,35 @@ def test_extract_book_vocab_functions_and_cli(
     assert '"character": "但是"' in out
 
 
-def test_check_status_report_and_cli(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    report = check_status.generate_status_report(read_only=True)
-    assert check_status.verify_check_mode(report) is True
+def _setup_synthetic_media_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    book_scans = tmp_path / "book-scans"
+    class_notes = tmp_path / "class-notes"
+    my_writing = class_notes / "my-writing"
+    book_scans.mkdir(parents=True)
+    (book_scans / "vocabulary-chapter-1.pdf").write_bytes(b"pdf1")
+    (book_scans / "vocabulary-chapter-10.pdf").write_bytes(b"pdf10")
 
-    ch1 = report["chapters"]["chapter_1"]
-    assert check_status.get_next_actions_for_chapter(1, ch1)[0]["status"] == "COMPLETE"
-    ch10 = report["chapters"].get("chapter_10")
-    if ch10:
-        actions_10 = check_status.get_next_actions_for_chapter(10, ch10)
-        assert len(actions_10) >= 1
+    ch1_notes = class_notes / "chapter-1"
+    ch1_notes.mkdir(parents=True)
+    (ch1_notes / "Note1.pdf").write_bytes(b"note1")
 
+    ch1_writing = my_writing / "chapter-1"
+    ch1_writing.mkdir(parents=True)
+    vocab, _, _ = _load_data()
+    ch1_manifest: dict[str, dict[str, Any]] = {}
+    for item in vocab:
+        if item.get("chapter") == 1 and item.get("jpg_path"):
+            ch_name = clean_character_name(str(item["character"]))
+            (ch1_writing / f"{ch_name}.jpg").write_bytes(b"jpg")
+            ch1_manifest[ch_name] = {"source_pdf": "Note1.pdf", "date": "2026-09-09", "page": 1, "row": 1}
+    (ch1_writing / "manifest.json").write_text(json.dumps(ch1_manifest), encoding="utf-8")
+
+    monkeypatch.setattr(check_status, "BOOK_SCANS_DIR", str(book_scans))
+    monkeypatch.setattr(check_status, "CLASS_NOTES_DIR", str(class_notes))
+    monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(my_writing))
+
+
+def test_check_status_synthetic_next_actions() -> None:
     synthetic_ch = {
         "tasks": {
             "A1_book_scan_deposit": {"status": "COMPLETED"},
@@ -439,6 +455,26 @@ def test_check_status_report_and_cli(
     }
     c_actions = check_status.get_next_actions_for_chapter(99, synthetic_c_ready)
     assert any(a["task_id"] == "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION" for a in c_actions)
+
+
+def test_check_status_report_and_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(check_status, "BOOK_SCANS_DIR", str(tmp_path / "no_scans"))
+    monkeypatch.setattr(check_status, "CLASS_NOTES_DIR", str(tmp_path / "no_notes"))
+    monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(tmp_path / "no_writing"))
+    no_media_report = check_status.generate_status_report(read_only=True)
+    assert check_status.verify_check_mode(no_media_report) is True
+
+    _setup_synthetic_media_dirs(tmp_path, monkeypatch)
+    report = check_status.generate_status_report(read_only=True)
+    assert check_status.verify_check_mode(report) is True
+
+    ch1 = report["chapters"]["chapter_1"]
+    assert check_status.get_next_actions_for_chapter(1, ch1)[0]["status"] == "COMPLETE"
+    ch10 = report["chapters"]["chapter_10"]
+    actions_10 = check_status.get_next_actions_for_chapter(10, ch10)
+    assert len(actions_10) >= 1
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "1", "--json"])
     check_status.main()

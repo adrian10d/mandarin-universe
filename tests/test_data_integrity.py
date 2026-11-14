@@ -152,6 +152,10 @@ def test_ledger_status_and_manifests_pydantic_integrity() -> None:
         assert report.summary.total_chapters_tracked >= 9
 
     manifest_adapter = TypeAdapter(dict[str, ManifestEntry])
+    sample_manifest = manifest_adapter.validate_python(
+        {"好": {"source_pdf": "Note.pdf", "date": "2026-09-09", "page": 1, "row": 1}}
+    )
+    assert sample_manifest["好"].source_pdf == "Note.pdf"
     my_writing = Path(MY_WRITING_DIR)
     if my_writing.exists():
         for mpath in sorted(my_writing.glob("chapter-*/manifest.json")):

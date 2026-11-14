@@ -69,7 +69,7 @@ Vision OCR models frequently drop diacritics over `i` (mistaking `ì` for a regu
 ### Step 3: Format MOE Stroke Order Search URLs & Validate (`src/extract_book_vocab.py`)
 `src/extract_book_vocab.py` is a **record formatter and Zhuyin tone verifier** (callable from Python via `format_vocab_item()` / `cross_check_pinyin_with_zhuyin()` or via CLI for single entries). It does **not** perform PDF OCR or write directly to data files; the `vocab-extractor` agent performs multimodal OCR on the PDF scan, verifies each entry through `src/extract_book_vocab.py`, decomposes building blocks via `data/static/dictionary.jsonl`, and writes the records to `data/vocabulary.json` and `data/components.json`:
 ```bash
-python3 src/extract_book_vocab.py \
+python3 -m src.extract_book_vocab \
   --char "但是" \
   --pinyin "dànshi" \
   --zhuyin "ㄉㄢˋ ㄕˋ" \
@@ -77,7 +77,6 @@ python3 src/extract_book_vocab.py \
   --chapter 8 \
   --pos "Conj" \
   --category "Vocabulary" \
-  --id "ch8_014" \
   --components "但,是"
 ```
 URL Format: `https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD={Character}` (with URL encoding).

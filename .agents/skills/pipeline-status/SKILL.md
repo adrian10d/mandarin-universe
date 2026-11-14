@@ -18,17 +18,17 @@ This skill manages and inspects the multi-track ingestion pipeline for Mandarin 
 
 To inspect the global status across all chapters and see immediate pending actions:
 ```bash
-python3 src/check_status.py
+python3 -m src.check_status
 ```
 
 To drill down into a specific chapter (e.g., Chapter 5) and get an exact list of unblocked steps:
 ```bash
-python3 src/check_status.py --chapter 5
+python3 -m src.check_status --chapter 5
 ```
 
 For programmatic / tool consumption (JSON output):
 ```bash
-python3 src/check_status.py --chapter 5 --json
+python3 -m src.check_status --chapter 5 --json
 ```
 
 ---

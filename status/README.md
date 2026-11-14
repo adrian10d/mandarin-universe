@@ -64,13 +64,13 @@ The workflow supports flexible ingestion order:
 To dynamically scan the workspace, check all files, and update `ingestion_status.json`:
 
 ```bash
-python3 src/check_status.py
+python3 -m src.check_status
 ```
 
 To drill down into a specific chapter and see exact unblocked tasks:
 
 ```bash
-python3 src/check_status.py --chapter 8
+python3 -m src.check_status --chapter 8
 ```
 
 This will output an immediate terminal summary and update the structured JSON ledger.

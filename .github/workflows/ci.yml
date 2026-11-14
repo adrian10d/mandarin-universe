@@ -19,7 +19,9 @@ jobs:
           python-version: "3.11"
           cache: "pip"
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install --no-build-isolation --no-deps -e .
       - name: Ruff format check
         run: ruff format --check src tests
       - name: Ruff lint & complexity check

@@ -8,27 +8,27 @@ This repository automates the Mandarin learning workflow for the **NTNU Course i
 
 ```bash
 # Pipeline status & next unblocked actions
-python3 src/check_status.py
-python3 src/check_status.py --chapter 8
+python3 -m src.check_status
+python3 -m src.check_status --chapter 8
 
 # Vocabulary & handwriting reconciliation + Anki TSV auto-export (Tracks C & D payload builder)
-python3 src/reconcile_and_batch.py --chapter 8
+python3 -m src.reconcile_and_batch --chapter 8
 
 # Standalone deterministic vocabulary sort & Anki flashcard TSV regeneration
-python3 src/sync_vocabulary_and_anki.py
+python3 -m src.sync_vocabulary_and_anki
 
 # Run unit & integration tests
 pytest
 
 # Extract student handwriting character boxes from class note PDF (Track B)
-python3 src/extract_handwriting.py \
+python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-8/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 
 # Notion database integrity audit
-python3 src/audit_database.py scratch/existing_db.json
+python3 -m src.audit_database scratch/existing_db.json
 ```
 
 ---

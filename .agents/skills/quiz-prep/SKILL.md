@@ -60,14 +60,14 @@ Mandarin NTNU/
 1. **Pre-load Chapter Syllabus Candidates:**
    Before reading a classroom whiteboard photo or marked textbook screenshot, list the chapter's syllabus vocabulary from `data/vocabulary.json` so you match against the exact verified character set:
    ```bash
-   python3 src/lookup_quiz_words.py \
+   python3 -m src.lookup_quiz_words \
      --chapter {N} --list-chapter
    ```
 
 2. **Extract Target Words & Run Deterministic Lookup:**
    Once you identify the 12–20 target words from the user's photo or prompt, run `src/lookup_quiz_words.py` to pull Pinyin syllables, English glosses, handwriting crop paths (`class-notes/my-writing/chapter-{N}/{Word}.jpg`), exact stroke counts, and dictionary etymologies:
    ```bash
-   python3 src/lookup_quiz_words.py \
+   python3 -m src.lookup_quiz_words \
      --chapter {N} \
      --words "word1,word2,word3,..." \
      --out-spec scratch/quiz_spec.json
@@ -84,7 +84,7 @@ The Main Agent **must delegate** mental hook drafting, known-vocabulary cross-re
 Invoke `quiz-hook-drafter` with a self-contained prompt specifying:
 1. Target chapter number (e.g., `Chapter 8`).
 2. Working spec path (`scratch/quiz_spec.json`).
-3. Instruction to inspect known vocabulary via `known_vocab_context` in `scratch/quiz_spec.json` or by running `python3 src/lookup_quiz_words.py --chapter {N} --list-known`.
+3. Instruction to inspect known vocabulary via `known_vocab_context` in `scratch/quiz_spec.json` or by running `python3 -m src.lookup_quiz_words --chapter {N} --list-known`.
 4. Strict hook length, zero-Hanzi, grouping, and ascending stroke ordering instructions (detailed below).
 5. Request for a compact summary Markdown table upon saving the updated `scratch/quiz_spec.json`.
 
@@ -116,7 +116,7 @@ The subagent updates `scratch/quiz_spec.json` following these strict invariants:
    * **NEVER** use mechanical drawing instructions or stroke order steps like `"1st: ..., 2nd: ..."`.
 
 4. **Anchor to Known Vocabulary:**
-   * Inspect `known_vocab_context` in `scratch/quiz_spec.json` or run `python3 src/lookup_quiz_words.py --chapter {N} --list-known`.
+   * Inspect `known_vocab_context` in `scratch/quiz_spec.json` or run `python3 -m src.lookup_quiz_words --chapter {N} --list-known`.
    * When a word contains characters or components the user **already knows** from earlier chapters (or earlier in the syllabus), **directly use those known meanings** rather than analyzing obscure radicals or ancient pictographs!
      * E.g., since `東` (east) and `西` (west) are known, `東西` is simply `east-west`.
      * E.g., since `有` (have) is known, `有事` is `have business` and `有意思` is `have meaning`.
@@ -143,7 +143,7 @@ Do **not** generate the final PDF before the user confirms the word list and rev
 1. **Generate the Widget HTML Deterministically:**
    Run `src/generate_quiz_pdf.py --emit-widget-html` to build the HTML editor from `scratch/quiz_spec.json`:
    ```bash
-   python3 src/generate_quiz_pdf.py \
+   python3 -m src.generate_quiz_pdf \
      --spec scratch/quiz_spec.json \
      --emit-widget-html scratch/quiz_hooks_editor.html \
      --widget-title "Chapter {N} Quiz {M} — Edit Mental Hooks"
@@ -164,7 +164,7 @@ When the user replies with their pasted `Character | Hook` lines (or confirms th
 
 1. **Save User's Pasted Lines (if any) to `scratch/user_hooks.txt`** and run `src/generate_quiz_pdf.py`:
    ```bash
-   python3 src/generate_quiz_pdf.py \
+   python3 -m src.generate_quiz_pdf \
      --spec scratch/quiz_spec.json \
      --hooks-file scratch/user_hooks.txt \
      --out "quizes/chapter {N} quiz {M}.pdf"

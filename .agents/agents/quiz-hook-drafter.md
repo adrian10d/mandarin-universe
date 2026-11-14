@@ -59,7 +59,7 @@ When reading and updating `scratch/quiz_spec.json`, you MUST adhere strictly to 
 * **NEVER** use drawing steps or mechanical stroke order instructions like `"1st: ..., 2nd: ..."`.
 
 ### 4. Known-Vocabulary Awareness (Anchor to Known Concepts)
-* Inspect `known_vocab_context` in `scratch/quiz_spec.json` or run `python3 src/lookup_quiz_words.py --chapter {N} --list-known`.
+* Inspect `known_vocab_context` in `scratch/quiz_spec.json` or run `python3 -m src.lookup_quiz_words --chapter {N} --list-known`.
 * When a target word contains characters or components the student **already knows** from earlier chapters (or earlier in the syllabus), **directly use those known meanings** rather than analyzing obscure radicals or ancient pictographs!
   * For example, since the student already knows `東` (east) and `西` (west), `東西` is simply `east-west`.
   * Since the student knows `有` (have), `有事` is `have business` and `有意思` is `have meaning`.
@@ -79,7 +79,7 @@ When reading and updating `scratch/quiz_spec.json`, you MUST adhere strictly to 
 ## Execution Protocol
 
 1. **Read `scratch/quiz_spec.json`:** Inspect the target words, their `total_strokes`, character `etymology_breakdown`, and `known_vocab_context`.
-2. **Review Known Vocab if needed:** Run `python3 src/lookup_quiz_words.py --chapter {N} --list-known` if looking for broader vocabulary associations.
+2. **Review Known Vocab if needed:** Run `python3 -m src.lookup_quiz_words --chapter {N} --list-known` if looking for broader vocabulary associations.
 3. **Draft Hooks & Groups:** Order the `rows` array into groups and ascending stroke counts, setting `"group"` and super-short `"hook"` values on each row.
 4. **Save Spec:** Write the updated JSON back to `scratch/quiz_spec.json`.
 5. **Return a Compact Summary Only:** Return a clean Markdown table of the grouped quiz words, stroke counts, and drafted hooks.
