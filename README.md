@@ -47,8 +47,9 @@ mandarin-universe/
 ├── status/
 │   ├── ledger.json            # Permanent Notion sync ledger
 │   └── ingestion_status.json  # Live pipeline state machine report
-├── .agents/                   # Autonomous agent skills, scripts, and prompts
-├── tests/                     # Automated unit and integration test suites
+├── src/                       # Flat Python package (models, Pinyin, CLI scripts)
+├── .agents/                   # Declarative agent skills, subagents, and rules
+├── tests/                     # Automated unit, property, and golden test suites
 └── .github/                   # CI/CD workflows and PR templates
 ```
 
@@ -58,23 +59,23 @@ mandarin-universe/
 
 ```bash
 # Check pipeline status and next unblocked actions
-python3 .agents/skills/pipeline-status/scripts/check_status.py
+python3 -m src.check_status
 
 # Sort vocabulary and auto-regenerate Anki flashcard deck (data/anki.tsv)
-python3 .agents/scripts/sync_vocabulary_and_anki.py
+python3 -m src.sync_vocabulary_and_anki
 
 # Run all unit and integration tests
-python3 -m unittest discover tests
+pytest
 
 # Extract student handwriting crops from a class note PDF
-python3 .agents/skills/handwriting-crop/scripts/extract_handwriting.py \
+python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-8/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 
 # Run database integrity audit on Notion snapshot
-python3 .agents/skills/notion-sync/scripts/audit_database.py scratch/existing_db.json --chapter 8
+python3 -m src.audit_database scratch/existing_db.json --chapter 8
 ```
 
 ---

@@ -7,60 +7,44 @@ on:
     branches: [ main ]
 
 jobs:
-  unit-tests:
-    name: Unit & Pinyin Conversion Tests
+  quality-gates:
+    name: Unified Lint, Typecheck, Coverage & Data Integrity Gates
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: "pip"
-    - run: pip install -r requirements.txt
-    - run: python -m unittest tests/test_pinyin.py
-
-  integration-consistency:
-    name: Integration & Deck Consistency
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: "pip"
-    - run: pip install -r requirements.txt
-    - run: python -m unittest tests/test_vocabulary_sync.py
-
-  data-integrity:
-    name: Schema & Data Store Integrity
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: "pip"
-    - run: pip install -r requirements.txt
-    - run: python -m unittest tests/test_data_integrity.py
-
-  repo-hygiene:
-    name: Repo Hygiene & Zero-Binary Policy
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-    - run: python -m unittest tests/test_repo_hygiene.py
-
-  pipeline-status:
-    name: Pipeline State & Orchestration
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: "pip"
-    - run: pip install -r requirements.txt
-    - run: python .agents/skills/pipeline-status/scripts/check_status.py
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install --no-build-isolation --no-deps -e .
+      - name: Ruff format check
+        run: ruff format --check src tests
+      - name: Ruff lint & complexity check
+        run: ruff check src tests
+      - name: Mypy strict type check
+        run: mypy src tests
+      - name: Vulture dead-code check
+        run: vulture src --min-confidence 60
+      - name: Pytest with branch coverage
+        run: >-
+          pytest
+          --cov=src/pinyin
+          --cov=src/models
+          --cov=src/shared
+          --cov=src/sync_vocabulary_and_anki
+          --cov=src/check_status
+          --cov=src/extract_book_vocab
+          --cov=src/reconcile_and_batch
+          --cov=src/audit_database
+          --cov=src/lookup_quiz_words
+          --cov-branch
+          --cov-fail-under=85
+      - name: Pipeline status read-only consistency check
+        run: python -m src.check_status --check
+      - name: Verify clean working tree
+        run: git diff --exit-code

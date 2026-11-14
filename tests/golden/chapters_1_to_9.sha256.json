@@ -1,0 +1,39 @@
+{
+  "graduated_chapters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "chapter_vocabulary_sha256": {
+    "chapter_1": "c37ce09dc78e27b0bbb9fd96817be170b15f47394c4318d1409ab4a15871a2fb",
+    "chapter_2": "01ca247ed71e0d86432f573a8c325a9c0f1f40bd131f3411d9433213be3e8e9c",
+    "chapter_3": "e9a0bb291744fcaa7f3bd31b804f1da6f0e932e37a4c0c87aed57995f1d66f77",
+    "chapter_4": "3280cd315fb0b5a6c8393d425901b585acbe6490d463b453d771ca07e78f992e",
+    "chapter_5": "7038d7225e8e66403212ddaa87d901646331044db019725c4cf0161a066949e4",
+    "chapter_6": "e786fa8efac389a3fb3a8bfee9351959c45e8df12a172ff1760719ad15edcc2f",
+    "chapter_7": "fdebb2ee549744cbb26dbe308c7b273a85c3fd9a47db315eb4fc0b2dcb650f2f",
+    "chapter_8": "823dcde023773731566bdca5a578029790f9866c381c30cfac7d416467d1bf9c",
+    "chapter_9": "12229229b8ae2d110f05d3b0ac26a2f5e90c524c9ed592783557c982ae275aed"
+  },
+  "chapter_vocabulary_counts": {
+    "chapter_1": 42,
+    "chapter_2": 46,
+    "chapter_3": 41,
+    "chapter_4": 35,
+    "chapter_5": 37,
+    "chapter_6": 39,
+    "chapter_7": 39,
+    "chapter_8": 34,
+    "chapter_9": 30
+  },
+  "components_sha256": "c6f23fa21c2e4b09c027906286503267fd40a23bc6b4db8cb1a9050464f03bcc",
+  "components_count": 412,
+  "anki_tsv_sha256": "f03edbf2627d103d670903753fccc84b9ad3126969bbd3506f1e1202faa624a2",
+  "anki_tsv_row_count": 338
+}

@@ -20,7 +20,7 @@
 
 ## 2. Property & Content Schema
 
-*(All MCP payloads are generated automatically by `scripts/reconcile_and_batch.py` following this schema).*
+*(All MCP payloads are generated automatically by `src/reconcile_and_batch.py` following this schema).*
 
 | Field / Property | Notion Type | Value Format | Invariants |
 | :--- | :--- | :--- | :--- |

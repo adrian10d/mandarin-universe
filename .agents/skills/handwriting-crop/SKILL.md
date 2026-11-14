@@ -25,12 +25,12 @@ Mandarin NTNU/
 │           ├── {Character}.jpg                # Cropped & standardized images (380px height)
 │           └── manifest.json                  # Date & source mapping
 ├── scratch/                                   # Temporary 600 DPI page scans (purged after use)
+├── src/
+│   └── extract_handwriting.py                 # Automated grid crop & resize script
 └── .agents/skills/handwriting-crop/
     ├── SKILL.md
-    ├── references/
-    │   └── layout_specs.md                    # 15-row vs 16-row grid coordinates & math
-    └── scripts/
-        └── extract_handwriting.py             # Automated grid crop & resize script
+    └── references/
+        └── layout_specs.md                    # 15-row vs 16-row grid coordinates & math
 ```
 
 ---
@@ -67,7 +67,7 @@ Prepare `words.json` as an ordered list of `[character, char_count]` pairs match
 
 Execute the bundled cross-platform automation script:
 ```bash
-python3 .agents/skills/handwriting-crop/scripts/extract_handwriting.py \
+python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-{N}/Note.pdf" \
   --layout 16_ROW \
   --words-json scratch/words.json \
@@ -75,7 +75,7 @@ python3 .agents/skills/handwriting-crop/scripts/extract_handwriting.py \
 ```
 
 ### Step 5: Manifest Generation
-`extract_handwriting.py` writes or updates `class-notes/my-writing/chapter-{N}/manifest.json` recording bare filenames, session dates, source PDF basenames, and character box counts:
+`src/extract_handwriting.py` writes or updates `class-notes/my-writing/chapter-{N}/manifest.json` recording bare filenames, session dates, source PDF basenames, and character box counts:
 ```json
 {
   "學": {

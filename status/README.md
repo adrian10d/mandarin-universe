@@ -13,12 +13,12 @@ Mandarin NTNU/
 ├── status/
 │   ├── README.md                                          # Dashboard & instructions (this file)
 │   └── ingestion_status.json                              # Machine-readable SSOT status ledger
+├── src/
+│   └── check_status.py                                    # Dynamic inspector & next-step orchestrator
 └── .agents/skills/pipeline-status/
     ├── SKILL.md                                           # Agent operational skill definition
-    ├── references/
-    │   └── TASKS.md                                       # Comprehensive task catalog & DAG rules
-    └── scripts/
-        └── check_status.py                                # Dynamic inspector & next-step orchestrator
+    └── references/
+        └── TASKS.md                                       # Comprehensive task catalog & DAG rules
 ```
 
 ---
@@ -43,8 +43,8 @@ Mandarin NTNU/
 > Chapters 1 through 9 are fully reconciled, uploaded, and verified in the Notion database and exported to Anki:
 > - **Track A (`textbook-vocab`):** 30 Chapter 9 syllabus vocabulary items extracted with MOE stroke URLs and building block decompositions.
 > - **Track B (`handwriting-crop`):** 32 standardized 380px handwriting crops with 70px border padding generated and indexed in `manifest.json`.
-> - **Track C (`notion-sync` — Reconciliation & Anki TSV Export):** All 30 syllabus items reconciled and dated (`2026-11-11` through `2026-11-13`), and exported to `data/anki.tsv` (338 total active cards across Ch 1–9 via `reconcile_and_batch.py` / `sync_vocabulary_and_anki.py`).
-> - **Track D (`notion-sync` — Notion Cloud Sync):** All Tier 3, Tier 2, and Tier 1 pages seeded; all 31 handwriting crops uploaded in safe 10-item batches and verified via `audit_database.py` (0 integrity discrepancies across 790 cards).
+> - **Track C (`notion-sync` — Reconciliation & Anki TSV Export):** All 30 syllabus items reconciled and dated (`2026-11-11` through `2026-11-13`), and exported to `data/anki.tsv` (338 total active cards across Ch 1–9 via `src/reconcile_and_batch.py` / `src/sync_vocabulary_and_anki.py`).
+> - **Track D (`notion-sync` — Notion Cloud Sync):** All Tier 3, Tier 2, and Tier 1 pages seeded; all 31 handwriting crops uploaded in safe 10-item batches and verified via `src/audit_database.py` (0 integrity discrepancies across 790 cards).
 > Chapter 10 awaits textbook vocabulary extraction (`TASK_A2`) and class note deposits (`TASK_B1`).
 
 ---
@@ -55,7 +55,7 @@ Mandarin NTNU/
 The workflow supports flexible ingestion order:
 1. **Book Scan First (`textbook-vocab`):** Deposit textbook scan $\rightarrow$ extract vocabulary $\rightarrow$ generate building blocks $\rightarrow$ stage master list. (Handwriting crops and timestamps can be attached later).
 2. **Handwriting First (`handwriting-crop`):** Deposit class notes $\rightarrow$ rasterize to 600 DPI $\rightarrow$ calibrate grid $\rightarrow$ crop character boxes with 70px padding $\rightarrow$ resize to 380px $\rightarrow$ generate manifest. (Vocabulary and Notion sync occur once the book scan arrives).
-3. **Reconciliation, Anki TSV Export & Cloud Sync (`notion-sync`):** Merges both tracks, syncs class dates to master list, auto-exports studied flashcards to `data/anki.tsv` (`reconcile_and_batch.py` / `.agents/scripts/sync_vocabulary_and_anki.py`), identifies graduating cards, and prepares 10-item Notion upload batches.
+3. **Reconciliation, Anki TSV Export & Cloud Sync (`notion-sync`):** Merges both tracks, syncs class dates to master list, auto-exports studied flashcards to `data/anki.tsv` (`src/reconcile_and_batch.py` / `src/sync_vocabulary_and_anki.py`), identifies graduating cards, and prepares 10-item Notion upload batches.
 
 ---
 
@@ -64,13 +64,13 @@ The workflow supports flexible ingestion order:
 To dynamically scan the workspace, check all files, and update `ingestion_status.json`:
 
 ```bash
-python3 .agents/skills/pipeline-status/scripts/check_status.py
+python3 -m src.check_status
 ```
 
 To drill down into a specific chapter and see exact unblocked tasks:
 
 ```bash
-python3 .agents/skills/pipeline-status/scripts/check_status.py --chapter 8
+python3 -m src.check_status --chapter 8
 ```
 
 This will output an immediate terminal summary and update the structured JSON ledger.

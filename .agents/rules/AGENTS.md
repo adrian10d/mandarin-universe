@@ -6,11 +6,11 @@
    * **`pipeline-status`** — Pipeline Status Inspection & Task Orchestration (`.agents/skills/pipeline-status/SKILL.md`)
    * **`textbook-vocab`** — Textbook Vocabulary OCR, MOE Stroke URLs & 1-Level Character Decomposition (`.agents/skills/textbook-vocab/SKILL.md`, currently Track A: `TASK_A1`–`TASK_A5`)
    * **`handwriting-crop`** — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Box Cropping (`.agents/skills/handwriting-crop/SKILL.md`, currently Track B: `TASK_B1`–`TASK_B7`)
-   * **`notion-sync`** — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`; standalone Anki/vocab sync via `.agents/scripts/sync_vocabulary_and_anki.py`)
+   * **`notion-sync`** — Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`.agents/skills/notion-sync/SKILL.md`, currently Track C: `TASK_C1`–`TASK_C4` & Track D: `TASK_D1`–`TASK_D6`; standalone Anki/vocab sync via `src/sync_vocabulary_and_anki.py`)
    * **`quiz-prep`** — Handwriting Quiz Practice Sheet Generation (`.agents/skills/quiz-prep/SKILL.md`, currently Track F: `TASK_F1`–`TASK_F4`; subagent `quiz-hook-drafter` for `TASK_F2`; strictly enforces visual selection mark filtering on input photos)
 
 2. **Human Discoverability Rule (Self-Documenting Titles & Script Names):**
-   * Whenever a pipeline output or capability is consolidated into an existing script, skill, or subagent, **surface all primary output artifacts directly in the script filename** (e.g., `.agents/scripts/sync_vocabulary_and_anki.py`) and **in the H1 title and frontmatter description** of the owning skill and subagent. A human browsing the directory tree must immediately see where each artifact (e.g., Anki TSV, Notion cards, quiz PDFs) is updated without grepping the codebase.
+   * Whenever a pipeline output or capability is consolidated into an existing script, skill, or subagent, **surface all primary output artifacts directly in the script filename** (e.g., `src/sync_vocabulary_and_anki.py`) and **in the H1 title and frontmatter description** of the owning skill and subagent. A human browsing the directory tree must immediately see where each artifact (e.g., Anki TSV, Notion cards, quiz PDFs) is updated without grepping the codebase.
 
 ---
 
@@ -19,7 +19,7 @@
 To prevent the main conversation context from bloating and compacting during pipeline runs:
 
 1. **The Main Agent is Strictly the Big-Picture Orchestrator:**
-   * In the main conversation, only read `.agents/skills/pipeline-status/SKILL.md` and run `.agents/skills/pipeline-status/scripts/check_status.py`, or coordinate interactive user hook confirmation for Track F quiz prep.
+   * In the main conversation, only read `.agents/skills/pipeline-status/SKILL.md` and run `src/check_status.py`, or coordinate interactive user hook confirmation for Track F quiz prep.
    * **Do NOT** read `textbook-vocab/SKILL.md`, `handwriting-crop/SKILL.md`, or `notion-sync/SKILL.md` in the main agent, unless the user explicitly asks to edit or audit those skill files themselves.
    * **Do NOT** load textbook scan PDFs, cropped handwriting images, `data/vocabulary.json`, `mcp_*.json` batch payloads, or Notion MCP create/update responses into the main agent's context.
 
@@ -31,10 +31,10 @@ To prevent the main conversation context from bloating and compacting during pip
    * **Create or keep a specialist subagent ONLY when** a stage requires:
      1. Multimodal vision or semantic LLM judgment (`vocab-extractor`, `handwriting-cropper` grid calibration, `quiz-hook-drafter`), OR
      2. Multi-step MCP tool orchestration that produces large intermediate JSON payloads (`notion-syncer`).
-   * **Never wrap a 100% deterministic local Python script in a standalone subagent or skill** — fold its execution into the adjacent pipeline step (`save_vocabulary()` / `reconcile_and_batch.py`) and expose a clearly named CLI script in `.agents/scripts/`.
+   * **Never wrap a 100% deterministic local Python script in a standalone subagent or skill** — fold its execution into the adjacent pipeline step (`save_vocabulary()` / `src/reconcile_and_batch.py`) and expose a clearly named CLI script in `src/`.
 
 4. **Notion Full Ingestion Completion Invariant (`TASK_D6`):**
-   * A chapter is **never** considered complete or marked fully ingested in Track D until both **`TASK_D5`** (post-sync database integrity audit via `audit_database.py`) AND **`TASK_D6`** (updating the live Notion Status Dashboard page `402ce150-ad87-80a1-bd15-f371ad9a974a` via `update_notion_status_page.py` + `notion-update-page`) have successfully completed.
+   * A chapter is **never** considered complete or marked fully ingested in Track D until both **`TASK_D5`** (post-sync database integrity audit via `src/audit_database.py`) AND **`TASK_D6`** (updating the live Notion Status Dashboard page `402ce150-ad87-80a1-bd15-f371ad9a974a` via `src/update_notion_status_page.py` + `notion-update-page`) have successfully completed.
 
 ---
 

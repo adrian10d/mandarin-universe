@@ -25,14 +25,14 @@ All grid layout parameters, padding invariants, resizing rules, and helper scrip
 
 * **Skill File:** `.agents/skills/handwriting-crop/SKILL.md`
 * **Layout Reference:** `.agents/skills/handwriting-crop/references/layout_specs.md`
-* **Extraction Script:** `.agents/skills/handwriting-crop/scripts/extract_handwriting.py`
+* **Extraction Script:** `src/extract_handwriting.py`
 * **Output Directory:** `class-notes/my-writing/chapter-{N}/` (cropped `.jpg` files and `manifest.json`)
 
 ### Execution Protocol
 
 1. **Read the Skill First:** Immediately read `.agents/skills/handwriting-crop/SKILL.md` (and `.agents/skills/handwriting-crop/references/layout_specs.md` if grid calibration is needed) before running extraction.
 2. **Execute Within This Context:**
-   * Process the target chapter's class notes PDFs in `class-notes/` using `.agents/skills/handwriting-crop/scripts/extract_handwriting.py`.
+   * Process the target chapter's class notes PDFs in `class-notes/` using `src/extract_handwriting.py`.
    * Verify 600 DPI rasterization, `15_ROW` vs `16_ROW` grid calibration, 70px protective padding, and 380px standardized height resampling.
    * Visually inspect sample cropped PNGs if needed to confirm no character strokes are clipped and no adjacent grid lines bleed into boxes.
    * Ensure `class-notes/my-writing/chapter-{N}/manifest.json` is generated and populated with session dates (`YYYY-MM-DD`).
