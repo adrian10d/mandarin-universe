@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 VocabCategory = Literal["Vocabulary", "Proper Noun", "Phrases"]
 ComponentCategory = Literal["Radical", "Component", "Character"]
+BreakerSeverity = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+VerdictStatus = Literal["PASS", "FAIL"]
+VisualIssueType = Literal["clipped_stroke", "wrong_character", "wrong_padding", "blank_or_smudged", "other"]
 
 
 class VocabEntry(BaseModel):
@@ -98,6 +101,7 @@ class IngestionTaskStatus(BaseModel):
     files: list[str] | None = None
     crop_count: int | None = None
     has_manifest: bool | None = None
+    has_contact_sheet: bool | None = None
     unprocessed_pdfs: list[str] | None = None
     timestamps_populated: int | None = None
     total_vocab: int | None = None
@@ -137,3 +141,68 @@ class IngestionStatusReport(BaseModel):
     last_updated: str
     summary: StatusSummary
     chapters: dict[str, ChapterStatusReport]
+
+
+class BreakerFinding(BaseModel):
+    """Single deterministic bug or regression finding reported by the Breaker agent."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    severity: BreakerSeverity
+    file_path: str = Field(min_length=1)
+    line_number: int | None = Field(default=None, ge=1)
+    description: str = Field(min_length=1)
+    reproducer_cmd: str = Field(min_length=1)
+
+
+class BreakerVerdict(BaseModel):
+    """Adversarial Breaker review verdict governed by deterministic reproducer proof."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: VerdictStatus
+    summary: str = Field(min_length=1)
+    findings: list[BreakerFinding] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate_status_findings_consistency(self) -> BreakerVerdict:
+        if self.status == "FAIL" and not self.findings:
+            msg = "BreakerVerdict with status='FAIL' must include at least one finding."
+            raise ValueError(msg)
+        if self.status == "PASS" and self.findings:
+            msg = "BreakerVerdict with status='PASS' must not include findings."
+            raise ValueError(msg)
+        return self
+
+
+class VisualCropIssue(BaseModel):
+    """Visual crop anomaly detected while inspecting a per-chapter contact sheet."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    index: int = Field(ge=1)
+    character: str = Field(min_length=1)
+    issue_type: VisualIssueType
+    details: str = Field(min_length=1)
+
+
+class VisualAuditVerdict(BaseModel):
+    """Structured Vision QA verdict over a rendered chapter contact_sheet.png."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: VerdictStatus
+    chapter: int = Field(ge=1)
+    checked_count: int = Field(ge=0)
+    summary: str = Field(min_length=1)
+    issues: list[VisualCropIssue] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate_status_issues_consistency(self) -> VisualAuditVerdict:
+        if self.status == "FAIL" and not self.issues:
+            msg = "VisualAuditVerdict with status='FAIL' must include at least one issue."
+            raise ValueError(msg)
+        if self.status == "PASS" and self.issues:
+            msg = "VisualAuditVerdict with status='PASS' must not include issues."
+            raise ValueError(msg)
+        return self

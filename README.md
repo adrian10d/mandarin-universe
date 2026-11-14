@@ -48,6 +48,7 @@ mandarin-universe/
 │   ├── ledger.json            # Permanent Notion sync ledger
 │   └── ingestion_status.json  # Live pipeline state machine report
 ├── src/                       # Flat Python package (models, Pinyin, CLI scripts)
+├── workflows/                 # Antigravity Builder/Breaker verification workflow
 ├── .agents/                   # Declarative agent skills, subagents, and rules
 ├── tests/                     # Automated unit, property, and golden test suites
 └── .github/                   # CI/CD workflows and PR templates
@@ -73,6 +74,12 @@ python3 -m src.extract_handwriting \
   --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
+
+# Render per-chapter visual QA contact sheet (PNG)
+python3 -m src.render_contact_sheet --chapter 8
+
+# Run pre-Notion visual QA & golden differential verification gate
+python3 -m src.verify_harness --chapter 8
 
 # Run database integrity audit on Notion snapshot
 python3 -m src.audit_database scratch/existing_db.json --chapter 8

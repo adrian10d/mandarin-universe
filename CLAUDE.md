@@ -27,6 +27,12 @@ python3 -m src.extract_handwriting \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 
+# Render or regenerate per-chapter visual QA contact sheet (Track B)
+python3 -m src.render_contact_sheet --chapter 8
+
+# Pre-Notion visual + golden oracle verification gate (or validate Breaker verdict JSON)
+python3 -m src.verify_harness --chapter 8
+
 # Notion database integrity audit
 python3 -m src.audit_database scratch/existing_db.json
 ```
@@ -39,9 +45,10 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
 
 * **[`pipeline-status`](.agents/skills/pipeline-status/SKILL.md):** Orchestrator and state machine across all 10 chapters. Evaluates unblocked tasks and chapter lifecycles (`src/check_status.py`).
 * **[`textbook-vocab`](.agents/skills/textbook-vocab/SKILL.md) (Track A):** Scans textbook vocabulary tables, verifies Zhuyin tone diacritics (`src/extract_book_vocab.py`), generates MOE stroke order links, and builds 1-level radical/component building blocks.
-* **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, and 380px height normalization (`src/extract_handwriting.py`).
-* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D — Reconciliation, Anki TSV Export & Notion Cloud Sync):** Reconciles dates into `data/vocabulary.json`, automatically exports the 4-column `data/anki.tsv` flashcard deck (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag; also runnable standalone via `src/sync_vocabulary_and_anki.py`), prepares deterministic Notion MCP payloads (`src/reconcile_and_batch.py`, Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches (`src/upload_batch.py`), and audits database integrity (`src/audit_database.py`, `src/update_notion_status_page.py`).
+* **[`handwriting-crop`](.agents/skills/handwriting-crop/SKILL.md) (Track B):** 600 DPI rasterization of student worksheets, 15-row/16-row grid calibration, mandatory +70px padding, 380px height normalization (`src/extract_handwriting.py`), and 1-shot PNG contact-sheet visual QA (`src/render_contact_sheet.py`).
+* **[`notion-sync`](.agents/skills/notion-sync/SKILL.md) (Tracks C & D — Reconciliation, Anki TSV Export & Notion Cloud Sync):** Runs the pre-Notion QA and golden differential gate (`src/verify_harness.py`), reconciles dates into `data/vocabulary.json`, automatically exports the 4-column `data/anki.tsv` flashcard deck (Hanzi, numbered Pinyin, English, `Chapter_{N}` tag; also runnable standalone via `src/sync_vocabulary_and_anki.py`), prepares deterministic Notion MCP payloads (`src/reconcile_and_batch.py`, Tiers 3 $\rightarrow$ 2 $\rightarrow$ 1), attaches handwriting images in 10-item batches (`src/upload_batch.py`), and audits database integrity (`src/audit_database.py`, `src/update_notion_status_page.py`).
 * **[`quiz-prep`](.agents/skills/quiz-prep/SKILL.md) (Track F):** Generates 100% vector Notability handwriting quiz sheets (`src/lookup_quiz_words.py`, `src/generate_quiz_pdf.py`).
+* **Builder/Breaker Verification Workflow (`workflows/builder_breaker.py`):** Antigravity `run_workflow` script pairing implementation Builder and isolated adversarial Breaker governed by `src/models.py` (`BreakerVerdict`) and `src/verify_harness.py`.
 
 ---
 

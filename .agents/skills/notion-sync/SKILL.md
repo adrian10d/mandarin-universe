@@ -11,7 +11,7 @@ description: >-
 
 # Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Sync (Tracks C & D)
 
-This skill reconciles local vocabulary with handwriting crops, automatically exports the 4-column Anki study deck (`data/anki.tsv`), and synchronizes cards and attachments to Notion using deterministic Python payload builders (`src/reconcile_and_batch.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, and `src/sync_vocabulary_and_anki.py`). For database/view UUIDs and property types, see [`references/notion_schema.md`](./references/notion_schema.md).
+This skill reconciles local vocabulary with handwriting crops, runs the pre-Notion verification gate (`src/verify_harness.py`), automatically exports the 4-column Anki study deck (`data/anki.tsv`), and synchronizes cards and attachments to Notion using deterministic Python payload builders (`src/reconcile_and_batch.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, and `src/sync_vocabulary_and_anki.py`). For database/view UUIDs and property types, see [`references/notion_schema.md`](./references/notion_schema.md).
 
 ---
 
@@ -25,6 +25,13 @@ This skill reconciles local vocabulary with handwriting crops, automatically exp
 ---
 
 ## 2. Step-by-Step Synchronization Workflow
+
+### Step 0: Pre-Notion Visual & Golden Oracle Audit Gate
+Before modifying Notion, run the pre-Notion audit harness for target chapter `{N}`:
+```bash
+python3 -m src.verify_harness --chapter {N}
+```
+This verifies Ch 1–9 golden oracle immutability, validates `manifest.json` against disk `.jpg` crops, enforces `380px` normalized height, and ensures `contact_sheet.png` is present for 1-shot visual inspection.
 
 ### Step 1: Snapshot Live Database
 Query all rows from `collection://3e9ce150-ad87-80a9-830f-000b635afc70` (or the unfiltered Audit View `view://3e9ce150-ad87-805a-b212-000c1af8df13`) via `notion-query-data-sources` and save to `scratch/existing_db.json`.

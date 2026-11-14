@@ -42,6 +42,8 @@ jobs:
           --cov=src/reconcile_and_batch
           --cov=src/audit_database
           --cov=src/lookup_quiz_words
+          --cov=src/render_contact_sheet
+          --cov=src/verify_harness
           --cov-branch
           --cov-fail-under=85
       - name: Pipeline status read-only consistency check

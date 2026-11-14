@@ -152,6 +152,11 @@ def _inspect_writing_dir(ch: int, note_files: list[str]) -> tuple[list[str], boo
     return writing_files, has_manifest, unprocessed_pdfs
 
 
+def has_chapter_contact_sheet(ch: int) -> bool:
+    """Returns True if contact_sheet.png exists in class-notes/my-writing/chapter-{ch}/."""
+    return (Path(MY_WRITING_DIR) / f"chapter-{ch}" / "contact_sheet.png").is_file()
+
+
 def _evaluate_b2_status(
     ch: int,
     writing_files: list[str],
@@ -310,6 +315,7 @@ def inspect_chapter(
     has_class_notes = len(note_files) > 0
 
     writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(ch, note_files)
+    has_contact_sheet = has_chapter_contact_sheet(ch)
     has_writing_crops = len(writing_files) > 0
     all_deposited_pdfs_cropped = has_writing_crops and not unprocessed_pdfs
 
@@ -401,6 +407,7 @@ def inspect_chapter(
             "status": b2_status,
             "crop_count": len(writing_files),
             "has_manifest": has_manifest,
+            "has_contact_sheet": has_contact_sheet,
             "unprocessed_pdfs": unprocessed_pdfs,
             "details": b2_details,
         },

@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any
 
 from src.models import ManifestEntry
+from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
+from src.shared import WORKSHEET_PAD_PX
 
-PAD = 70
+PAD = WORKSHEET_PAD_PX
 DEFAULT_TARGET_HEIGHT = 380
 
 LAYOUTS: dict[str, dict[str, float]] = {
@@ -152,6 +154,7 @@ def process_pdf(
     *,
     write_manifest: bool = True,
     page: int = 1,
+    render_contact_sheet: bool = True,
 ) -> None:
     """Rasterizes a PDF worksheet page and crops each row's character boxes."""
     if layout_name not in LAYOUTS:
@@ -201,6 +204,11 @@ def process_pdf(
         if img_file.exists():
             img_file.unlink()
 
+    out_dir_path = Path(out_dir)
+    if render_contact_sheet and discover_crop_files(out_dir_path):
+        contact_path = render_chapter_contact_sheet(input_dir=out_dir_path)
+        print(f"  [+] Contact sheet rendered: {contact_path}")
+
 
 def main() -> None:
     """CLI entry point for extracting handwriting boxes from a class notes PDF."""
@@ -213,6 +221,11 @@ def main() -> None:
     parser.add_argument("--date", default=None, help="Explicit date (YYYY-MM-DD) if not parsed from filename")
     parser.add_argument("--page", type=int, default=1, help="PDF page number to extract (default: 1)")
     parser.add_argument("--no-manifest", action="store_true", help="Do not write/update manifest.json")
+    parser.add_argument(
+        "--no-contact-sheet",
+        action="store_true",
+        help="Do not automatically render contact_sheet.png after extraction",
+    )
 
     args = parser.parse_args()
     words = json.loads(Path(args.words_json).read_text(encoding="utf-8"))
@@ -225,6 +238,7 @@ def main() -> None:
         args.date,
         write_manifest=not args.no_manifest,
         page=args.page,
+        render_contact_sheet=not args.no_contact_sheet,
     )
     print("Done extracting handwriting.")
 
