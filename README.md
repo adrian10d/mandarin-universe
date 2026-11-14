@@ -92,11 +92,10 @@ To ensure clean history and parallel chapter progression across textbook volumes
   * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>`
   * `engine: <summary>` or `fix(engine): <summary>`
   * `docs: <summary>`
-* **Issues & Pull Requests:**
-  * **Issues:** High-level tracker linking to live branch URL (title: `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`).
-  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft`).
-  * **Aligned Ingestion Checklist & Non-Ingestion Changes:** The PR body contains an aligned native GitHub task list (`- [ ]` / `- [x]`): Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, followed by local Anki export (Step 4), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). Any non-ingestion changes (engine, CI, skills, rules) must always be documented in `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
-  * **Mandatory PR Continuity Invariant (Everything in a PR):** All tasks, features, and fixes must be continuously tracked in an open GitHub PR; zero work is left in uncommitted local state. Commit, push, and synchronize the PR description immediately upon completing tasks.
+* **Issues & Pull Requests (3-Gate Change Workflow):**
+  * **Gate 1 (Issue & Metadata):** High-level tracker linking to live branch URL with native GitHub Issue `Type` (`Task`/`Bug`/`Feature`), `Labels`, and `Assignee` (`@adrian10d`) set upfront before acceptance.
+  * **Gate 2 (Branch & Draft PR):** Opened immediately upon branch creation (`git commit --allow-empty` + `gh pr create --draft`). The main `### Task Checklist` (`- [ ]` / `- [x]`) strictly mirrors the linked Issue scope; any extra changes (engine, CI, skills, rules) are documented separately below `---` under `### Additional Changes (Engine, Tooling, Skills & Documentation)`.
+  * **Gate 3 (PR Continuity & Post-Merge Sync):** All tasks, features, and fixes are continuously tracked and pushed to the open GitHub PR (`Closes #{issue_id}`). Immediately after merging into `main`, the local workspace is synchronized (`git checkout main && git pull --ff-only origin main && git fetch --prune`).
 
 ---
 

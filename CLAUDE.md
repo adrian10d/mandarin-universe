@@ -54,29 +54,29 @@ Detailed step-by-step instructions and invariants live inside `.agents/skills/`:
    - `data/components.json`: Warehouse of unlearned building blocks (radicals, components, sub-characters).
    - `data/anki.tsv`: Automatically synchronized 4-column flashcard export in lockstep with `vocabulary.json` (`save_vocabulary()` in `.agents/scripts/shared.py` and `.agents/scripts/sync_vocabulary_and_anki.py`).
 3. **Queue Protection:** Only learned syllabus items with non-empty `Timestamp` (`YYYY-MM-DD`) are exported to Anki. Unlearned radicals, components, and single characters remain excluded in `components.json`.
-4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation and handoff rules.
+4. **Subagent & Process Contracts:** Consult [`.agents/rules/AGENTS.md`](.agents/rules/AGENTS.md) for context isolation, subagent justification boundaries (never wrap deterministic Python scripts in standalone subagents), and human-discoverable script/skill naming rules.
 5. **Quiz Marking Invariant (Track F):** When identifying quiz words from a classroom whiteboard photo or slide, if visual selection marks (e.g. red/colored check marks, circles, stars) are present on ANY items, ONLY the marked characters/words are extracted down the line. Unmarked items or crossed-out boxes are strictly excluded.
 6. **Documentation & README Parity Invariant:** Never allow documentation to lag behind the current development stage. Whenever chapters graduate, tasks progress, metrics change, or engine updates occur, the agent must proactively audit and update all project documentation (root `README.md` badges/tables, `status/README.md` matrix/notes, and `.agents/` rules/skills) before concluding the task or synchronizing the PR.
 
 ---
 
-## 4. Git Workflow, Branching & Commit Conventions
+## 4. Git Workflow, Branching & 3-Gate Change Lifecycle
 
 To ensure clean history and effortless discovery across textbook volumes (`1-1`, `1-2`, `1-3`, `2-1`, etc.):
 
 * **Branch Naming:**
   * `ingest/{book_id}-ch{chapter_number}` — Chapter ingestion milestones (e.g., `ingest/1-2-ch9`, `ingest/1-2-ch10`).
   * `data/{topic}` — Curriculum content/vocabulary fixes (e.g., `data/canguan-pinyin`).
-  * `engine/{topic}` — Tooling, scripts, subagents, and CI/CD upgrades (e.g., `engine/ci-check`).
+  * `engine/{topic}` — Tooling, scripts, subagents, and CI/CD upgrades (e.g., `engine/consolidate-anki-export`).
 * **Commit Messages:**
   * `ingest({book_id}-ch{chapter_number}): <summary>` — Chapter curriculum milestones (e.g., `ingest(1-2-ch9): extract textbook vocabulary`).
   * `data: <summary>` or `data({book_id}-ch{chapter_number}): <summary>` — Content/vocabulary corrections.
   * `engine: <summary>` or `fix(engine): <summary>` — Script, prompt, or test improvements.
   * `docs: <summary>` — Documentation updates.
-* **Issues & Pull Requests:**
-  * Title / Header format (for ingestion): `Ingest vocabulary - textbook {book_id} chapter: {chapter_number}`
-  * **Issues:** High-level tracker linking to live branch URL (`* **Branch:** [...]`). Every issue MUST have its native GitHub Issue **Type** set (`Task`, `Bug`, or `Feature` via `gh api -X PATCH repos/adrian10d/mandarin-universe/issues/{id} -f type=Task`), relevant **Labels** (`ingest`, `data`, `engine`, `enhancement`, `documentation`, `bug`), and **Assignee** (`@me`).
-  * **Draft PR:** Opened immediately upon branch creation (`gh pr create --draft --assignee "@me"`).
-  * **Aligned Checklist & Additional Changes:** Keep the main PR task list (`- [ ]` / `- [x]`) strictly scoped to the linked Issue's objectives. For chapter ingestion: Step 1 sets the bold goal number (`**{N}** extracted`), Steps 2–5 track intermediate ` ` k/{N} ` ` states, including local Anki auto-export (Step 4, via `reconcile_and_batch.py` / `sync_vocabulary_and_anki.py`), Notion sync (Step 5), Notion audit (Step 6), and dashboard update (Step 7). **Strict Completion Invariant:** A stage MUST remain unchecked (`- [ ]`) with its count updated until 100% complete (`{N}/{N}`); never mark `[x]` or ask to check off partial counts. Any changes beyond the primary issue scope must always be documented in a separate section below `---` under `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Automatically triggers GitHub's native task progress bar and `Closes #{issue_id}`.
-  * **Mandatory PR Continuity Invariant (Everything in a PR):** Everything done by the assistant (features, ingesting chapters, crops, bug fixes, engine tweaks, doc/rule updates) must ALWAYS be reflected in an open GitHub PR (brand new or appended to the active PR). Never leave completed tasks or changes sitting only in local commits or uncommitted files without pushing to `origin` and synchronizing the PR description and checklist.
-  * Multi-textbook data schema migration will be executed as a dedicated future Issue and PR when onboarding the next book.
+* **3-Gate Change Lifecycle (Issues & Pull Requests):**
+  1. **Gate 1 — Issue Creation & Full Metadata:** Create a brief GitHub Issue (`Summary`, `Scope`, `* **Branch:** [...]`) with all 4 metadata fields set in the same turn: native GitHub Issue **Type** (`Task`, `Bug`, or `Feature` via `gh api -X PATCH repos/adrian10d/mandarin-universe/issues/{id} -f type=Task`), **Labels** (`ingest`, `data`, `engine`, `enhancement`, `documentation`, `bug`), **Assignee** (`@me`), and **Branch Link**. Wait for user acceptance before touching code.
+  2. **Gate 2 — Branch + Empty-Commit Draft PR Initialization:** Create the branch, push an initial empty commit (`git commit --allow-empty`), and open the **Draft PR** (`gh pr create --draft --assignee "@me" --label ...`) with unchecked `- [ ]` tasks matching the Issue scope 1:1. Any side fixes or session-discovered rule updates MUST be placed in a separate section below `---` under `### Additional Changes (Engine, Tooling, Skills & Documentation)`—never mixed into the main checklist.
+  3. **Gate 3 — Execute, Sync PR & Post-Merge Local Sync:**
+     * **Strict Completion Invariant:** A stage MUST remain unchecked (`- [ ]`) with its count updated until 100% complete (`{N}/{N}`); never mark `[x]` on partial counts.
+     * **Mandatory PR Continuity Invariant (Everything in a PR):** Everything done by the assistant must ALWAYS be reflected in an open GitHub PR. Never leave completed tasks or changes sitting only in local commits or uncommitted files without pushing to `origin` and synchronizing the PR description and checklist.
+     * **Mandatory Post-Merge Local Sync:** Immediately after merging a PR into `main`, switch to `main`, pull the latest remote state (`git checkout main && git pull --ff-only origin main && git fetch --prune`), delete the local merged branch (`git branch -d <branch>`), and verify `git status -sb` shows a clean `## main...origin/main`.
