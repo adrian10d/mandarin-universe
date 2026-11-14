@@ -71,7 +71,6 @@ pytest
 # Extract student handwriting crops from a class note PDF
 python3 -m src.extract_handwriting \
   --pdf "class-notes/chapter-8/Note.pdf" \
-  --layout 16_ROW \
   --words-json scratch/words.json \
   --out-dir "class-notes/my-writing/chapter-8"
 

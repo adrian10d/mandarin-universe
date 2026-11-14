@@ -134,7 +134,7 @@ SYLLABUS_CATEGORIES: tuple[str, ...] = ("Vocabulary", "Proper Noun", "Phrases")
 DERIVATIVE_CATEGORIES: tuple[str, ...] = ("Radical", "Component", "Character")
 
 WORKSHEET_PAD_PX = 70
-WORKSHEET_BOX_HEIGHT_PX = 440
+WORKSHEET_BOX_HEIGHT_PX = 343
 
 CHAR_ALIASES: dict[str, str] = {
     "台南": "臺南",

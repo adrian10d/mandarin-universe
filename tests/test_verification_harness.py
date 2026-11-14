@@ -60,7 +60,8 @@ def _make_synthetic_chapter(
 
 
 def test_compute_inner_inset_and_discover_crops(tmp_path: Path) -> None:
-    assert render_contact_sheet.compute_inner_inset(380) == 46
+    assert render_contact_sheet.compute_inner_inset(380) == 55
+    assert render_contact_sheet.compute_inner_inset(380, raw_box_height=440) == 46
     assert render_contact_sheet.compute_inner_inset(380, raw_box_height=-140, pad_px=70) == 0
 
     missing_dir = tmp_path / "does-not-exist"

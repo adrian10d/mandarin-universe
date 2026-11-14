@@ -46,16 +46,16 @@ The ingestion pipeline decouples data entry into two independent entry tracks th
   * **Output:** Session date `YYYY-MM-DD` parsed from the PDF filename by `src/extract_handwriting.py`.
 * **`TASK_B3_PDF_RASTERIZATION_600DPI`**
   * **Preconditions:** `TASK_B1`.
-  * **Output:** Temporary 600 DPI page images in `scratch/tmp_page-*.jpg`.
-* **`TASK_B4_GRID_LAYOUT_CALIBRATION`**
+  * **Output:** In-memory 600 DPI page image rendered via `pypdfium2` inside `src/extract_handwriting.py`.
+* **`TASK_B4_GRID_LAYOUT_DETECTION`**
   * **Preconditions:** `TASK_B3`.
-  * **Output:** Calibrated grid profile (`15_ROW` vs `16_ROW` from [`handwriting-crop/references/layout_specs.md`](../../handwriting-crop/references/layout_specs.md)).
+  * **Output:** Auto-detected `16x9` template square coordinates `(x0, y0, col_stride, row_step, box_width, box_height)`.
 * **`TASK_B5_PADDED_BOX_CROPPING`** & **`TASK_B6_IMAGE_STANDARDIZATION`**
   * **Preconditions:** `TASK_B4`.
-  * **Output:** Standardized `380px`-tall crops with mandatory `+70px` four-edge padding in `class-notes/my-writing/chapter-{N}/{Character}.jpg`.
-* **`TASK_B7_HANDWRITING_MANIFEST_GENERATION`** & **`TASK_B8_SCRATCH_SCAN_CLEANUP`**
+  * **Output:** Standardized `380px`-tall crops with symmetric proportional `+70px` (600 DPI) padding in `class-notes/my-writing/chapter-{N}/{Character}.jpg`.
+* **`TASK_B7_HANDWRITING_MANIFEST_GENERATION`** & **`TASK_B8_CONTACT_SHEET_AND_CLEANUP`**
   * **Preconditions:** `TASK_B2`, `TASK_B6`.
-  * **Output:** Updated `class-notes/my-writing/chapter-{N}/manifest.json` and purged `scratch/tmp_page-*.jpg`.
+  * **Output:** Updated `class-notes/my-writing/chapter-{N}/manifest.json` and transient memory cleanup (no leftover `scratch/tmp_page-*.jpg`).
 * **`TASK_B9_CONTACT_SHEET_RENDERING`**
   * **Preconditions:** `TASK_B6`.
   * **Output:** Visual QA montage `class-notes/my-writing/chapter-{N}/contact_sheet.png` rendered by `src/render_contact_sheet.py` (audited by `src/verify_harness.py` before Notion upload).

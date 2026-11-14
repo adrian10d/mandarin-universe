@@ -109,10 +109,10 @@ When `src/check_status.py` identifies unblocked actions, dispatch the correspond
 * **Authoritative Skill:** [`.agents/skills/textbook-vocab/SKILL.md`](../textbook-vocab/SKILL.md)
 * **Process Scope:** Multimodal OCR parsing of scanned textbook vocabulary tables (`vocabulary/book-scans/`), formatting records and cross-checking Zhuyin tones via `src/extract_book_vocab.py`, 1-level radical/component decomposition via `data/static/dictionary.jsonl`, and synchronizing `data/vocabulary.json` & `data/components.json`.
 
-### 2. Handwriting Practice PDF Cropping & Grid Normalization (`handwriting-crop` skill — Track B: `TASK_B1`–`TASK_B7`)
-* **Specialist Subagent:** [`handwriting-cropper`](../../agents/handwriting-cropper.md) (**MANDATORY** `Model: "flash"` for standard extraction, or `"pro"` if visual grid calibration is required; `model: "haiku"`/`"sonnet"` in Claude)
+### 2. Handwriting Practice PDF Cropping & Auto Grid Extraction (`handwriting-crop` skill — Track B: `TASK_B1`–`TASK_B9`)
+* **Specialist Subagent:** [`handwriting-cropper`](../../agents/handwriting-cropper.md) (**MANDATORY** `Model: "flash"` for standard extraction, or `"pro"` if visual debugging is required; `model: "haiku"`/`"sonnet"` in Claude)
 * **Authoritative Skill:** [`.agents/skills/handwriting-crop/SKILL.md`](../handwriting-crop/SKILL.md)
-* **Process Scope:** 600 DPI PDF rasterization, `15_ROW` vs `16_ROW` grid calibration, 70px padded character box cropping, 380px height normalization, generating `class-notes/my-writing/chapter-{N}/manifest.json` (`src/extract_handwriting.py`), and rendering `contact_sheet.png` visual QA (`src/render_contact_sheet.py`).
+* **Process Scope:** 600 DPI PDF rasterization, automatic `16x9` template square detection, proportional 70px padded character box cropping, 380px height normalization, generating `class-notes/my-writing/chapter-{N}/manifest.json` (`src/extract_handwriting.py`), and rendering `contact_sheet.png` visual QA (`src/render_contact_sheet.py`).
 * **Parallelism Note:** If both `textbook-vocab` (Track A) and `handwriting-crop` (Track B) are unblocked for a chapter, launch `vocab-extractor` and `handwriting-cropper` **in parallel**.
 
 ### 3. Vocabulary–Handwriting Reconciliation, Anki TSV Export & Notion Cloud Batch Synchronization (`notion-sync` skill — Tracks C & D: `TASK_C1`–`TASK_C4`, `TASK_D1`–`TASK_D6`)
@@ -129,9 +129,9 @@ When `src/check_status.py` identifies unblocked actions, dispatch the correspond
 Because each subagent runs in an isolated context and does **not** see the Main Agent's chat history, always populate the subagent prompt with the specific context discovered by `src/check_status.py`:
 
 * **Chapter & Task IDs:** e.g., `Chapter 8 (TASK_B2–TASK_B7)`
-* **Skill Name, Path & Process Description:** e.g., `handwriting-crop` (`.agents/skills/handwriting-crop/SKILL.md`) — Handwriting Practice PDF 600 DPI Rasterization, Grid Calibration & Padded Box Cropping (Track B)
+* **Skill Name, Path & Process Description:** e.g., `handwriting-crop` (`.agents/skills/handwriting-crop/SKILL.md`) — Handwriting Practice PDF 600 DPI Rasterization, Auto Square Detection & Padded Box Cropping (Track B)
 * **Exact Input & Output Paths:** e.g., input PDFs in `class-notes/chapter-8/` and output manifest `class-notes/my-writing/chapter-8/manifest.json`
-* **User Overrides (if any):** e.g., grid profile overrides or dry-run flags
+* **User Overrides (if any):** e.g., page/row overrides or dry-run flags
 * **Return Format:** Request a concise summary only (counts, paths, audit pass/fail) with no raw JSON dumps.
 
 ---
