@@ -107,14 +107,14 @@ Issues serve as concise, high-level trackers (never hardcode brittle file paths,
    * **Ingestion Checklist Progression:** For chapter ingestion PRs, Stage 1 sets the bold benchmark target goal (e.g., `**30** extracted`), and Stages 2–5 track intermediate states using fixed-width tags `` ` 0/30 ` ``: Vocab (1) $\rightarrow$ Handwriting Crops (2) $\rightarrow$ Date Reconciliation (3) $\rightarrow$ Anki Export (4, auto-exported in Step 3 via `reconcile_and_batch.py` / `sync_vocabulary_and_anki.py`) $\rightarrow$ Notion Cloud Sync (5) $\rightarrow$ Database Audit (6) $\rightarrow$ Status Dashboard (7).
    * **Strict Completion Invariant:** A checklist task (`- [ ]`) **MUST NEVER** be marked completed (`- [x]`) if ANY items are missing or pending (e.g., `14/30` cropped **MUST** remain unchecked `- [ ]` until 100% (`30/30`) are completed). Only 100% full completion ($N/N$) earns `[x]`.
 4. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
-5. **Merge & Post-Merge Local Workspace Sync Invariant:**
-   * When all checklist stages show `[x]`, any additional changes are documented, and CI passes, mark the PR ready for review (`gh pr ready`) and merge into `main` (`gh pr merge <pr_number> --merge --delete-branch`), which automatically closes the linked Issue via `Closes #{issue_id}`.
-   * **Mandatory Post-Merge Local Sync:** Immediately after merging any PR into `main`, the agent **MUST** synchronize the local workspace with `origin/main` and prune merged branches so local state never drifts behind remote:
+5. **Squash Merge & Post-Merge Local Workspace Sync Invariant:**
+   * **Always Use Squash Merge (`--squash`):** When all checklist stages show `[x]`, any additional changes are documented, and CI passes, mark the PR ready for review (`gh pr ready`) and **squash-merge** into `main` (`gh pr merge <pr_number> --squash --delete-branch`), which automatically closes the linked Issue via `Closes #{issue_id}` and keeps `main` history linear with one commit per PR.
+   * **Mandatory Post-Merge Local Sync:** Immediately after squash-merging any PR into `main`, the agent **MUST** synchronize the local workspace with `origin/main` and prune merged branches so local state never drifts behind remote:
      ```bash
      git checkout main
      git pull --ff-only origin main
      git fetch --prune
-     git branch -d <merged_branch> # if still present locally
+     git branch -D <merged_branch> # if still present locally after squash merge
      git status -sb                # verify clean '## main...origin/main'
      ```
 
