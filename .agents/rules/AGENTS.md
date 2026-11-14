@@ -113,3 +113,23 @@ Issues serve as high-level milestone trackers (never hardcode brittle file paths
 
 3. **Traceability in Responses:**
    * Always surface the clickable GitHub PR link in chat responses whenever a task or pipeline stage is completed so the user can immediately review the latest PR state on GitHub.
+
+### E. Mandatory Documentation Synchronization Invariant (Docs & README Parity)
+
+1. **Continuous Documentation Parity Rule:**
+   * **Never allow documentation to lag behind development.** Whenever pipeline stages progress, chapters graduate, metrics change, or engine/tooling updates are made, the agent MUST proactively audit and update all relevant documentation across the repository:
+     - **Root `README.md`:** 
+       - Update shields/badges: Ingested Chapters (`X / 10`), Anki Deck card count (`data/anki.tsv` line count), Syllabus Vocabulary count (`data/vocabulary.json` item count).
+       - Update `Curriculum Status` text and `Chapter Ingestion Matrix` table with latest completion states.
+       - Update `Architecture & Data Layout` comment counts (`data/vocabulary.json`, `data/components.json`).
+     - **Status Dashboard Ledger (`status/README.md`):**
+       - Update the chapter ingestion status matrix table.
+       - Update the narrative `[!NOTE]` block describing the current active milestone state, word counts, and verified metrics.
+     - **Agent Rules & Skills (`.agents/rules/AGENTS.md`, `CLAUDE.md`, `.agents/skills/*/SKILL.md`):**
+       - If any workflows, scripts, invariants, or conventions are modified or added, reflect them immediately in rules and skill documentation.
+
+2. **Pre-Completion Parity Verification Checklist:**
+   * Before committing, pushing, or concluding a turn where state or code changed:
+     1. Are the counts in `README.md` badges and tables 100% identical to `data/vocabulary.json`, `data/anki.tsv`, and `status/ledger.json`?
+     2. Is `status/README.md` narrative and table completely up-to-date?
+     3. Are all documentation edits committed, pushed, and documented under `### Additional Changes (Engine, Tooling, Skills & Documentation)` in the active PR?
