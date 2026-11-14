@@ -96,3 +96,20 @@ Issues serve as high-level milestone trackers (never hardcode brittle file paths
    * Whenever an ingestion PR branch contains commits or changes beyond what the title/branch suggests (i.e. outside pure chapter vocabulary ingestion—such as engine scripts, specialist subagents, CI verification workflows, skill enhancements, or documentation/rules updates), the PR description **must always** document those additional changes under `### Additional Changes (Engine, Tooling, Skills & Documentation)`. Never leave engine, tooling, or architectural changes undocumented in an ingestion PR.
 5. **Commits:** `ingest({book_id}-ch{chapter_number}): <summary>`, `data: <summary>`, `engine: <summary>`, `docs: <summary>`.
 6. **Merge Invariant:** When all 7 stages show `[x]`, any additional changes are documented, and CI passes, mark the PR ready for review and merge into `main` (which automatically closes the linked Issue via `Closes #{issue_id}`).
+
+### D. Mandatory PR Continuity Invariant (Everything Must Be in a PR)
+
+1. **Zero Local-Only Work (PR Invariant):**
+   * **Everything you do must always be captured in a GitHub Pull Request.** No feature, ingestion task, crop update, bug fix, engine tweak, or documentation edit is considered done while sitting only in uncommitted local changes or in a local-only branch.
+   * Every branch must have an associated PR on GitHub (opened immediately as draft upon branch creation).
+   * Any new changes made must be committed, pushed to the remote branch, and appended/reflected in the open PR immediately.
+
+2. **Continuous PR Synchronization:**
+   * Whenever progress is made (e.g. intermediate pipeline tracks complete, task checklists progress, or unexpected fixes occur), the agent must:
+     1. Stage and commit the changes with conventional commit messages.
+     2. Push the commits to `origin <branch>`.
+     3. Update the GitHub PR description (`gh pr edit <pr_number> --body ...`) to reflect the latest checklist status (`- [ ]` / `- [x]`), intermediate counts, and any additional changes.
+   * **Never conclude a turn or inform the user that work is completed without having pushed the commits and synchronized the PR.**
+
+3. **Traceability in Responses:**
+   * Always surface the clickable GitHub PR link in chat responses whenever a task or pipeline stage is completed so the user can immediately review the latest PR state on GitHub.
