@@ -1,30 +1,87 @@
 {
-  "version": "1.0.0",
-  "last_updated": "2026-11-14T21:19:19.558998+00:00",
+  "version": "2.0.0",
+  "last_updated": "2026-11-15T18:47:05.381823+00:00",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10
+      {
+        "book": "1-1",
+        "chapter": 1
+      },
+      {
+        "book": "1-1",
+        "chapter": 2
+      },
+      {
+        "book": "1-1",
+        "chapter": 3
+      },
+      {
+        "book": "1-1",
+        "chapter": 4
+      },
+      {
+        "book": "1-1",
+        "chapter": 5
+      },
+      {
+        "book": "1-2",
+        "chapter": 6
+      },
+      {
+        "book": "1-2",
+        "chapter": 7
+      },
+      {
+        "book": "1-2",
+        "chapter": 8
+      },
+      {
+        "book": "1-2",
+        "chapter": 9
+      },
+      {
+        "book": "1-2",
+        "chapter": 10
+      }
     ],
     "notion_synced_chapters": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9
+      {
+        "book": "1-1",
+        "chapter": 1
+      },
+      {
+        "book": "1-1",
+        "chapter": 2
+      },
+      {
+        "book": "1-1",
+        "chapter": 3
+      },
+      {
+        "book": "1-1",
+        "chapter": 4
+      },
+      {
+        "book": "1-1",
+        "chapter": 5
+      },
+      {
+        "book": "1-2",
+        "chapter": 6
+      },
+      {
+        "book": "1-2",
+        "chapter": 7
+      },
+      {
+        "book": "1-2",
+        "chapter": 8
+      },
+      {
+        "book": "1-2",
+        "chapter": 9
+      }
     ],
     "total_vocabulary_items": 755,
     "syllabus_vocabulary_items": 343,
@@ -32,13 +89,14 @@
     "anki_export_present": true
   },
   "chapters": {
-    "chapter_1": {
+    "1-1:chapter_1": {
+      "book": "1-1",
       "chapter": 1,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-1.pdf",
+          "artifact": "book-scans/1-1/ch-1.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -63,7 +121,7 @@
           "has_manifest": false,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "40 cropped images in class-notes/my-writing/chapter-1/"
+          "details": "40 cropped images in crops/1-1/ch-1/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -79,17 +137,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_1"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_01"
         }
       }
     },
-    "chapter_2": {
+    "1-1:chapter_2": {
+      "book": "1-1",
       "chapter": 2,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-2.pdf",
+          "artifact": "book-scans/1-1/ch-2.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -113,7 +172,7 @@
           "has_manifest": false,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "46 cropped images in class-notes/my-writing/chapter-2/"
+          "details": "46 cropped images in crops/1-1/ch-2/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -129,17 +188,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_2"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_02"
         }
       }
     },
-    "chapter_3": {
+    "1-1:chapter_3": {
+      "book": "1-1",
       "chapter": 3,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-3.pdf",
+          "artifact": "book-scans/1-1/ch-3.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -164,7 +224,7 @@
           "has_manifest": false,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "39 cropped images in class-notes/my-writing/chapter-3/"
+          "details": "39 cropped images in crops/1-1/ch-3/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -180,17 +240,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_3"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_03"
         }
       }
     },
-    "chapter_4": {
+    "1-1:chapter_4": {
+      "book": "1-1",
       "chapter": 4,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-4.pdf",
+          "artifact": "book-scans/1-1/ch-4.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -215,7 +276,7 @@
           "has_manifest": false,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "35 cropped images in class-notes/my-writing/chapter-4/"
+          "details": "35 cropped images in crops/1-1/ch-4/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -231,17 +292,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_4"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_04"
         }
       }
     },
-    "chapter_5": {
+    "1-1:chapter_5": {
+      "book": "1-1",
       "chapter": 5,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-5.pdf",
+          "artifact": "book-scans/1-1/ch-5.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -266,7 +328,7 @@
           "has_manifest": true,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "36 cropped images in class-notes/my-writing/chapter-5/"
+          "details": "36 cropped images in crops/1-1/ch-5/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -282,17 +344,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_5"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_05"
         }
       }
     },
-    "chapter_6": {
+    "1-2:chapter_6": {
+      "book": "1-2",
       "chapter": 6,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-6.pdf",
+          "artifact": "book-scans/1-2/ch-6.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -315,7 +378,7 @@
           "has_manifest": true,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "35 cropped images in class-notes/my-writing/chapter-6/"
+          "details": "35 cropped images in crops/1-2/ch-6/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -331,17 +394,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_6"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_06"
         }
       }
     },
-    "chapter_7": {
+    "1-2:chapter_7": {
+      "book": "1-2",
       "chapter": 7,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-7.pdf",
+          "artifact": "book-scans/1-2/ch-7.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -365,7 +429,7 @@
           "has_manifest": true,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "36 cropped images in class-notes/my-writing/chapter-7/"
+          "details": "36 cropped images in crops/1-2/ch-7/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -381,17 +445,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_7"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_07"
         }
       }
     },
-    "chapter_8": {
+    "1-2:chapter_8": {
+      "book": "1-2",
       "chapter": 8,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-8.pdf",
+          "artifact": "book-scans/1-2/ch-8.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -417,7 +482,7 @@
           "has_manifest": true,
           "has_contact_sheet": false,
           "unprocessed_pdfs": [],
-          "details": "35 cropped images in class-notes/my-writing/chapter-8/"
+          "details": "35 cropped images in crops/1-2/ch-8/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -433,17 +498,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_8"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_08"
         }
       }
     },
-    "chapter_9": {
+    "1-2:chapter_9": {
+      "book": "1-2",
       "chapter": 9,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-9.pdf",
+          "artifact": "book-scans/1-2/ch-9.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {
@@ -468,7 +534,7 @@
           "has_manifest": true,
           "has_contact_sheet": true,
           "unprocessed_pdfs": [],
-          "details": "32 cropped images in class-notes/my-writing/chapter-9/"
+          "details": "32 cropped images in crops/1-2/ch-9/"
         },
         "C1_reconciliation_and_timestamps": {
           "status": "COMPLETED",
@@ -484,17 +550,18 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_9"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_09"
         }
       }
     },
-    "chapter_10": {
+    "1-2:chapter_10": {
+      "book": "1-2",
       "chapter": 10,
       "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
-          "artifact": "vocabulary/book-scans/vocabulary-chapter-10.pdf",
+          "artifact": "book-scans/1-2/ch-10.pdf",
           "details": "Found textbook scan PDF"
         },
         "A2_book_vocab_extraction": {

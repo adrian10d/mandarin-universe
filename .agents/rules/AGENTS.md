@@ -37,9 +37,9 @@
 | **`quiz-prep`** (Track F: `TASK_F2`) | `quiz-hook-drafter` | `"flash"` *(`"pro"` for complex nuance)* | `"haiku"` *(`"sonnet"`)* | Known-vocab anchoring, semantic grouping & 1–3 word ASCII hooks in `scratch/quiz_spec.json`. |
 
 **Mandatory 5-Bullet Handoff Payload:** Every subagent prompt must be self-contained and include:
-1. **Target Chapter(s)** (e.g., `Chapter 10`)
+1. **Target Book & Chapter(s)** (e.g., `Book 1-2, Chapter 10` / `1-2:10` or `Book 2-1, Chapter 1` / `2-1:1`)
 2. **Process & Skill Reference** (explicit skill name/path + functional description + task IDs)
-3. **Concrete Input & Output Paths** (discovered from `src/check_status.py`, e.g., PDF path -> `manifest.json` / `data/vocabulary.json`)
+3. **Concrete Input & Output Paths** (discovered from `src/check_status.py`, e.g., PDF path -> `data/crops.json` / `data/vocabulary.json`)
 4. **User Constraints / Overrides** (partial batch scope, dry-run, specific page/word overrides)
 5. **Expected Return Summary** (compact counts, output paths, pass/fail audit status — never raw JSON dumps)
 

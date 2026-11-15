@@ -8,9 +8,12 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from src.models import ComponentEntry, VocabEntry
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+from src.models import BOOK_CHAPTER_RANGES, BOOK_ID_PATTERN, ChapterRef, ComponentEntry, VocabEntry
 from src.pinyin import (
     PINYIN_ACCENTS,
     TONE_MAP,
@@ -28,12 +31,13 @@ __all__ = [
     "CHAR_ALIASES",
     "CLASS_NOTES_DIR",
     "COMPONENTS_JSON",
+    "CROPS_DIR",
+    "CROPS_JSON",
     "DATA_DIR",
     "DATA_SOURCE_ID",
     "DERIVATIVE_CATEGORIES",
     "DICTIONARY_JSONL",
     "MEDIA_ROOT",
-    "MY_WRITING_DIR",
     "PINYIN_ACCENTS",
     "QUIZES_DIR",
     "STATIC_DIR",
@@ -45,18 +49,31 @@ __all__ = [
     "WORKSHEET_PAD_PX",
     "WORKSPACE_ROOT",
     "ZHUYIN_TONES",
+    "chapter_ref_sort_key",
     "clean_character_name",
     "convert_to_numbered",
     "detect_pinyin_tone",
+    "discover_chapter_refs",
+    "entry_chapter_ref",
     "export_anki_tsv",
     "format_logical_jpg_path",
     "group_and_merge_vocabulary",
+    "infer_known_book",
+    "load_crops_manifest",
     "load_dictionary_stroke_counts",
     "load_dotenv",
     "merge_duplicate_entries",
+    "parse_chapter_ref_from_path",
     "remove_accents",
+    "resolve_book_scan_path",
+    "resolve_chapter_ref",
+    "resolve_class_notes_dir",
+    "resolve_cli_chapter_ref",
+    "resolve_crops_dir",
     "resolve_media_path",
+    "resolve_path_hint_chapter_ref",
     "save_components",
+    "save_crops_manifest",
     "save_vocabulary",
     "sort_components",
     "sort_vocabulary",
@@ -109,9 +126,9 @@ def _resolve_media_root() -> str:
 
 MEDIA_ROOT = _resolve_media_root()
 
-BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "vocabulary", "book-scans")
+BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "book-scans")
 CLASS_NOTES_DIR = os.path.join(MEDIA_ROOT, "class-notes")
-MY_WRITING_DIR = os.path.join(MEDIA_ROOT, "class-notes", "my-writing")
+CROPS_DIR = os.path.join(MEDIA_ROOT, "crops")
 QUIZES_DIR = os.path.join(MEDIA_ROOT, "quizes")
 
 DATA_DIR = os.path.join(WORKSPACE_ROOT, "data")
@@ -119,6 +136,7 @@ STATIC_DIR = os.path.join(DATA_DIR, "static")
 
 VOCABULARY_JSON = os.path.join(DATA_DIR, "vocabulary.json")
 COMPONENTS_JSON = os.path.join(DATA_DIR, "components.json")
+CROPS_JSON = os.path.join(DATA_DIR, "crops.json")
 ANKI_TSV = os.path.join(DATA_DIR, "anki.tsv")
 DICTIONARY_JSONL = os.path.join(STATIC_DIR, "dictionary.jsonl")
 
@@ -140,9 +158,275 @@ CHAR_ALIASES: dict[str, str] = {
 }
 
 
-def format_logical_jpg_path(chapter: int, char_key: str) -> str:
+_FALLBACK_REF_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((0, 0, ""),), "", 0)
+_BOOK_DIR_RE = re.compile(BOOK_ID_PATTERN)
+_CH_DIR_RE = re.compile(r"^ch-(\d+)$")
+_SCAN_PDF_RE = re.compile(r"^ch-(\d+)\.pdf$")
+_NON_BOOK_DIRS = frozenset({"book-scans", "class-notes", "crops", "quizes"})
+
+
+def chapter_ref_sort_key(
+    ref: ChapterRef | None,
+) -> tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]]:
+    """Total-order sort key placing validated ChapterRefs before None entries."""
+    return (0, ref.sort_key) if ref is not None else (1, _FALLBACK_REF_SORT_KEY)
+
+
+def infer_known_book(chapter: int) -> str | None:
+    """Returns canonical NTNU book ('1-1' for Ch 1..5, '1-2' for Ch 6..10), else None."""
+    for book_id, ch_range in BOOK_CHAPTER_RANGES.items():
+        if chapter in ch_range:
+            return book_id
+    return None
+
+
+def entry_chapter_ref(entry: dict[str, Any]) -> ChapterRef | None:
+    """Extracts a validated ChapterRef from a dict (inferring known book 1-1/1-2 only if omitted)."""
+    raw_ch = entry.get("chapter")
+    if not isinstance(raw_ch, int) or isinstance(raw_ch, bool) or raw_ch < 1:
+        return None
+    raw_book = entry.get("book")
+    if isinstance(raw_book, str) and raw_book.strip():
+        return ChapterRef(book=raw_book.strip(), chapter=raw_ch)
+    inferred = infer_known_book(raw_ch)
+    return ChapterRef(book=inferred, chapter=raw_ch) if inferred is not None else None
+
+
+def parse_chapter_ref_from_path(path: str | Path) -> ChapterRef | None:
+    """Parses ChapterRef from .../<book>/ch-<n>/... or .../<book>/ch-<n>.pdf paths."""
+    parts = list(Path(path).parts)
+    for idx in range(1, len(parts)):
+        part = parts[idx]
+        m_ch = _CH_DIR_RE.match(part) or (idx == len(parts) - 1 and _SCAN_PDF_RE.match(part))
+        if not m_ch:
+            continue
+        book_candidate = parts[idx - 1]
+        if book_candidate not in _NON_BOOK_DIRS and _BOOK_DIR_RE.fullmatch(book_candidate):
+            try:
+                return ChapterRef(book=book_candidate, chapter=int(m_ch.group(1)))
+            except ValueError:
+                continue
+    return None
+
+
+def _scan_scans_dir_refs(scans_dir: str) -> set[ChapterRef]:
+    """Discovers ChapterRefs from <scans_dir>/<book>/ch-<n>.pdf."""
+    root = Path(scans_dir)
+    if not root.exists():
+        return set()
+    refs: set[ChapterRef] = set()
+    for book_dir in root.iterdir():
+        if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
+            continue
+        for child in book_dir.iterdir():
+            m_pdf = _SCAN_PDF_RE.match(child.name) if child.is_file() else None
+            if m_pdf:
+                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_pdf.group(1))))
+    return refs
+
+
+def _scan_chapter_tree_refs(base_dir: str) -> set[ChapterRef]:
+    """Discovers ChapterRefs from <base_dir>/<book>/ch-<n>/ directories."""
+    root = Path(base_dir)
+    if not root.exists():
+        return set()
+    refs: set[ChapterRef] = set()
+    for book_dir in root.iterdir():
+        if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
+            continue
+        for child in book_dir.iterdir():
+            m_ch = _CH_DIR_RE.match(child.name) if child.is_dir() else None
+            if m_ch:
+                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_ch.group(1))))
+    return refs
+
+
+def _scan_vocab_file_refs(vocab_path: str) -> set[ChapterRef]:
+    """Extracts unique ChapterRefs present in data/vocabulary.json."""
+    target = Path(vocab_path)
+    if not target.exists():
+        return set()
+    try:
+        items = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    if not isinstance(items, list):
+        return set()
+    refs: set[ChapterRef] = set()
+    for item in items:
+        if isinstance(item, dict):
+            ref = entry_chapter_ref(item)
+            if ref is not None:
+                refs.add(ref)
+    return refs
+
+
+def _scan_crops_json_refs(crops_json_path: str) -> set[ChapterRef]:
+    """Extracts unique ChapterRefs present in data/crops.json."""
+    refs: set[ChapterRef] = set()
+    for key in load_crops_manifest(crops_json_path):
+        try:
+            refs.add(ChapterRef.parse(key))
+        except ValueError:
+            continue
+    return refs
+
+
+def discover_chapter_refs(
+    *,
+    scans_dir: str | None = None,
+    notes_dir: str | None = None,
+    crops_dir: str | None = None,
+    vocab_path: str | None = None,
+    crops_json_path: str | None = None,
+) -> list[ChapterRef]:
+    """Discovers sorted unique (book, chapter) references across media dirs, crops.json, and vocabulary.json."""
+    explicit_sources = (
+        (scans_dir, _scan_scans_dir_refs),
+        (notes_dir, _scan_chapter_tree_refs),
+        (crops_dir, _scan_chapter_tree_refs),
+        (vocab_path, _scan_vocab_file_refs),
+        (crops_json_path, _scan_crops_json_refs),
+    )
+    if any(arg is not None for arg, _ in explicit_sources):
+        refs: set[ChapterRef] = set()
+        for arg, scanner in explicit_sources:
+            if arg is not None:
+                refs |= scanner(arg)
+        return sorted(refs)
+    default_refs = (
+        _scan_scans_dir_refs(BOOK_SCANS_DIR)
+        | _scan_chapter_tree_refs(CLASS_NOTES_DIR)
+        | _scan_chapter_tree_refs(CROPS_DIR)
+        | _scan_vocab_file_refs(VOCABULARY_JSON)
+        | _scan_crops_json_refs(CROPS_JSON)
+    )
+    return sorted(default_refs)
+
+
+def _parse_int_or_ref(chapter: int | str | ChapterRef, book: str | None) -> ChapterRef | int:
+    """Parses explicit ChapterRef, '<book>:<ch>', or integer chapter with optional book check."""
+    if isinstance(chapter, ChapterRef):
+        if book is not None and chapter.book != book:
+            msg = f"Conflicting book arguments: '{book}' vs '{chapter.book}'."
+            raise ValueError(msg)
+        return chapter
+    if isinstance(chapter, str):
+        raw = chapter.strip()
+        if ":" in raw:
+            parsed = ChapterRef.parse(raw)
+            if book is not None and parsed.book != book:
+                msg = f"Conflicting book arguments: '--book {book}' vs '{parsed.key}'."
+                raise ValueError(msg)
+            return parsed
+        if not raw.isdigit():
+            msg = f"Invalid chapter specification '{chapter}'."
+            raise ValueError(msg)
+        return int(raw)
+    return chapter
+
+
+def resolve_chapter_ref(
+    chapter: int | str | ChapterRef,
+    book: str | None = None,
+    *,
+    known_refs: Iterable[ChapterRef] = (),
+) -> ChapterRef:
+    """Resolves a composite ChapterRef unambiguously, raising ValueError if --book is required."""
+    parsed = _parse_int_or_ref(chapter, book)
+    if isinstance(parsed, ChapterRef):
+        return parsed
+    ch_num = parsed
+    if book is not None:
+        return ChapterRef(book=book, chapter=ch_num)
+    matches = sorted({r for r in known_refs if r.chapter == ch_num})
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        books_str = ", ".join(m.book for m in matches)
+        msg = f"Ambiguous chapter {ch_num} found in multiple books ({books_str}). Pass --book explicitly."
+        raise ValueError(msg)
+    inferred = infer_known_book(ch_num)
+    if inferred is not None:
+        return ChapterRef(book=inferred, chapter=ch_num)
+    msg = f"Cannot infer book for chapter {ch_num}. Pass --book explicitly."
+    raise ValueError(msg)
+
+
+def resolve_cli_chapter_ref(
+    chapter: int | str | ChapterRef,
+    book: str | None = None,
+    *,
+    scans_dir: str | None = None,
+    notes_dir: str | None = None,
+    crops_dir: str | None = None,
+    vocab_path: str | None = None,
+    crops_json_path: str | None = None,
+) -> ChapterRef:
+    """Resolves a CLI --chapter/--book pair against discovered workspace references."""
+    known = discover_chapter_refs(
+        scans_dir=scans_dir,
+        notes_dir=notes_dir,
+        crops_dir=crops_dir,
+        vocab_path=vocab_path,
+        crops_json_path=crops_json_path,
+    )
+    return resolve_chapter_ref(chapter, book=book, known_refs=known)
+
+
+def resolve_path_hint_chapter_ref(
+    chapter: int | str | ChapterRef | None,
+    book: str | None = None,
+    *,
+    hint_path: str | Path | None = None,
+    known_refs: Iterable[ChapterRef] = (),
+) -> ChapterRef:
+    """Resolves a ChapterRef from explicit args and an optional <book>/ch-<n> path hint."""
+    path_ref = parse_chapter_ref_from_path(hint_path) if hint_path is not None else None
+    if chapter is None:
+        if path_ref is None:
+            msg = "Cannot infer '<book>:<chapter>' from path; pass --chapter/--book."
+            raise ValueError(msg)
+        if book is not None and path_ref.book != book:
+            msg = f"Conflicting book arguments: '--book {book}' vs path '{path_ref.key}'."
+            raise ValueError(msg)
+        return path_ref
+
+    parsed = _parse_int_or_ref(chapter, book)
+    if isinstance(parsed, ChapterRef):
+        if path_ref is not None and path_ref != parsed:
+            msg = f"Target '{parsed.key}' conflicts with path '{path_ref.key}'."
+            raise ValueError(msg)
+        return parsed
+    if path_ref is not None:
+        if path_ref.chapter != parsed or (book is not None and path_ref.book != book):
+            msg = f"Target ({book or '?'}, {parsed}) conflicts with path '{path_ref.key}'."
+            raise ValueError(msg)
+        return path_ref
+    return resolve_chapter_ref(parsed, book=book, known_refs=known_refs)
+
+
+def format_logical_jpg_path(ref: ChapterRef, char_key: str) -> str:
     """Returns a portable POSIX relative path for a chapter handwriting crop."""
-    return f"class-notes/my-writing/chapter-{chapter}/{char_key}.jpg"
+    return f"crops/{ref.book}/ch-{ref.chapter}/{char_key}.jpg"
+
+
+def resolve_book_scan_path(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves textbook scan PDF path (<base_dir>/<book>/ch-<n>.pdf)."""
+    root = Path(base_dir if base_dir is not None else BOOK_SCANS_DIR)
+    return root / ref.book / f"ch-{ref.chapter}.pdf"
+
+
+def resolve_class_notes_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves class-notes directory (<base_dir>/<book>/ch-<n>)."""
+    root = Path(base_dir if base_dir is not None else CLASS_NOTES_DIR)
+    return root / ref.book / f"ch-{ref.chapter}"
+
+
+def resolve_crops_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves crops directory (<base_dir>/<book>/ch-<n>)."""
+    root = Path(base_dir if base_dir is not None else CROPS_DIR)
+    return root / ref.book / f"ch-{ref.chapter}"
 
 
 def resolve_media_path(path_str: str) -> str:
@@ -202,17 +486,22 @@ def load_dictionary_stroke_counts(dict_path: str | None = None) -> dict[str, int
     return counts
 
 
-def sort_vocabulary(vocab_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Sorts syllabus vocabulary items deterministically by (chapter, timestamp, pinyin, character)."""
-    return sorted(
-        vocab_items,
-        key=lambda x: (
-            x.get("chapter") or 999,
-            x.get("timestamp") or "9999-99-99",
-            str(x.get("pinyin") or "").lower(),
-            str(x.get("character") or ""),
-        ),
+def _vocab_order_key(
+    item: dict[str, Any],
+) -> tuple[tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]], str, str, str]:
+    """Deterministic total-order sort key: (ChapterRef, timestamp, pinyin, character)."""
+    ref = entry_chapter_ref(item)
+    return (
+        chapter_ref_sort_key(ref),
+        str(item.get("timestamp") or "9999-99-99"),
+        str(item.get("pinyin") or "").lower(),
+        str(item.get("character") or ""),
     )
+
+
+def sort_vocabulary(vocab_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sorts syllabus vocabulary items deterministically by ((book, chapter), timestamp, pinyin, character)."""
+    return sorted(vocab_items, key=_vocab_order_key)
 
 
 def sort_components(
@@ -244,21 +533,35 @@ def _merge_slash_segments(values: list[str]) -> str:
     return " / ".join(segments)
 
 
+def _entry_merge_sort_key(
+    item: dict[str, Any],
+) -> tuple[tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]], str, str, str]:
+    """Merge ordering key prioritizing earliest (book, chapter), then timestamp, pinyin, english."""
+    ref = entry_chapter_ref(item)
+    return (
+        chapter_ref_sort_key(ref),
+        str(item.get("timestamp") or "9999-99-99"),
+        str(item.get("pinyin") or ""),
+        str(item.get("english") or ""),
+    )
+
+
 def merge_duplicate_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
-    """Merges multiple syllabus entries for the same character across chapters without clobbering."""
+    """Merges multiple syllabus entries for the same character across books/chapters without clobbering."""
     if not entries:
         msg = "entries must not be empty"
         raise ValueError(msg)
-    sorted_entries = sorted(
-        entries,
-        key=lambda x: (
-            int(x["chapter"]) if isinstance(x.get("chapter"), int) else 999,
-            str(x.get("timestamp") or "9999-99-99"),
-            str(x.get("pinyin") or ""),
-            str(x.get("english") or ""),
-        ),
-    )
+    sorted_entries = sorted(entries, key=_entry_merge_sort_key)
     base = dict(sorted_entries[0])
+    refs: list[str] = []
+    for entry in sorted_entries:
+        ref = entry_chapter_ref(entry)
+        if ref is not None and ref.key not in refs:
+            refs.append(ref.key)
+    base_ref = entry_chapter_ref(sorted_entries[0])
+    if base_ref is not None:
+        base["book"] = base_ref.book
+    base["chapter_refs"] = refs
     base["english"] = _merge_slash_segments([str(e.get("english") or "") for e in sorted_entries])
     base["pinyin"] = _merge_slash_segments([str(e.get("pinyin") or "") for e in sorted_entries])
     base["part_of_speech"] = _merge_slash_segments([str(e.get("part_of_speech") or "") for e in sorted_entries])
@@ -274,14 +577,18 @@ def merge_duplicate_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
     return base
 
 
-def group_and_merge_vocabulary(vocab_items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Groups vocabulary items by cleaned character name and merges duplicates."""
+def group_and_merge_vocabulary(
+    vocab_items: list[dict[str, Any]],
+    *,
+    normalize_aliases: bool = True,
+) -> dict[str, dict[str, Any]]:
+    """Groups vocabulary items by character key (alias-normalized by default) and merges duplicates."""
     groups: dict[str, list[dict[str, Any]]] = {}
     for item in vocab_items:
         raw_char = str(item.get("character") or "").strip()
         if not raw_char:
             continue
-        char_key = clean_character_name(raw_char)
+        char_key = clean_character_name(raw_char) if normalize_aliases else raw_char
         groups.setdefault(char_key, []).append(item)
     return {char_key: merge_duplicate_entries(items) for char_key, items in groups.items()}
 
@@ -306,25 +613,15 @@ def export_anki_tsv(
             return 0
         vocab_items = json.loads(vocab_path.read_text(encoding="utf-8"))
 
-    sorted_items = sort_vocabulary(vocab_items)
-    groups: dict[str, list[dict[str, Any]]] = {}
-    hanzi_order: list[str] = []
-    for row in sorted_items:
-        if not _is_exportable_syllabus_row(row):
-            continue
-        hanzi = str(row["character"]).strip()
-        if hanzi not in groups:
-            hanzi_order.append(hanzi)
-            groups[hanzi] = []
-        groups[hanzi].append(row)
+    learned_items = [row for row in sort_vocabulary(vocab_items) if _is_exportable_syllabus_row(row)]
+    merged_by_hanzi = group_and_merge_vocabulary(learned_items, normalize_aliases=False)
 
     target_output.parent.mkdir(parents=True, exist_ok=True)
     with target_output.open("w", encoding="utf-8", newline="") as fout:
         writer = csv.writer(fout, delimiter="\t", lineterminator="\n")
-        for hanzi in hanzi_order:
-            group = groups[hanzi]
-            merged = merge_duplicate_entries(group)
-            tags = list(dict.fromkeys(f"Chapter_{r['chapter']}" for r in group if r.get("chapter") is not None))
+        for hanzi, merged in merged_by_hanzi.items():
+            ref_keys = merged.get("chapter_refs") or []
+            tags = [ChapterRef.parse(ref_key).anki_tag for ref_key in ref_keys]
             writer.writerow(
                 [
                     hanzi,
@@ -334,15 +631,16 @@ def export_anki_tsv(
                 ]
             )
 
-    return len(hanzi_order)
+    return len(merged_by_hanzi)
 
 
 def _canonicalize_vocab_item(item: dict[str, Any]) -> dict[str, Any]:
-    """Validates and normalizes a vocabulary dict into canonical 10-field VocabEntry order."""
+    """Validates and normalizes a vocabulary dict into canonical 11-field VocabEntry order."""
     normalized = {
         "character": item["character"],
         "pinyin": item["pinyin"],
         "english": item["english"],
+        "book": item.get("book") or "",
         "chapter": item["chapter"],
         "category": item.get("category") or "Vocabulary",
         "part_of_speech": item.get("part_of_speech") or "",
@@ -380,6 +678,29 @@ def save_vocabulary(
     if auto_export_anki:
         anki_out = str(target_path.parent / "anki.tsv") if path else None
         export_anki_tsv(sorted_items, output_path=anki_out)
+
+
+def load_crops_manifest(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
+    """Loads unified handwriting crop manifest from data/crops.json keyed by '<book>:<chapter>'."""
+    target = Path(path if path is not None else CROPS_JSON)
+    if not target.exists():
+        return {}
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k): v for k, v in data.items() if isinstance(v, dict)}
+
+
+def save_crops_manifest(manifest: dict[str, dict[str, Any]], path: str | Path | None = None) -> None:
+    """Sorts chapters in data/crops.json by ChapterRef and writes canonical JSON."""
+    target = Path(path if path is not None else CROPS_JSON)
+    normalized = {ChapterRef.parse(k).key: v for k, v in manifest.items()}
+    sorted_manifest = {k: normalized[k] for k in sorted(normalized, key=ChapterRef.parse)}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(sorted_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def save_components(

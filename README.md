@@ -23,18 +23,18 @@ A structured learning data pipeline that transforms NTNU *Practical Audio-Visual
 * **Verified Totals:** **9 / 10** chapters fully ingested, **343** syllabus vocabulary items (`data/vocabulary.json`), **412** building-block derivatives (`data/components.json`), and **338** unique Anki flashcards (`data/anki.tsv`).
 * **Live Notion Knowledge Graph:** [Mandarin NTNU Status Page](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
 
-| Chapter | Overall State | Track A: Book Scan | Track A: Vocab OCR | Track B: Notes PDF | Track B: Crops | Track C: Reconciled | Track C: Anki Export | Track D: Notion Sync |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Chapter 1** | `FULLY_INGESTED` | ✅ | ✅ (42 words) | ✅ (4 notes) | ✅ (40 crops) | ✅ (42/42 dates) | ✅ (42 exported) | ✅ |
-| **Chapter 2** | `FULLY_INGESTED` | ✅ | ✅ (46 words) | ✅ (3 notes) | ✅ (46 crops) | ✅ (46/46 dates) | ✅ (46 exported) | ✅ |
-| **Chapter 3** | `FULLY_INGESTED` | ✅ | ✅ (41 words) | ✅ (4 notes) | ✅ (39 crops) | ✅ (41/41 dates) | ✅ (41 exported) | ✅ |
-| **Chapter 4** | `FULLY_INGESTED` | ✅ | ✅ (35 words) | ✅ (4 notes) | ✅ (35 crops) | ✅ (35/35 dates) | ✅ (35 exported) | ✅ |
-| **Chapter 5** | `FULLY_INGESTED` | ✅ | ✅ (37 words) | ✅ (4 notes) | ✅ (36 crops) | ✅ (37/37 dates) | ✅ (37 exported) | ✅ |
-| **Chapter 6** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (2 notes) | ✅ (35 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
-| **Chapter 7** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (3 notes) | ✅ (36 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
-| **Chapter 8** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (5 notes) | ✅ (35 crops) | ✅ (34/34 dates) | ✅ (34 exported) | ✅ |
-| **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ (30 exported) | ✅ |
-| **Chapter 10** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+| Book | Chapter | Overall State | textbook-vocab (Track A): Book Scan | textbook-vocab (Track A): Vocab OCR | handwriting-crop (Track B): Notes PDF | handwriting-crop (Track B): Crops | notion-sync (Track C): Reconciled | notion-sync (Track C): Anki Export | notion-sync (Track D): Notion Sync |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1-1 | **Chapter 1** | `FULLY_INGESTED` | ✅ | ✅ (42 words) | ✅ (4 notes) | ✅ (40 crops) | ✅ (42/42 dates) | ✅ (42 exported) | ✅ |
+| 1-1 | **Chapter 2** | `FULLY_INGESTED` | ✅ | ✅ (46 words) | ✅ (3 notes) | ✅ (46 crops) | ✅ (46/46 dates) | ✅ (46 exported) | ✅ |
+| 1-1 | **Chapter 3** | `FULLY_INGESTED` | ✅ | ✅ (41 words) | ✅ (4 notes) | ✅ (39 crops) | ✅ (41/41 dates) | ✅ (41 exported) | ✅ |
+| 1-1 | **Chapter 4** | `FULLY_INGESTED` | ✅ | ✅ (35 words) | ✅ (4 notes) | ✅ (35 crops) | ✅ (35/35 dates) | ✅ (35 exported) | ✅ |
+| 1-1 | **Chapter 5** | `FULLY_INGESTED` | ✅ | ✅ (37 words) | ✅ (4 notes) | ✅ (36 crops) | ✅ (37/37 dates) | ✅ (37 exported) | ✅ |
+| 1-2 | **Chapter 6** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (2 notes) | ✅ (35 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
+| 1-2 | **Chapter 7** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (3 notes) | ✅ (36 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
+| 1-2 | **Chapter 8** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (5 notes) | ✅ (35 crops) | ✅ (34/34 dates) | ✅ (34 exported) | ✅ |
+| 1-2 | **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ (30 exported) | ✅ |
+| 1-2 | **Chapter 10** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 
 > [!NOTE]
 > **Data Integrity Notes:** `data/anki.tsv` exports **338** unique Hanzi cards from **343** syllabus items because cross-chapter duplicate words are deduplicated into merged flashcards. Handwriting crop counts on disk can exceed syllabus word counts when extra practice characters/phrases from class worksheets are cropped.
@@ -49,6 +49,7 @@ Mandarin NTNU/
 ├── data/
 │   ├── vocabulary.json        # Sorted syllabus vocabulary & phrases
 │   ├── components.json        # Unlearned building blocks (Radicals, Components, Characters)
+│   ├── crops.json             # Unified handwriting crop manifest keyed by <book>:<chapter>
 │   ├── anki.tsv               # Auto-generated 4-column Anki flashcard export
 │   └── static/dictionary.jsonl# Offline MakeMeAHanzi stroke-count & etymology lookup
 ├── ingestion_status.json      # Machine-readable pipeline state & synced-chapters snapshot
@@ -62,30 +63,30 @@ Mandarin NTNU/
 └── .github/                   # CI workflow, PR template, and Issue templates
 ```
 
-*(Media directories `vocabulary/book-scans/`, `class-notes/`, `class-notes/my-writing/`, and `quizes/` live locally/under `MANDARIN_MEDIA_DIR` and are `.gitignore`d.)*
+*(Media directories `book-scans/`, `class-notes/`, `crops/`, and `quizes/` organize volumes uniformly as `<book>/ch-<N>` locally/under `MANDARIN_MEDIA_DIR` and are 100% `.gitignore`d.)*
 
 ---
 
 ## Quick CLI Reference
 
-Use the project virtual environment (`./venv/bin/`); install or update dev dependencies with `./venv/bin/pip install -e ".[dev]"`:
+Use the project virtual environment (`./venv/bin/`); install or update dev dependencies with `./venv/bin/pip install -e ".[dev]"` (`--book` / `<book>:<ch>` targets any volume, e.g., `--book 1-2 --chapter 10` or `--chapter 2-1:1`):
 
 ```bash
 # Refresh machine status & sync this README dashboard (or --check for CI read-only verification)
 ./venv/bin/python -m src.check_status
-./venv/bin/python -m src.check_status --check --chapter 10
+./venv/bin/python -m src.check_status --check --book 1-2 --chapter 10
 
 # Re-sort JSON stores and regenerate data/anki.tsv
 ./venv/bin/python -m src.sync_vocabulary_and_anki
 
 # Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
-./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "class-notes/my-writing/chapter-10"
+./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "crops/1-2/ch-10"
 
 # Reconcile chapter timestamps & build deterministic Notion batch payloads
-./venv/bin/python -m src.reconcile_and_batch --chapter 10
+./venv/bin/python -m src.reconcile_and_batch --book 1-2 --chapter 10
 
 # Audit live Notion database dump against local stores & strict handwriting coverage
-./venv/bin/python -m src.audit_database scratch/existing_db.json --strict-handwriting --filtered-view-json scratch/by_chapter.json --chapter 10
+./venv/bin/python -m src.audit_database scratch/existing_db.json --strict-handwriting --filtered-view-json scratch/by_chapter.json --book 1-2 --chapter 10
 
 # Render a 100% vector Notability handwriting quiz PDF
 ./venv/bin/python -m src.generate_quiz_pdf --spec scratch/quiz_spec.json --out "quizes/chapter 10 quiz 1.pdf"

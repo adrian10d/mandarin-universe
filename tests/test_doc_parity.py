@@ -6,13 +6,13 @@ import json
 import re
 from pathlib import Path
 
-from src.models import IngestionStatusReport
+from src.models import ChapterRef, IngestionStatusReport
 from src.shared import ANKI_TSV, COMPONENTS_JSON, STATUS_JSON_PATH, VOCABULARY_JSON, WORKSPACE_ROOT
 
 ROOT = Path(WORKSPACE_ROOT)
 
 
-def _load_ground_truth() -> tuple[list[dict[str, object]], list[dict[str, object]], int, list[int]]:
+def _load_ground_truth() -> tuple[list[dict[str, object]], list[dict[str, object]], int, list[ChapterRef]]:
     vocab = json.loads(Path(VOCABULARY_JSON).read_text(encoding="utf-8"))
     comps = json.loads(Path(COMPONENTS_JSON).read_text(encoding="utf-8"))
     report = IngestionStatusReport.model_validate(json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8")))
@@ -58,28 +58,30 @@ def test_root_readme_chapter_matrix_parity() -> None:
     assert "Track E" not in readme_text
 
     row_pattern = re.compile(
-        r"^\|\s*\*\*Chapter\s+(\d+)\*\*\s*\|\s*`([^`]+)`\s*\|\s*✅\s*\|\s*"
+        r"^\|\s*([^|\s]+)\s*\|\s*\*\*Chapter\s+(\d+)\*\*\s*\|\s*`([^`]+)`\s*\|\s*✅\s*\|\s*"
         r"✅\s*\((\d+)\s+words\)\s*\|\s*✅\s*\((\d+)\s+notes\)\s*\|\s*"
         r"✅\s*\((\d+)\s+crops\)\s*\|\s*✅\s*\((\d+)/(\d+)\s+dates\)\s*\|\s*"
         r"✅\s*\((\d+)\s+exported\)\s*\|\s*✅\s*\|$",
         re.MULTILINE,
     )
-    found_chapters: dict[int, tuple[str, int, int, int, int, int]] = {}
+    found_chapters: dict[ChapterRef, tuple[str, int, int, int, int, int]] = {}
     for match in row_pattern.finditer(readme_text):
-        ch = int(match.group(1))
-        found_chapters[ch] = (
-            match.group(2),
-            int(match.group(3)),
+        ref = ChapterRef(book=match.group(1), chapter=int(match.group(2)))
+        found_chapters[ref] = (
+            match.group(3),
             int(match.group(4)),
-            int(match.group(6)),
+            int(match.group(5)),
             int(match.group(7)),
             int(match.group(8)),
+            int(match.group(9)),
         )
 
     assert sorted(found_chapters.keys()) == sorted(synced_chapters)
-    for ch in synced_chapters:
-        expected_cnt = sum(1 for it in vocab if it.get("chapter") == ch and it.get("timestamp"))
-        state, v_cnt, n_cnt, dated_cnt, total_cnt, anki_cnt = found_chapters[ch]
+    for ref in synced_chapters:
+        expected_cnt = sum(
+            1 for it in vocab if it.get("book") == ref.book and it.get("chapter") == ref.chapter and it.get("timestamp")
+        )
+        state, v_cnt, n_cnt, dated_cnt, total_cnt, anki_cnt = found_chapters[ref]
         assert state == "FULLY_INGESTED"
         assert v_cnt == expected_cnt
         assert n_cnt >= 1
@@ -109,7 +111,11 @@ def test_retired_docs_absent_and_status_json_synced() -> None:
     assert "status/ledger.json" not in readme_text
     assert "status/ingestion_status.json" not in readme_text
     assert not re.search(r"components\.json\s+#\s+\d+\s+unlearned building blocks", readme_text)
-    assert re.search(r"^\|\s*\*\*Chapter\s+10\*\*\s*\|\s*`INPUTS_READY_PENDING_EXTRACTION`", readme_text, re.MULTILINE)
+    assert re.search(
+        r"^\|\s*1-2\s*\|\s*\*\*Chapter\s+10\*\*\s*\|\s*`INPUTS_READY_PENDING_EXTRACTION`",
+        readme_text,
+        re.MULTILINE,
+    )
 
     status_data = json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8"))
     summary = status_data["summary"]

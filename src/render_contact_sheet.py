@@ -5,20 +5,27 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PIL import Image, ImageDraw, ImageFont
 
 from src.generate_quiz_pdf import resolve_cjk_ttf
 from src.shared import (
-    MY_WRITING_DIR,
+    CROPS_DIR,
     VOCABULARY_JSON,
     WORKSHEET_BOX_HEIGHT_PX,
     WORKSHEET_PAD_PX,
     clean_character_name,
+    entry_chapter_ref,
+    parse_chapter_ref_from_path,
+    resolve_cli_chapter_ref,
+    resolve_crops_dir,
+    resolve_path_hint_chapter_ref,
 )
+
+if TYPE_CHECKING:
+    from src.models import ChapterRef
 
 TILE_PAD = 14
 HEADER_H = 38
@@ -39,15 +46,20 @@ def discover_crop_files(chapter_dir: Path) -> list[Path]:
     )
 
 
-def _infer_chapter_number(chapter: int | None, chapter_dir: Path) -> int | None:
-    if chapter is not None:
-        return chapter
-    match = re.search(r"chapter-(\d+)$", chapter_dir.name)
-    return int(match.group(1)) if match else None
+def _infer_chapter_ref(
+    book: str | None,
+    chapter: int | str | ChapterRef | None,
+    chapter_dir: Path,
+) -> ChapterRef | None:
+    """Infers composite ChapterRef from explicit args or chapter_dir path."""
+    path_ref = parse_chapter_ref_from_path(chapter_dir)
+    if chapter is None and path_ref is None:
+        return None
+    return resolve_path_hint_chapter_ref(chapter, book=book, hint_path=chapter_dir)
 
 
-def _load_pinyin_lookup(vocab_path: Path, chapter: int | None) -> dict[str, str]:
-    """Builds a character -> pinyin lookup table prioritizing items in target chapter."""
+def _load_pinyin_lookup(vocab_path: Path, target_ref: ChapterRef | None) -> dict[str, str]:
+    """Builds a character -> pinyin lookup table prioritizing items in target (book, chapter)."""
     if not vocab_path.is_file():
         return {}
     try:
@@ -67,7 +79,7 @@ def _load_pinyin_lookup(vocab_path: Path, chapter: int | None) -> dict[str, str]
         if not char or not pinyin:
             continue
         cleaned = clean_character_name(char)
-        if chapter is not None and entry.get("chapter") == chapter:
+        if target_ref is not None and entry_chapter_ref(entry) == target_ref:
             chapter_exact.setdefault(char, pinyin)
             chapter_exact.setdefault(cleaned, pinyin)
         fallback.setdefault(char, pinyin)
@@ -180,8 +192,9 @@ def _load_crop_images(crop_paths: list[Path]) -> list[tuple[Path, Image.Image]]:
 
 
 def render_chapter_contact_sheet(
-    chapter: int | None = None,
+    chapter: int | str | ChapterRef | None = None,
     *,
+    book: str | None = None,
     input_dir: str | Path | None = None,
     output_path: str | Path | None = None,
     cols: int = 5,
@@ -195,7 +208,20 @@ def render_chapter_contact_sheet(
         msg = "Either chapter or input_dir must be provided."
         raise ValueError(msg)
 
-    chapter_dir = Path(input_dir) if input_dir is not None else Path(MY_WRITING_DIR) / f"chapter-{chapter}"
+    vocab_file = Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON)
+    if input_dir is not None:
+        chapter_dir = Path(input_dir)
+        inferred_ref = _infer_chapter_ref(book, chapter, chapter_dir)
+    else:
+        assert chapter is not None
+        inferred_ref = resolve_cli_chapter_ref(
+            chapter,
+            book=book,
+            crops_dir=CROPS_DIR,
+            vocab_path=str(vocab_file),
+        )
+        chapter_dir = resolve_crops_dir(inferred_ref, base_dir=CROPS_DIR)
+
     out_path = Path(output_path) if output_path is not None else chapter_dir / "contact_sheet.png"
     if out_path.suffix.lower() != ".png":
         msg = f"Contact sheet must use a .png extension to avoid polluting .jpg crop globs: {out_path}"
@@ -207,8 +233,7 @@ def render_chapter_contact_sheet(
         raise FileNotFoundError(msg)
 
     loaded = _load_crop_images(crop_paths)
-    inferred_ch = _infer_chapter_number(chapter, chapter_dir)
-    pinyin_map = _load_pinyin_lookup(Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON), inferred_ch)
+    pinyin_map = _load_pinyin_lookup(vocab_file, inferred_ref)
     font = _load_label_font()
 
     max_w = max(img.width for _, img in loaded)
@@ -236,7 +261,8 @@ def render_chapter_contact_sheet(
 def main() -> None:
     """CLI entry point for rendering a chapter handwriting visual QA contact sheet."""
     parser = argparse.ArgumentParser(description="Render per-chapter handwriting contact_sheet.png for visual QA")
-    parser.add_argument("--chapter", type=int, default=None, help="Target chapter number")
+    parser.add_argument("--book", default=None, help="Book ID (e.g. '1-2', '2-1'); required when chapter is ambiguous")
+    parser.add_argument("--chapter", default=None, help="Target chapter number or '<book>:<chapter>'")
     parser.add_argument("--input-dir", default=None, help="Override handwriting crop directory")
     parser.add_argument("--out", default=None, help="Override output .png contact sheet path")
     parser.add_argument("--cols", type=int, default=5, help="Number of grid columns (default: 5)")
@@ -245,12 +271,16 @@ def main() -> None:
     if args.chapter is None and args.input_dir is None:
         parser.error("One of --chapter or --input-dir is required.")
 
-    out_path = render_chapter_contact_sheet(
-        args.chapter,
-        input_dir=args.input_dir,
-        output_path=args.out,
-        cols=args.cols,
-    )
+    try:
+        out_path = render_chapter_contact_sheet(
+            args.chapter,
+            book=args.book,
+            input_dir=args.input_dir,
+            output_path=args.out,
+            cols=args.cols,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     print(f"Rendered contact sheet: {out_path}")
 
 

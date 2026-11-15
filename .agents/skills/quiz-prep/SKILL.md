@@ -1,12 +1,12 @@
 ---
 name: quiz-prep
-description: Generates 100% vector Mandarin handwriting quiz practice sheets (quizes/chapter {N} quiz {M}.pdf) optimized for Notability progressive-disclosure swipe-left practice on iPad. Strictly filters to marked characters on whiteboard photos, looks up Pinyin/English/crops and stroke/etymology metadata, delegates semantic grouping and 1–3 word hook drafting to quiz-hook-drafter (Track F: TASK_F2), presents an inline HTML editor widget, and renders a multi-page Type 42 vector PDF.
+description: Generates 100% vector Mandarin handwriting quiz practice sheets under quizes/ optimized for Notability progressive-disclosure swipe-left practice on iPad. Strictly filters to marked characters on whiteboard photos, looks up Pinyin/English/crops and stroke/etymology metadata, delegates semantic grouping and 1–3 word hook drafting to quiz-hook-drafter (Track F: TASK_F2), presents an inline HTML editor widget, and renders a multi-page Type 42 vector PDF.
 ---
 
 # Mandarin Quiz Practice Sheet Generator (`quiz-prep`, Track F)
 
-**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `class-notes/my-writing/`
-**Outputs:** `quizes/chapter {N} quiz {M}.pdf` (plus temporary `scratch/quiz_spec.json`)
+**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `crops/{BOOK}/ch-{N}/`
+**Outputs:** `--out "quizes/chapter {N} quiz {M}.pdf"` (or any path under `quizes/`), plus temporary `scratch/quiz_spec.json`
 **Scripts:** `src/lookup_quiz_words.py`, `src/generate_quiz_pdf.py` | **Subagent (`TASK_F2`):** `.agents/agents/quiz-hook-drafter.md`
 
 ---
@@ -20,18 +20,18 @@ Always use `./venv/bin/python`. When rendering PDFs or launching matplotlib in s
 ## Step 1: Extract Target Words & Build Spec (`TASK_F1`)
 
 1. **MANDATORY Selection-Mark Inspection:** If given a whiteboard photo containing checkmarks, stars, circles, underlines, or teacher highlights, extract **ONLY** marked/checked items and exclude all unmarked characters on the same board. Confirm ambiguous marks briefly with the user first.
-2. Run deterministic lookup to inspect verified Pinyin/English, handwriting crop paths, and offline `dictionary.jsonl` stroke counts (and optionally dump known Ch<=N vocab for `TASK_F2`):
+2. Run deterministic lookup to inspect verified Pinyin/English, handwriting crop paths, and offline `dictionary.jsonl` stroke counts (and optionally dump known `(book, chapter) <= cutoff` vocab for `TASK_F2`):
    ```bash
-   ./venv/bin/python -m src.lookup_quiz_words --chapter {N} --words "語詞1,語詞2,..." --out-spec scratch/quiz_spec.json
-   ./venv/bin/python -m src.lookup_quiz_words --chapter {N} --list-known --known-up-to {N} > scratch/known_vocab.txt
+   ./venv/bin/python -m src.lookup_quiz_words --book {BOOK} --chapter {N} --words "語詞1,語詞2,..." --out-spec scratch/quiz_spec.json
+   ./venv/bin/python -m src.lookup_quiz_words --book {BOOK} --chapter {N} --list-known --known-up-to {BOOK}:{N} > scratch/known_vocab.txt
    ```
-   *(If a character is absent from `data/vocabulary.json`—e.g., an uningested chapter—supply `pinyin`/`english` from the photo and confirm with the user; lookup still fills stroke counts from `data/static/dictionary.jsonl`.)*
+   *(You may also pass `<book>:<ch>` such as `1-2:10` or `2-1:1` directly to `--chapter` or `--known-up-to`; when `--book` is omitted on an ambiguous chapter number, lookup fails fast rather than guessing. If a character is absent from `data/vocabulary.json`—e.g., an uningested chapter—supply `pinyin`/`english` from the photo and confirm with the user; lookup still fills stroke counts from `data/static/dictionary.jsonl`.)*
 
 ---
 
 ## Step 2: Delegate Mental Hook Drafting & Grouping (`TASK_F2`)
 
-Delegate **`TASK_F2`** to **`quiz-hook-drafter`** (`Model: "flash"`, or `"pro"` for complex semantic nuance). Pass the target chapter `{N}`, verified target list, `scratch/quiz_spec.json` + `scratch/known_vocab.txt` paths, and any user grouping requests. All known-vocab anchoring (`Ch <= N`), semantic clustering, ascending `total_strokes` ordering, and strict 6-rule ASCII hook constraints are owned by `.agents/agents/quiz-hook-drafter.md`. If `quiz-hook-drafter` runs read-only and returns the updated JSON payload instead of writing disk, save its JSON into `scratch/quiz_spec.json` before Step 3.
+Delegate **`TASK_F2`** to **`quiz-hook-drafter`** (`Model: "flash"`, or `"pro"` for complex semantic nuance). Pass the target `(book, chapter)` (`{BOOK}:{N}`), verified target list, `scratch/quiz_spec.json` + `scratch/known_vocab.txt` paths, and any user grouping requests. All known-vocab anchoring (`(book, chapter) <= ({BOOK}, {N})`), semantic clustering, ascending `total_strokes` ordering, and strict 6-rule ASCII hook constraints are owned by `.agents/agents/quiz-hook-drafter.md`. If `quiz-hook-drafter` runs read-only and returns the updated JSON payload instead of writing disk, save its JSON into `scratch/quiz_spec.json` before Step 3.
 
 ---
 
@@ -42,7 +42,7 @@ Delegate **`TASK_F2`** to **`quiz-hook-drafter`** (`Model: "flash"`, or `"pro"` 
    ./venv/bin/python -m src.generate_quiz_pdf \
      --spec scratch/quiz_spec.json \
      --emit-widget-html "<Artifact Directory Path>/quiz_widget.html" \
-     --widget-title "Chapter {N} Quiz {M} Mental Hooks"
+     --widget-title "Book {BOOK} Chapter {N} Quiz {M} Mental Hooks"
    ```
 2. Render it inline in chat using `<agent-embed>` so the user can adjust any hook and reply with `Char | New Hook` edits (or approve as-is).
 3. Pass confirmed edits via `--hooks-file scratch/hooks.txt` (`Char | New Hook` lines) or `--hooks-text "..."` in Step 4.

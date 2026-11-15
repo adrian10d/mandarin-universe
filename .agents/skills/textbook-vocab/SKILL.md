@@ -5,11 +5,11 @@ description: Parses and extracts Mandarin vocabulary tables from textbook scan P
 
 # Textbook Vocabulary Extraction & 1-Level Decomposition (`textbook-vocab`, Track A)
 
-**Inputs:** `vocabulary/book-scans/vocabulary-chapter-{N}.pdf`, `data/static/dictionary.jsonl`
+**Inputs:** `book-scans/{BOOK}/ch-{N}.pdf`, `data/static/dictionary.jsonl`
 **Outputs:** Sorted `data/vocabulary.json`, `data/components.json`, and auto-synced `data/anki.tsv`
 **Scripts & Helpers:** `src/extract_book_vocab.py`, `src/shared.py` (`save_vocabulary`, `save_components`)
 
-Read `vocabulary/book-scans/vocabulary-chapter-{N}.pdf` in vision mode and follow this procedure using `./venv/bin/python`.
+Read the deposited chapter PDF in vision mode and follow this procedure using `./venv/bin/python`.
 
 ---
 
@@ -20,7 +20,7 @@ Extract every row from `Vocabulary`, `Proper Noun`, and `Phrases` tables cleanly
   ```bash
   ./venv/bin/python -m src.extract_book_vocab \
     --char "字詞" --pinyin "pīnyīn" --zhuyin "ㄓㄨˋ ㄧㄣ" \
-    --english "gloss" --chapter {N} --pos "N" --category "Vocabulary" \
+    --english "gloss" --book {BOOK} --chapter {N} --pos "N" --category "Vocabulary" \
     --components "c1,c2"
   ```
 * Keep textbook glosses complete, preserve Taiwan traditional orthography, use comma/slash-free clean strings where appropriate, and keep `timestamp: ""` / `jpg_path: ""` empty until class note crops arrive (never guess dates).
@@ -43,7 +43,7 @@ Decompose syllabus vocabulary strictly **1 level deep** into Notion Knowledge Gr
 ## Step 3: Canonical Save, Auto-Export & Validation
 
 Always persist edits through **`save_vocabulary()`** and **`save_components()`** in `src/shared.py` (never dump raw unsorted JSON manually):
-* `save_vocabulary(vocab_items)` validates Pydantic models (`VocabEntry`), enforces canonical 10-field key ordering, sorts deterministically by `(chapter, character)`, writes `data/vocabulary.json`, and auto-exports `data/anki.tsv`.
+* `save_vocabulary(vocab_items)` validates Pydantic models (`VocabEntry`), enforces canonical 11-field key ordering (including `book`), sorts deterministically by `(ChapterRef(book, chapter), character)`, writes `data/vocabulary.json`, and auto-exports `data/anki.tsv` with hierarchical `Book_{book}::Chapter_{NN}` tags.
 * `save_components(comp_items)` validates `ComponentEntry`, normalizes 6-field key ordering, sorts cleanly, and writes `data/components.json`.
 * Verify schema, Tier 2 promotion, and decomposition integrity immediately after saving:
   ```bash
@@ -54,12 +54,13 @@ Always persist edits through **`save_vocabulary()`** and **`save_components()`**
 
 ## Step 4: Canonical JSON Formats
 
-**`data/vocabulary.json` entry (exact 10-key canonical order):**
+**`data/vocabulary.json` entry (exact 11-key canonical order):**
 ```json
 {
   "character": "方便",
   "pinyin": "fāngbiàn",
   "english": "convenient",
+  "book": "1-2",
   "chapter": 8,
   "category": "Vocabulary",
   "part_of_speech": "Vs",

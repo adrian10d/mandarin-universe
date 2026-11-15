@@ -745,11 +745,14 @@ def _load_font_bundle() -> dict[str, Any]:
 
 
 def _resolve_quiz_output_path(out_arg: str) -> Path:
-    """Resolves a quiz output path relative to WORKSPACE_ROOT or QUIZES_DIR."""
+    """Resolves a quiz output path relative to QUIZES_DIR (bare or quizes/*) or WORKSPACE_ROOT."""
     if os.path.isabs(out_arg):
         return Path(out_arg)
-    if "/" not in out_arg and "\\" not in out_arg:
-        return Path(QUIZES_DIR) / out_arg
+    normalized = out_arg.replace("\\", "/")
+    if normalized.startswith("quizes/"):
+        return Path(QUIZES_DIR) / normalized.removeprefix("quizes/")
+    if "/" not in normalized:
+        return Path(QUIZES_DIR) / normalized
     return Path(WORKSPACE_ROOT) / out_arg
 
 

@@ -1,16 +1,38 @@
 {
   "graduated_chapters": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9
+    "1-1:1",
+    "1-1:2",
+    "1-1:3",
+    "1-1:4",
+    "1-1:5",
+    "1-2:6",
+    "1-2:7",
+    "1-2:8",
+    "1-2:9"
   ],
   "chapter_vocabulary_sha256": {
+    "1-1:chapter_1": "47f4104fffa6ffe5283ad32d8ff16c32a85492300a8c370749e263c44c9ca3f9",
+    "1-1:chapter_2": "90f7a375f7058ca8b305d7db78512628535f2476bc4ee68cc005c8deeae53523",
+    "1-1:chapter_3": "88d300634a7ef33b584c5e34579de4d14d9efeef3e16ee418d4bd4ccc42c82a3",
+    "1-1:chapter_4": "d59b8ab0c5aad2973d067f8cd16c22c546ae5fd57ad19055dd976f1a7d70613c",
+    "1-1:chapter_5": "4d911b13853919c8f32877a4aab0d14ad6701b65e62c070abc50094e67aa068c",
+    "1-2:chapter_6": "118d99a0ae6dc969e5c11f0010794accab9e88041befc97b2630980bf7b255cd",
+    "1-2:chapter_7": "30aadc8c2071989fde298c5ee3cae4d4d119d52791ae93a3bc01caaffb624c69",
+    "1-2:chapter_8": "e30f354e52d1ec100413b3aaf5ef7a4a386ab64601221895b068cec0ffe68a74",
+    "1-2:chapter_9": "f72ce358e35e5f7662ab3606498ffd53b64a69bacad11f3893706a48efca64a7"
+  },
+  "chapter_vocabulary_counts": {
+    "1-1:chapter_1": 42,
+    "1-1:chapter_2": 46,
+    "1-1:chapter_3": 41,
+    "1-1:chapter_4": 35,
+    "1-1:chapter_5": 37,
+    "1-2:chapter_6": 39,
+    "1-2:chapter_7": 39,
+    "1-2:chapter_8": 34,
+    "1-2:chapter_9": 30
+  },
+  "legacy_chapter_vocabulary_10field_sha256": {
     "chapter_1": "c37ce09dc78e27b0bbb9fd96817be170b15f47394c4318d1409ab4a15871a2fb",
     "chapter_2": "01ca247ed71e0d86432f573a8c325a9c0f1f40bd131f3411d9433213be3e8e9c",
     "chapter_3": "e9a0bb291744fcaa7f3bd31b804f1da6f0e932e37a4c0c87aed57995f1d66f77",
@@ -21,19 +43,9 @@
     "chapter_8": "823dcde023773731566bdca5a578029790f9866c381c30cfac7d416467d1bf9c",
     "chapter_9": "12229229b8ae2d110f05d3b0ac26a2f5e90c524c9ed592783557c982ae275aed"
   },
-  "chapter_vocabulary_counts": {
-    "chapter_1": 42,
-    "chapter_2": 46,
-    "chapter_3": 41,
-    "chapter_4": 35,
-    "chapter_5": 37,
-    "chapter_6": 39,
-    "chapter_7": 39,
-    "chapter_8": 34,
-    "chapter_9": 30
-  },
   "components_sha256": "c6f23fa21c2e4b09c027906286503267fd40a23bc6b4db8cb1a9050464f03bcc",
   "components_count": 412,
-  "anki_tsv_sha256": "f03edbf2627d103d670903753fccc84b9ad3126969bbd3506f1e1202faa624a2",
+  "anki_tsv_sha256": "522ef513d5fa4d4cc2f2529304633ec5da728ff23ccf7648b9016e06ab36ea29",
+  "legacy_anki_tsv_sha256": "f03edbf2627d103d670903753fccc84b9ad3126969bbd3506f1e1202faa624a2",
   "anki_tsv_row_count": 338
 }

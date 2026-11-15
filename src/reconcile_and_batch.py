@@ -9,15 +9,24 @@ import re
 from pathlib import Path
 from typing import Any
 
+from src.models import ChapterRef
 from src.shared import (
+    CROPS_DIR,
+    CROPS_JSON,
     DATA_SOURCE_ID,
     DERIVATIVE_CATEGORIES,
-    MY_WRITING_DIR,
     VOCABULARY_JSON,
     clean_character_name,
+    discover_chapter_refs,
+    entry_chapter_ref,
     format_logical_jpg_path,
     group_and_merge_vocabulary,
+    infer_known_book,
+    load_crops_manifest,
     merge_duplicate_entries,
+    parse_chapter_ref_from_path,
+    resolve_chapter_ref,
+    resolve_crops_dir,
     resolve_media_path,
     save_vocabulary,
 )
@@ -177,55 +186,96 @@ def load_existing_db(
     return existing_map
 
 
+CropKey = tuple[ChapterRef | None, str]
+
+
+def _read_manifest_dates(
+    crops_manifest: dict[str, Any],
+    dir_ref: ChapterRef | None,
+    manifest_dates: dict[CropKey, str],
+) -> None:
+    """Loads non-empty dates from unified crops manifest slice into manifest_dates keyed by (dir_ref, char)."""
+    if dir_ref is None:
+        return
+    mdata = crops_manifest.get(dir_ref.key, {})
+    if not isinstance(mdata, dict):
+        return
+    for key, val in mdata.items():
+        if isinstance(val, dict) and isinstance(val.get("date"), str) and val["date"]:
+            manifest_dates[(dir_ref, str(key))] = val["date"]
+
+
 def _scan_single_crop_dir(
     directory: str,
     handwriting_dir: str,
-    available_files: dict[str, str],
-    manifest_dates: dict[str, str],
+    available_files: dict[CropKey, str],
+    manifest_dates: dict[CropKey, str],
+    *,
+    crops_manifest: dict[str, Any],
+    explicit_ref: ChapterRef | None = None,
 ) -> None:
     """Scans a single chapter handwriting directory for manifest dates and .jpg crops."""
-    manifest_path = Path(directory) / "manifest.json"
-    if manifest_path.exists():
-        try:
-            mdata = json.loads(manifest_path.read_text(encoding="utf-8"))
-            for key, val in mdata.items():
-                if isinstance(val, dict) and isinstance(val.get("date"), str) and val["date"]:
-                    manifest_dates[key] = val["date"]
-        except (OSError, json.JSONDecodeError):
-            pass
+    dir_path = Path(directory)
+    dir_ref = parse_chapter_ref_from_path(dir_path) or explicit_ref
+    _read_manifest_dates(crops_manifest, dir_ref, manifest_dates)
 
-    ch_match = re.search(r"chapter-(\d+)$", Path(directory).name)
     for fname in os.listdir(directory):
-        if fname.endswith(".jpg") and not fname.startswith(("page_", "test_")):
-            char_key = fname[:-4]
-            if ch_match:
-                rel_path = format_logical_jpg_path(int(ch_match.group(1)), char_key)
-            else:
-                rel_sub = os.path.relpath(os.path.join(directory, fname), handwriting_dir).replace("\\", "/")
-                rel_path = f"class-notes/my-writing/{rel_sub}"
-            available_files[char_key] = rel_path
+        if not fname.endswith(".jpg") or fname.startswith(("page_", "test_")):
+            continue
+        char_key = fname[:-4]
+        if dir_ref is not None:
+            rel_path = format_logical_jpg_path(dir_ref, char_key)
+        else:
+            rel_sub = os.path.relpath(os.path.join(directory, fname), handwriting_dir).replace("\\", "/")
+            rel_path = f"crops/{rel_sub}"
+        available_files[(dir_ref, char_key)] = rel_path
+
+
+def _lookup_crop_value(
+    crop_map: dict[CropKey, str],
+    ref: ChapterRef | None,
+    char_key: str,
+) -> str | None:
+    """Looks up (ref, char_key) first, falling back to (None, char_key) for flat custom dirs."""
+    if ref is not None and (ref, char_key) in crop_map:
+        return crop_map[(ref, char_key)]
+    return crop_map.get((None, char_key))
 
 
 def scan_handwriting_crops(
     handwriting_dir: str,
-    chapter: int | None = None,
-) -> tuple[dict[str, str], dict[str, str]]:
-    """Returns (available_files, manifest_dates) from handwriting_dir."""
-    available_files: dict[str, str] = {}
-    manifest_dates: dict[str, str] = {}
+    target_ref: ChapterRef | int | None = None,
+    *,
+    book: str | None = None,
+    crops_json_path: str | None = None,
+) -> tuple[dict[CropKey, str], dict[CropKey, str]]:
+    """Returns ((ChapterRef | None, char_key) -> rel_path, manifest_dates) from handwriting_dir and crops.json."""
+    available_files: dict[CropKey, str] = {}
+    manifest_dates: dict[CropKey, str] = {}
     if not handwriting_dir or not Path(handwriting_dir).exists():
         return available_files, manifest_dates
 
-    search_dirs: list[str] = []
-    if chapter is not None:
-        ch_dir = os.path.join(handwriting_dir, f"chapter-{chapter}")
-        if Path(ch_dir).exists():
-            search_dirs.append(ch_dir)
+    crops_manifest = load_crops_manifest(crops_json_path if crops_json_path is not None else CROPS_JSON)
+    resolved_target = resolve_chapter_ref(target_ref, book=book) if target_ref is not None else None
+    search_dirs: list[tuple[str, ChapterRef | None]] = []
+    if resolved_target is not None:
+        ch_dir = resolve_crops_dir(resolved_target, base_dir=handwriting_dir)
+        if ch_dir.exists():
+            search_dirs.append((str(ch_dir), resolved_target))
+        elif any(f.endswith(".jpg") for f in os.listdir(handwriting_dir)):
+            search_dirs.append((handwriting_dir, resolved_target))
     else:
-        search_dirs = [root for root, _, _ in os.walk(handwriting_dir)]
+        search_dirs = [(root, None) for root, _, _ in os.walk(handwriting_dir)]
 
-    for directory in search_dirs:
-        _scan_single_crop_dir(directory, handwriting_dir, available_files, manifest_dates)
+    for directory, exp_ref in search_dirs:
+        _scan_single_crop_dir(
+            directory,
+            handwriting_dir,
+            available_files,
+            manifest_dates,
+            crops_manifest=crops_manifest,
+            explicit_ref=exp_ref,
+        )
     return available_files, manifest_dates
 
 
@@ -241,13 +291,20 @@ def build_create_page_entry(
     raw_cat = item.get("category")
     if is_derivative:
         category = raw_cat if raw_cat in DERIVATIVE_CATEGORIES else "Character"
+        book_val: str | None = None
     else:
         category = raw_cat or "Vocabulary"
+        raw_ch = item.get("chapter")
+        raw_book = item.get("book")
+        book_val = str(raw_book).strip() if isinstance(raw_book, str) and raw_book.strip() else None
+        if book_val is None and isinstance(raw_ch, int):
+            book_val = infer_known_book(raw_ch)
     props: dict[str, Any] = {
         "Character": char,
         "Pinyin": pinyin,
         "English": item.get("english", ""),
         "Category": category,
+        "Book": book_val,
         "Chapter": None if is_derivative or item.get("chapter") is None else str(item["chapter"]),
         "Stroke Order": item.get("stroke_url", ""),
         "Part of Speech": [] if is_derivative else parse_pos(item.get("part_of_speech")),
@@ -266,6 +323,28 @@ def build_create_page_entry(
 def _merge_unique_strings(first: list[str], second: list[str]) -> list[str]:
     """Returns a deduplicated list of strings preserving order."""
     return list(dict.fromkeys([*first, *second]))
+
+
+def _resolve_target_book_for_existing(
+    item: dict[str, Any],
+    existing_row: dict[str, Any],
+    existing_chap: str | None,
+) -> tuple[str | None, bool]:
+    """Resolves target Book property and whether Book alone requires an update (zero-backfill safe)."""
+    existing_book = str(existing_row.get("Book") or "").strip() or None
+    item_ref = entry_chapter_ref(item)
+    item_book = item_ref.book if item_ref is not None else None
+    existing_ch_int = int(existing_chap) if existing_chap and existing_chap.isdigit() else None
+    inferred_existing_book = infer_known_book(existing_ch_int) if existing_ch_int is not None else None
+    target_book = existing_book or inferred_existing_book or item_book
+    if existing_book is not None:
+        return target_book, False
+    if existing_chap is None:
+        return target_book, False
+    # Zero-backfill invariant: legacy Ch 1..10 rows missing Book emit 0 updates when already clean.
+    if inferred_existing_book is not None and (item_book is None or item_book == inferred_existing_book):
+        return target_book, False
+    return target_book, bool(target_book)
 
 
 def build_update_calls_for_existing(
@@ -293,6 +372,7 @@ def build_update_calls_for_existing(
     existing_chap = existing_chap_str or None
     item_chap = str(item["chapter"]) if item.get("chapter") is not None else None
     target_chap = existing_chap or item_chap
+    target_book, needs_book_update = _resolve_target_book_for_existing(item, existing_row, existing_chap)
 
     existing_ts = existing_row.get("date:Timestamp:start") or existing_row.get("Timestamp") or None
     target_ts = existing_ts or item.get("timestamp") or None
@@ -309,11 +389,14 @@ def build_update_calls_for_existing(
         "Components": merged_comps,
         "Timestamp": target_ts,
     }
+    if target_book is not None:
+        props["Book"] = target_book
     if item.get("stroke_url"):
         props["Stroke Order"] = item["stroke_url"]
 
     needs_prop_update = (
         force_update
+        or needs_book_update
         or existing_row.get("Category") != target_cat
         or existing_chap != target_chap
         or (existing_row.get("Pinyin") or "") != pinyin
@@ -397,24 +480,24 @@ def build_attach_payloads(
 
 def _sync_timestamps_and_paths(
     master_list: list[dict[str, Any]],
-    available_files: dict[str, str],
-    manifest_dates: dict[str, str],
-    chapter: int | None,
+    available_files: dict[CropKey, str],
+    manifest_dates: dict[CropKey, str],
+    target_ref: ChapterRef | None,
 ) -> bool:
-    """Updates jpg_path and timestamp in-place for matching chapter items; returns True if modified."""
+    """Updates jpg_path and timestamp in-place for matching (book, chapter) items; returns True if modified."""
     modified = False
     for item in master_list:
-        ch = item.get("chapter")
-        if ch is None or (chapter is not None and ch != chapter):
+        item_ref = entry_chapter_ref(item)
+        if item_ref is None or (target_ref is not None and item_ref != target_ref):
             continue
         lookup_char = clean_character_name(str(item["character"]))
-        if lookup_char in available_files:
-            rel_jpg = available_files[lookup_char]
-            if item.get("jpg_path") != rel_jpg:
-                item["jpg_path"] = rel_jpg
-                modified = True
-        if lookup_char in manifest_dates and not item.get("timestamp"):
-            item["timestamp"] = manifest_dates[lookup_char]
+        rel_jpg = _lookup_crop_value(available_files, item_ref, lookup_char)
+        if rel_jpg is not None and item.get("jpg_path") != rel_jpg:
+            item["jpg_path"] = rel_jpg
+            modified = True
+        manifest_dt = _lookup_crop_value(manifest_dates, item_ref, lookup_char)
+        if manifest_dt is not None and not item.get("timestamp"):
+            item["timestamp"] = manifest_dt
             modified = True
     return modified
 
@@ -499,18 +582,21 @@ def _write_reconcile_outputs(
 
 def _filter_active_syllabus(
     master_list: list[dict[str, Any]],
-    available_files: dict[str, str],
-    chapter: int | None,
+    available_files: dict[CropKey, str],
+    target_ref: ChapterRef | None,
     *,
     include_unwritten: bool,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Filters chapter syllabus entries into active items (with crop/timestamp) and deferred unwritten items."""
     all_chapter = [
-        it for it in master_list if it.get("chapter") is not None and (chapter is None or it.get("chapter") == chapter)
+        it
+        for it in master_list
+        if (item_ref := entry_chapter_ref(it)) is not None and (target_ref is None or item_ref == target_ref)
     ]
     merged_by_char: dict[str, list[dict[str, Any]]] = {}
     for it in master_list:
-        if it.get("chapter") is not None and (chapter is None or int(it["chapter"]) <= chapter):
+        item_ref = entry_chapter_ref(it)
+        if item_ref is not None and (target_ref is None or item_ref <= target_ref):
             merged_by_char.setdefault(clean_character_name(str(it["character"])), []).append(it)
 
     syllabus_items: list[dict[str, Any]] = []
@@ -521,13 +607,15 @@ def _filter_active_syllabus(
         if lookup_char in seen_chars:
             continue
         seen_chars.add(lookup_char)
-        has_crop = lookup_char in available_files
+        item_ref = entry_chapter_ref(it)
+        crop_rel = _lookup_crop_value(available_files, item_ref, lookup_char)
+        has_crop = crop_rel is not None
         has_ts = bool(it.get("timestamp"))
         if include_unwritten or has_crop or has_ts:
             candidates = merged_by_char.get(lookup_char, [it])
             merged = merge_duplicate_entries(candidates)
-            if has_crop:
-                merged["jpg_path"] = available_files[lookup_char]
+            if crop_rel is not None and not merged.get("jpg_path"):
+                merged["jpg_path"] = crop_rel
             syllabus_items.append(merged)
         else:
             deferred_unwritten.append(str(it["character"]))
@@ -552,50 +640,17 @@ def _build_tier2_and_tier3_pages(
     return tier2_pages, tier3_pages
 
 
-def reconcile(
-    master_list_path: str,
-    handwriting_dir: str,
-    chapter: int | None = None,
-    output_prefix: str = "scratch/upload_payload",
-    existing_db_path: str | None = "scratch/existing_db.json",
-    created_pages_paths: list[str] | None = None,
+def _process_syllabus_items(
+    syllabus_items: list[dict[str, Any]],
+    available_files: dict[CropKey, str],
+    existing_map: dict[str, dict[str, Any]],
+    tier2_needed: dict[str, dict[str, Any]],
+    target_ref: ChapterRef | None,
     *,
-    sync_master: bool = True,
-    include_unwritten: bool = False,
-    force_reupload_handwriting: bool = False,
-    force_update_existing: bool = False,
+    force_reupload_handwriting: bool,
+    force_update_existing: bool,
 ) -> dict[str, Any]:
-    """Reconciles vocabulary with handwriting crops and emits Notion MCP payloads."""
-    master_list: list[dict[str, Any]] = json.loads(Path(master_list_path).read_text(encoding="utf-8"))
-    comp_path = Path(master_list_path).parent / "components.json"
-    components_list: list[dict[str, Any]] = (
-        json.loads(comp_path.read_text(encoding="utf-8")) if comp_path.exists() else []
-    )
-
-    existing_map = load_existing_db(existing_db_path, created_pages_paths)
-    available_files, manifest_dates = scan_handwriting_crops(handwriting_dir, chapter)
-
-    if _sync_timestamps_and_paths(master_list, available_files, manifest_dates, chapter) and sync_master:
-        save_vocabulary(master_list, auto_export_anki=True, path=master_list_path)
-        print(f"Synchronized timestamps and jpg_paths in {master_list_path} (and auto-updated anki.tsv)")
-
-    master_by_char: dict[str, dict[str, Any]] = {
-        clean_character_name(str(it["character"])): it for it in components_list
-    }
-    master_by_char.update(group_and_merge_vocabulary(master_list))
-
-    syllabus_items, deferred_unwritten = _filter_active_syllabus(
-        master_list,
-        available_files,
-        chapter,
-        include_unwritten=include_unwritten,
-    )
-    active_syllabus_by_char = {clean_character_name(str(it["character"])): it for it in syllabus_items}
-    tier2_needed, tier3_needed = _collect_tier2_and_tier3_needed(syllabus_items, existing_map, master_by_char)
-    tier2_pages, tier3_pages = _build_tier2_and_tier3_pages(
-        tier2_needed, tier3_needed, active_syllabus_by_char, existing_map
-    )
-
+    """Routes each active syllabus item into tier1 creation, property updates, and crop upload batches."""
     tier1_pages: list[dict[str, Any]] = []
     update_calls: list[dict[str, Any]] = []
     new_items_legacy: list[dict[str, Any]] = []
@@ -605,15 +660,18 @@ def reconcile(
 
     for item in syllabus_items:
         lookup_char = clean_character_name(str(item["character"]))
-        has_crop = lookup_char in available_files
+        crop_rel = _lookup_crop_value(available_files, entry_chapter_ref(item), lookup_char)
+        if crop_rel is None and target_ref is not None:
+            crop_rel = _lookup_crop_value(available_files, target_ref, lookup_char)
+        has_crop = crop_rel is not None
         existing_row = existing_map.get(lookup_char)
         already_has_hw = bool(existing_row and is_handwriting_present(existing_row.get("Handwriting")))
         res_ids, _ = _resolve_component_page_ids(list(item.get("components") or []), existing_map)
 
         item_summary = dict(item)
         item_summary["character"] = lookup_char
-        if has_crop:
-            item_summary["jpg_path"] = resolve_media_path(available_files[lookup_char])
+        if crop_rel is not None:
+            item_summary["jpg_path"] = resolve_media_path(crop_rel)
 
         created_in_session = bool(existing_row and existing_row.get("_from_created_pages"))
         has_new_crop = has_crop and (not already_has_hw or force_reupload_handwriting)
@@ -639,36 +697,116 @@ def reconcile(
             new_items_legacy.append(item_summary)
             tier1_pages.append(build_create_page_entry(item_summary, res_ids, is_derivative=False))
 
-        if has_new_crop:
+        if has_new_crop and crop_rel is not None:
             crops_to_upload.append(
                 {
                     "char": lookup_char,
                     "pinyin": item.get("pinyin", ""),
                     "page_id": (existing_map.get(lookup_char) or {}).get("page_id"),
                     "filename": f"{lookup_char}.jpg",
-                    "file_path": available_files[lookup_char],
+                    "file_path": crop_rel,
                 }
             )
 
+    return {
+        "tier1_pages": tier1_pages,
+        "update_calls": update_calls,
+        "new_items_legacy": new_items_legacy,
+        "update_items_legacy": update_items_legacy,
+        "crops_to_upload": crops_to_upload,
+        "skipped_existing_crops": skipped_existing_crops,
+    }
+
+
+def reconcile(
+    master_list_path: str,
+    handwriting_dir: str,
+    chapter: int | str | ChapterRef | None = None,
+    output_prefix: str = "scratch/upload_payload",
+    existing_db_path: str | None = "scratch/existing_db.json",
+    created_pages_paths: list[str] | None = None,
+    *,
+    book: str | None = None,
+    crops_json_path: str | None = None,
+    sync_master: bool = True,
+    include_unwritten: bool = False,
+    force_reupload_handwriting: bool = False,
+    force_update_existing: bool = False,
+) -> dict[str, Any]:
+    """Reconciles vocabulary with handwriting crops and emits Notion MCP payloads."""
+    master_list: list[dict[str, Any]] = json.loads(Path(master_list_path).read_text(encoding="utf-8"))
+    comp_path = Path(master_list_path).parent / "components.json"
+    components_list: list[dict[str, Any]] = (
+        json.loads(comp_path.read_text(encoding="utf-8")) if comp_path.exists() else []
+    )
+
+    target_ref: ChapterRef | None = None
+    manifest_path = crops_json_path if crops_json_path is not None else CROPS_JSON
+    if chapter is not None:
+        known = discover_chapter_refs(
+            crops_dir=handwriting_dir,
+            vocab_path=master_list_path,
+            crops_json_path=manifest_path,
+        )
+        target_ref = resolve_chapter_ref(chapter, book=book, known_refs=known)
+
+    existing_map = load_existing_db(existing_db_path, created_pages_paths)
+    available_files, manifest_dates = scan_handwriting_crops(
+        handwriting_dir,
+        target_ref,
+        crops_json_path=manifest_path,
+    )
+
+    if _sync_timestamps_and_paths(master_list, available_files, manifest_dates, target_ref) and sync_master:
+        save_vocabulary(master_list, auto_export_anki=True, path=master_list_path)
+        print(f"Synchronized timestamps and jpg_paths in {master_list_path} (and auto-updated anki.tsv)")
+
+    master_by_char: dict[str, dict[str, Any]] = {
+        clean_character_name(str(it["character"])): it for it in components_list
+    }
+    master_by_char.update(group_and_merge_vocabulary(master_list))
+
+    syllabus_items, deferred_unwritten = _filter_active_syllabus(
+        master_list,
+        available_files,
+        target_ref,
+        include_unwritten=include_unwritten,
+    )
+    active_syllabus_by_char = {clean_character_name(str(it["character"])): it for it in syllabus_items}
+    tier2_needed, tier3_needed = _collect_tier2_and_tier3_needed(syllabus_items, existing_map, master_by_char)
+    tier2_pages, tier3_pages = _build_tier2_and_tier3_pages(
+        tier2_needed, tier3_needed, active_syllabus_by_char, existing_map
+    )
+
+    routed = _process_syllabus_items(
+        syllabus_items,
+        available_files,
+        existing_map,
+        tier2_needed,
+        target_ref,
+        force_reupload_handwriting=force_reupload_handwriting,
+        force_update_existing=force_update_existing,
+    )
+    crops_to_upload = routed["crops_to_upload"]
     handwriting_batches = [crops_to_upload[i : i + BATCH_SIZE] for i in range(0, len(crops_to_upload), BATCH_SIZE)]
     _write_reconcile_outputs(
         output_prefix,
-        new_items_legacy,
-        update_items_legacy,
+        routed["new_items_legacy"],
+        routed["update_items_legacy"],
         tier3_pages,
         tier2_pages,
-        tier1_pages,
-        update_calls,
+        routed["tier1_pages"],
+        routed["update_calls"],
         handwriting_batches,
     )
     return {
         "tier3_new": len(tier3_pages),
         "tier2_new": len(tier2_pages),
-        "tier1_new": len(tier1_pages),
-        "existing_updates": len(update_items_legacy),
+        "tier1_new": len(routed["tier1_pages"]),
+        "existing_updates": len(routed["update_items_legacy"]),
         "handwriting_batches": len(handwriting_batches),
         "deferred_unwritten": len(deferred_unwritten),
-        "skipped_existing_crops": len(skipped_existing_crops),
+        "skipped_existing_crops": len(routed["skipped_existing_crops"]),
     }
 
 
@@ -676,8 +814,10 @@ def main() -> None:
     """CLI entry point for Notion reconciliation and payload generation."""
     parser = argparse.ArgumentParser(description="Deterministic state & MCP payload builder for Notion sync")
     parser.add_argument("--master-list", default=VOCABULARY_JSON, help="Vocabulary JSON (data/vocabulary.json)")
-    parser.add_argument("--handwriting-dir", default=MY_WRITING_DIR, help="Handwriting crops directory")
-    parser.add_argument("--chapter", type=int, help="Target chapter number")
+    parser.add_argument("--handwriting-dir", default=CROPS_DIR, help="Handwriting crops directory")
+    parser.add_argument("--crops-manifest", default=None, help="Unified crops manifest JSON (default: data/crops.json)")
+    parser.add_argument("--book", default=None, help="Target book ID (e.g. '1-2', '2-1')")
+    parser.add_argument("--chapter", default=None, help="Target chapter number or '<book>:<chapter>'")
     parser.add_argument("--existing-db", default="scratch/existing_db.json", help="Path to rows JSON")
     parser.add_argument("--created-pages", nargs="*", help="Optional JSON file(s) of newly created pages")
     parser.add_argument("--output-prefix", default="scratch/upload_payload", help="Path prefix to write payloads")
@@ -707,18 +847,23 @@ def main() -> None:
         build_attach_payloads(args.build_attach_payloads, mlist, emap, args.attach_out)
         return
 
-    reconcile(
-        master_list_path=args.master_list,
-        handwriting_dir=args.handwriting_dir,
-        chapter=args.chapter,
-        output_prefix=args.output_prefix,
-        existing_db_path=args.existing_db,
-        created_pages_paths=args.created_pages,
-        sync_master=not args.no_sync_master,
-        include_unwritten=args.include_unwritten,
-        force_reupload_handwriting=args.force_reupload_handwriting,
-        force_update_existing=args.force_update_existing,
-    )
+    try:
+        reconcile(
+            master_list_path=args.master_list,
+            handwriting_dir=args.handwriting_dir,
+            chapter=args.chapter,
+            book=args.book,
+            crops_json_path=args.crops_manifest,
+            output_prefix=args.output_prefix,
+            existing_db_path=args.existing_db,
+            created_pages_paths=args.created_pages,
+            sync_master=not args.no_sync_master,
+            include_unwritten=args.include_unwritten,
+            force_reupload_handwriting=args.force_reupload_handwriting,
+            force_update_existing=args.force_update_existing,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

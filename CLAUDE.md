@@ -7,11 +7,11 @@
 
 ## Environment & Active Scope
 * **Python Virtualenv:** Always run `./venv/bin/python`, `./venv/bin/pytest`, `./venv/bin/ruff`, and `./venv/bin/mypy`. Dependencies live in `pyproject.toml` (`pip install -e ".[dev]"`).
-* **Active Textbook:** Practical Audio-Visual Chinese `1-2` (**Chapters 6–10**; Book `1-1` Ch 1–5 complete).
+* **Active Textbook:** Composite `(book, chapter)` indexing (`ChapterRef`) supports Practical Audio-Visual Chinese `1-1` (Chapters `1–5` complete), `1-2` (Chapters `6–10` active), and future volumes (`1-3`, `2-1`, etc.) under `<book>/ch-<N>` paths; CLI flags accept `--book <id> --chapter <N>` or `<book>:<N>`.
 
 ## Hard Stops (Always Enforce)
 1. **Quiz Selection Marks (`quiz-prep` / Track F):** When classroom whiteboard photos show visual selection marks (checkmarks, stars, circles), extract **ONLY** marked/checked items and exclude all unmarked characters on the same board.
-2. **Vector PDF & Linguistic Fidelity:** Quiz PDFs (`src/generate_quiz_pdf.py`) must use system CJK TTF (`Type 42`, zero `text-to-path`); Anki exports (`data/anki.tsv`) must use syllable-spaced tone numbers; keep official Taiwan MOE stroke-order URLs intact.
+2. **Vector PDF & Linguistic Fidelity:** Quiz PDFs (`src/generate_quiz_pdf.py`) must use system CJK TTF (`Type 42`, zero `text-to-path`); Anki exports (`data/anki.tsv`) must use syllable-spaced tone numbers and hierarchical `Book_<id>::Chapter_<nn>` tags; keep official Taiwan MOE stroke-order URLs intact.
 3. **Notion Graph & Batch Safety:** Never duplicate Hanzi cards, never attach raw S3 URLs, always pass `"allow_async": false`, seed dependencies bottom-up (`Tier 3` -> `Tier 2` -> `Tier 1`), and batch handwriting uploads to **max 10 items**.
 4. **Git Continuity & Status Parity:** All repo changes require a GitHub Issue, feature branch, and synchronized PR (Draft PR for multi-step ingestion). Run `./venv/bin/python -m src.check_status` (or `--check`) and verify doc parity before concluding.
 
