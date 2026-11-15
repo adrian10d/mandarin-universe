@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.parse
 from pathlib import Path
 from typing import Any
 
+from src.models import BOOK_ID_PATTERN, ChapterRef, validate_book_chapter_bounds
 from src.shared import (
     CHAR_ALIASES,
     COMPONENTS_JSON,
@@ -17,7 +19,13 @@ from src.shared import (
     MY_WRITING_DIR,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
+    discover_chapter_refs,
+    entry_chapter_ref,
     group_and_merge_vocabulary,
+    infer_legacy_book,
+    is_legacy_ref,
+    parse_chapter_ref_from_path,
+    resolve_chapter_ref,
 )
 
 UUID_RAW_LEN = 32
@@ -114,12 +122,15 @@ def _check_derivative_hygiene(
     cat: str,
     *,
     has_hw: bool,
+    derivatives_with_book: list[str],
     derivatives_with_chapter: list[str],
     derivatives_with_timestamp: list[str],
     derivatives_with_handwriting: list[str],
     derivatives_missing_metadata: list[str],
 ) -> None:
-    """Validates that an unlearned derivative card has no chapter/timestamp/handwriting and full metadata."""
+    """Validates that an unlearned derivative card has no book/chapter/timestamp/handwriting and full metadata."""
+    if str(item.get("Book") or "").strip():
+        derivatives_with_book.append(char)
     if item.get("Chapter"):
         derivatives_with_chapter.append(char)
     if item.get("date:Timestamp:start") or item.get("Timestamp"):
@@ -137,34 +148,77 @@ def _audit_disk_crops(
     handwriting_dir: str | None,
     valid_attachments: list[str],
     syllabus_missing_hw: list[str],
+    missing_hw_refs: dict[str, ChapterRef | None] | None = None,
 ) -> tuple[int | None, list[str], list[str], list[str]]:
-    """Cross-references local disk crops against Notion attachments."""
+    """Cross-references local disk crops against Notion attachments using composite (ChapterRef, char) keys."""
     if not handwriting_dir or not Path(handwriting_dir).exists():
         return None, [], [], []
 
-    crops_on_disk: dict[str, str] = {}
+    crops_on_disk: dict[tuple[ChapterRef | None, str], str] = {}
     for root, _, files in os.walk(handwriting_dir):
         for fname in files:
             if fname.endswith(".jpg") and not fname.startswith(("test_", "page_")):
-                crops_on_disk[fname[:-4]] = os.path.join(root, fname)
+                full_path = Path(root) / fname
+                crop_ref = parse_chapter_ref_from_path(full_path)
+                crops_on_disk[(crop_ref, fname[:-4])] = str(full_path)
 
     valid_set = set(valid_attachments)
-    crops_unattached = [ch for ch in crops_on_disk if CHAR_ALIASES.get(ch, ch) not in valid_set]
+    crops_unattached: list[str] = []
+    seen_unattached: set[str] = set()
+    for _crop_ref, stem in crops_on_disk:
+        if CHAR_ALIASES.get(stem, stem) not in valid_set and stem not in seen_unattached:
+            crops_unattached.append(stem)
+            seen_unattached.add(stem)
+
     missing_with_disk: list[str] = []
     missing_no_disk: list[str] = []
+    refs_map = missing_hw_refs or {}
     for ch in syllabus_missing_hw:
-        has_alias_on_disk = any(k in crops_on_disk for k, v in CHAR_ALIASES.items() if v == ch)
-        if ch in crops_on_disk or has_alias_on_disk:
+        row_ref = refs_map.get(ch)
+        has_crop = any(
+            CHAR_ALIASES.get(stem, stem) == ch and (crop_ref is None or row_ref is None or crop_ref == row_ref)
+            for crop_ref, stem in crops_on_disk
+        )
+        if has_crop:
             missing_with_disk.append(ch)
         else:
             missing_no_disk.append(ch)
     return len(crops_on_disk), crops_unattached, missing_with_disk, missing_no_disk
 
 
+def _extract_row_book_and_chapter(item: dict[str, Any]) -> tuple[str | None, int | None, str | None]:
+    """Parses Notion row Book and Chapter properties into normalized (book, chapter_int, chapter_str)."""
+    book_raw = str(item.get("Book") or "").strip()
+    chap_raw = item.get("Chapter")
+    chap_str = str(chap_raw).strip() if chap_raw is not None and str(chap_raw).strip() else None
+    chap_int = int(chap_str) if chap_str and chap_str.isdigit() else None
+    return (book_raw or None), chap_int, chap_str
+
+
+def _row_matches_target_ref(
+    item: dict[str, Any],
+    target_ref: ChapterRef,
+    local_vocab: dict[str, dict[str, Any]],
+) -> bool:
+    """Checks whether a Notion row belongs to target_ref without false legacy cross-book matches."""
+    char = str(item.get("Character") or "").strip()
+    book_val, chap_int, _ = _extract_row_book_and_chapter(item)
+    if chap_int is None:
+        return False
+    if book_val is not None:
+        return book_val == target_ref.book and chap_int == target_ref.chapter
+    if not is_legacy_ref(target_ref) or chap_int != target_ref.chapter:
+        return False
+    local_entry = local_vocab.get(char)
+    expected_ref = entry_chapter_ref(local_entry) if local_entry is not None else None
+    return expected_ref is None or expected_ref == target_ref
+
+
 def _check_filtered_view_desync(
     rows_data: list[dict[str, Any]],
     filtered_rows_data: list[dict[str, Any]] | None,
-    target_chapter: str | None,
+    target_ref: ChapterRef | None,
+    local_vocab: dict[str, dict[str, Any]],
 ) -> list[str] | None:
     """Checks for syllabus cards with Chapter set that are missing from Notion's filtered view index."""
     if filtered_rows_data is None:
@@ -177,7 +231,7 @@ def _check_filtered_view_desync(
         chap_str = str(chap) if chap is not None else None
         if not char or not chap_str:
             continue
-        if target_chapter and chap_str != str(target_chapter):
+        if target_ref is not None and not _row_matches_target_ref(item, target_ref, local_vocab):
             continue
         if char not in indexed_chars:
             missing.append(char)
@@ -196,9 +250,12 @@ def _compile_failed_reasons(
     broken_rel = state["broken_component_relations"]
     drift = state["component_relation_drift"]
     missing_meta = state["derivatives_missing_metadata"]
+    deriv_book = state["derivatives_with_book"]
     deriv_chap = state["derivatives_with_chapter"]
     deriv_ts = state["derivatives_with_timestamp"]
     deriv_hw = state["derivatives_with_handwriting"]
+    syl_no_book = state["syllabus_missing_book"]
+    book_mismatch = state["book_mismatch"]
     syl_no_chap = state["syllabus_missing_chapter"]
     syl_no_ts = state["syllabus_hw_missing_timestamp"]
     unattached = state["crops_on_disk_unattached"]
@@ -219,9 +276,12 @@ def _compile_failed_reasons(
         ),
         (state["broken_s3_urls"], f"{len(state['broken_s3_urls'])} cards with broken/expiring raw S3 URLs"),
         (state["duplicates"], f"{len(state['duplicates'])} duplicate Hanzi titles: {state['duplicates']}"),
+        (deriv_book, f"{len(deriv_book)} unlearned derivatives with Book: {deriv_book}"),
         (deriv_chap, f"{len(deriv_chap)} unlearned derivatives with chapter: {deriv_chap}"),
         (deriv_ts, f"{len(deriv_ts)} unlearned derivatives with timestamp: {deriv_ts}"),
         (deriv_hw, f"{len(deriv_hw)} unlearned derivatives with handwriting: {deriv_hw}"),
+        (syl_no_book, f"{len(syl_no_book)} non-legacy syllabus cards missing Book: {syl_no_book}"),
+        (book_mismatch, f"{len(book_mismatch)} syllabus cards with invalid/mismatched Book: {book_mismatch}"),
         (syl_no_chap, f"{len(syl_no_chap)} syllabus cards missing chapter: {syl_no_chap}"),
         (syl_no_ts, f"{len(syl_no_ts)} syllabus cards with handwriting missing timestamp: {syl_no_ts}"),
         (unattached, f"{len(unattached)} crops on disk NOT attached in Notion: {unattached}"),
@@ -240,26 +300,73 @@ def _compile_failed_reasons(
     return reasons
 
 
+def _validate_syllabus_book(
+    char: str,
+    book_val: str | None,
+    chap_int: int | None,
+    expected_ref: ChapterRef | None,
+    state: dict[str, Any],
+) -> ChapterRef | None:
+    """Validates Book property on a syllabus row with zero-backfill legacy exemption."""
+    if book_val is None:
+        is_exempt_legacy = (
+            expected_ref is not None
+            and is_legacy_ref(expected_ref)
+            and chap_int is not None
+            and chap_int == expected_ref.chapter
+        )
+        if not is_exempt_legacy:
+            state["syllabus_missing_book"].append(char)
+        return expected_ref
+
+    if not re.fullmatch(BOOK_ID_PATTERN, book_val):
+        state["book_mismatch"].append(f"{char}: invalid Book={book_val!r}")
+        return expected_ref
+
+    if chap_int is not None:
+        try:
+            validate_book_chapter_bounds(book_val, chap_int)
+        except ValueError as exc:
+            state["book_mismatch"].append(f"{char}: {exc}")
+            return expected_ref
+
+    if expected_ref is not None and book_val != expected_ref.book:
+        state["book_mismatch"].append(f"{char}: notion Book={book_val!r} vs local={expected_ref.book!r}")
+    if chap_int is not None:
+        return ChapterRef(book=book_val, chapter=chap_int)
+    return expected_ref
+
+
 def _audit_syllabus_row(
     char: str,
-    chap: Any,
+    book_val: str | None,
+    chap_int: int | None,
     chap_str: str | None,
     ts: Any,
+    expected_ref: ChapterRef | None,
     *,
     has_hw: bool,
     state: dict[str, Any],
 ) -> None:
     """Checks syllabus-specific invariants for a single Notion row."""
     state["syllabus_cards"].append(char)
-    if not chap:
+    if not chap_str:
         state["syllabus_missing_chapter"].append(char)
+    row_ref = _validate_syllabus_book(char, book_val, chap_int, expected_ref, state)
     if has_hw:
         state["syllabus_with_hw"].append(char)
         if not ts:
             state["syllabus_hw_missing_timestamp"].append(char)
     else:
         state["syllabus_missing_hw"].append(char)
-        ch_key = chap_str or "Unassigned"
+        state["missing_hw_refs"][char] = row_ref
+        if row_ref is not None:
+            ch_key = row_ref.status_key
+        elif chap_str:
+            inferred = infer_legacy_book(chap_int) if chap_int is not None else None
+            ch_key = f"{inferred}:chapter_{chap_str}" if inferred else chap_str
+        else:
+            ch_key = "Unassigned"
         state["syllabus_missing_hw_by_chapter"].setdefault(ch_key, []).append(char)
 
 
@@ -294,8 +401,7 @@ def _audit_single_row(
     cat = str(item.get("Category") or "None")
     state["categories"][cat] = state["categories"].get(cat, 0) + 1
 
-    chap = item.get("Chapter")
-    chap_str = str(chap) if chap is not None else None
+    book_val, chap_int, chap_str = _extract_row_book_and_chapter(item)
     ts = item.get("date:Timestamp:start") or item.get("Timestamp")
     hw = item.get("Handwriting")
     has_hw = is_handwriting_present(hw)
@@ -304,6 +410,7 @@ def _audit_single_row(
     is_syllabus = cat in SYLLABUS_CATEGORIES or chap_str is not None
 
     local_entry = local_vocab.get(char) if is_syllabus else local_comp.get(char)
+    expected_ref = entry_chapter_ref(local_entry) if (is_syllabus and local_entry is not None) else None
     if local_entry is not None:
         local_comps = list(dict.fromkeys(local_entry.get("components") or []))
         if set(resolved_comps) != set(local_comps):
@@ -315,6 +422,7 @@ def _audit_single_row(
             char,
             cat,
             has_hw=has_hw,
+            derivatives_with_book=state["derivatives_with_book"],
             derivatives_with_chapter=state["derivatives_with_chapter"],
             derivatives_with_timestamp=state["derivatives_with_timestamp"],
             derivatives_with_handwriting=state["derivatives_with_handwriting"],
@@ -322,10 +430,45 @@ def _audit_single_row(
         )
 
     if is_syllabus:
-        _audit_syllabus_row(char, chap, chap_str, ts, has_hw=has_hw, state=state)
+        _audit_syllabus_row(
+            char,
+            book_val,
+            chap_int,
+            chap_str,
+            ts,
+            expected_ref,
+            has_hw=has_hw,
+            state=state,
+        )
 
     if has_hw:
         _record_handwriting_attachment(char, hw, state)
+
+
+def _resolve_audit_target_ref(
+    target_chapter: int | str | ChapterRef | None,
+    target_book: str | None,
+    rows_data: list[dict[str, Any]],
+) -> ChapterRef | None:
+    """Resolves optional audit target chapter and book into a canonical ChapterRef."""
+    if target_chapter is None:
+        if target_book is not None:
+            raise ValueError("--book requires --chapter")
+        return None
+    if isinstance(target_chapter, ChapterRef):
+        if target_book is not None and target_chapter.book != target_book:
+            raise ValueError(f"Book mismatch: {target_chapter.book} vs {target_book}")
+        return target_chapter
+
+    known_refs: set[ChapterRef] = set(discover_chapter_refs())
+    for row in rows_data:
+        book_val, chap_int, _ = _extract_row_book_and_chapter(row)
+        if chap_int is None:
+            continue
+        eff_book = book_val or infer_legacy_book(chap_int)
+        if eff_book:
+            known_refs.add(ChapterRef(book=eff_book, chapter=chap_int))
+    return resolve_chapter_ref(target_chapter, target_book, known_refs=known_refs)
 
 
 def audit_rows(
@@ -335,11 +478,13 @@ def audit_rows(
     allow_missing_handwriting: bool = False,
     strict_handwriting: bool = False,
     filtered_rows_data: list[dict[str, Any]] | None = None,
-    target_chapter: str | None = None,
+    target_chapter: int | str | ChapterRef | None = None,
+    target_book: str | None = None,
 ) -> dict[str, Any]:
     """Audits Notion database rows against schema, local stores, and disk handwriting crops."""
     valid_page_ids, id_to_char = _build_page_id_catalog(rows_data)
     local_vocab, local_comp = _load_local_stores()
+    target_ref = _resolve_audit_target_ref(target_chapter, target_book, rows_data)
 
     state: dict[str, Any] = {
         "valid_attachments": [],
@@ -347,15 +492,19 @@ def audit_rows(
         "characters": set(),
         "duplicates_set": set(),
         "categories": {},
+        "derivatives_with_book": [],
         "derivatives_with_chapter": [],
         "derivatives_with_timestamp": [],
         "derivatives_with_handwriting": [],
         "derivatives_missing_metadata": [],
+        "syllabus_missing_book": [],
+        "book_mismatch": [],
         "syllabus_missing_chapter": [],
         "syllabus_hw_missing_timestamp": [],
         "syllabus_cards": [],
         "syllabus_with_hw": [],
         "syllabus_missing_hw": [],
+        "missing_hw_refs": {},
         "syllabus_missing_hw_by_chapter": {},
         "broken_component_relations": [],
         "component_relation_drift": [],
@@ -369,10 +518,11 @@ def audit_rows(
         handwriting_dir,
         state["valid_attachments"],
         state["syllabus_missing_hw"],
+        state["missing_hw_refs"],
     )
     state["crops_on_disk_unattached"] = crops_unattached
     state["syllabus_missing_hw_with_crop_on_disk"] = missing_with_disk
-    state["index_desync"] = _check_filtered_view_desync(rows_data, filtered_rows_data, target_chapter)
+    state["index_desync"] = _check_filtered_view_desync(rows_data, filtered_rows_data, target_ref, local_vocab)
 
     failed_reasons = _compile_failed_reasons(
         state,
@@ -394,11 +544,14 @@ def audit_rows(
         "syllabus_missing_handwriting_count": len(state["syllabus_missing_hw"]),
         "syllabus_missing_handwriting": state["syllabus_missing_hw"],
         "syllabus_missing_handwriting_by_chapter": state["syllabus_missing_hw_by_chapter"],
+        "derivatives_with_book": state["derivatives_with_book"],
         "derivatives_with_chapter": state["derivatives_with_chapter"],
         "derivatives_with_timestamp": state["derivatives_with_timestamp"],
         "derivatives_with_handwriting": state["derivatives_with_handwriting"],
         "derivatives_missing_metadata": state["derivatives_missing_metadata"],
         "component_relation_drift": state["component_relation_drift"],
+        "syllabus_missing_book": state["syllabus_missing_book"],
+        "book_mismatch": state["book_mismatch"],
         "syllabus_missing_chapter": state["syllabus_missing_chapter"],
         "syllabus_hw_missing_timestamp": state["syllabus_hw_missing_timestamp"],
         "index_desync_missing_from_filtered_view": state["index_desync"],
@@ -437,7 +590,7 @@ def _print_audit_summary(report: dict[str, Any]) -> None:
     if report["syllabus_missing_handwriting_by_chapter"]:
         print("\n  Missing Handwriting by Chapter:")
         for ch, chars in sorted(report["syllabus_missing_handwriting_by_chapter"].items()):
-            print(f"    * Chapter {ch} ({len(chars)} items): {', '.join(chars)}")
+            print(f"    * {ch} ({len(chars)} items): {', '.join(chars)}")
 
     if report["crops_on_disk_count"] is not None:
         print(f"\nLocal Crops on Disk:         {report['crops_on_disk_count']}")
@@ -464,7 +617,11 @@ def main() -> None:
     )
     parser.add_argument("--strict-handwriting", action="store_true", help="Fail if any syllabus card lacks handwriting")
     parser.add_argument("--filtered-view-json", nargs="+", help="One or more JSON files from filtered view queries")
-    parser.add_argument("--chapter", help="Target chapter number when --filtered-view-json is for a single chapter")
+    parser.add_argument("--book", help="Book identifier (e.g. 1-2 or 2-1) when scoping --chapter")
+    parser.add_argument(
+        "--chapter",
+        help="Target chapter number or <book>:<ch> when --filtered-view-json is for a single chapter",
+    )
 
     args = parser.parse_args()
     if not Path(args.rows_json_file).exists():
@@ -489,6 +646,7 @@ def main() -> None:
         strict_handwriting=args.strict_handwriting,
         filtered_rows_data=filtered_rows,
         target_chapter=args.chapter,
+        target_book=args.book,
     )
     _print_audit_summary(report)
 

@@ -14,10 +14,12 @@ description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter re
 ## 1. Execution & Inspection
 
 Always run `./venv/bin/python -m src.check_status` first before routing chapter work:
-* `--chapter {N}` — Inspect single-chapter task readiness and next actions.
+* `--book {BOOK} --chapter {N}` (or `--chapter {BOOK}:{N}`) — Inspect single-chapter task readiness and next actions.
 * `--json` — Machine-readable output for orchestrators and subagents.
 * `--check` — Read-only schema & synced-chapter validation (required for CI / unmounted media).
-* `--mark-notion-synced {N}` — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
+* `--mark-notion-synced {BOOK}:{N}` (or `--book {BOOK} --mark-notion-synced {N}`) — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
+
+*(Legacy Book `1-1` Ch 1–5 and Book `1-2` Ch 6–10 live in flat `chapter-{N}` / `vocabulary-chapter-{N}.pdf` paths; new volumes use `book-{BOOK}/...` subdirectories and require explicit `--book` or `<book>:<ch>` whenever chapter numbers collide.)*
 
 ---
 

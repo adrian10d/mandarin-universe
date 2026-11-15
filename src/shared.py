@@ -8,9 +8,12 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from src.models import ComponentEntry, VocabEntry
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+from src.models import LEGACY_BOOK_CHAPTERS, ChapterRef, ComponentEntry, VocabEntry
 from src.pinyin import (
     PINYIN_ACCENTS,
     TONE_MAP,
@@ -48,14 +51,25 @@ __all__ = [
     "clean_character_name",
     "convert_to_numbered",
     "detect_pinyin_tone",
+    "discover_chapter_refs",
+    "entry_chapter_ref",
     "export_anki_tsv",
     "format_logical_jpg_path",
     "group_and_merge_vocabulary",
+    "infer_legacy_book",
+    "is_legacy_ref",
     "load_dictionary_stroke_counts",
     "load_dotenv",
     "merge_duplicate_entries",
+    "parse_chapter_ref_from_path",
     "remove_accents",
+    "resolve_book_scan_path",
+    "resolve_chapter_ref",
+    "resolve_class_notes_dir",
+    "resolve_cli_chapter_ref",
     "resolve_media_path",
+    "resolve_quiz_output_path",
+    "resolve_writing_dir",
     "save_components",
     "save_vocabulary",
     "sort_components",
@@ -140,9 +154,258 @@ CHAR_ALIASES: dict[str, str] = {
 }
 
 
-def format_logical_jpg_path(chapter: int, char_key: str) -> str:
+_MAX_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 999999, ""),), "~", 999999)
+_FLAT_CHAPTER_DIR_RE = re.compile(r"^chapter-(\d+)$")
+_BOOK_PREFIX_RE = re.compile(r"^book-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)$")
+_SCAN_PDF_RE = re.compile(r"^vocabulary-chapter-(\d+)\.pdf$")
+
+
+def infer_legacy_book(chapter: int) -> str | None:
+    """Returns canonical legacy book ('1-1' for Ch 1..5, '1-2' for Ch 6..10), else None."""
+    for book_id, ch_range in LEGACY_BOOK_CHAPTERS.items():
+        if chapter in ch_range:
+            return book_id
+    return None
+
+
+def is_legacy_ref(ref: ChapterRef) -> bool:
+    """Returns True iff ref points into flat-layout legacy volumes (1-1:1..5 or 1-2:6..10)."""
+    expected = LEGACY_BOOK_CHAPTERS.get(ref.book)
+    return expected is not None and ref.chapter in expected
+
+
+def entry_chapter_ref(entry: dict[str, Any]) -> ChapterRef | None:
+    """Extracts a validated ChapterRef from a dict (inferring legacy book only if omitted)."""
+    raw_ch = entry.get("chapter")
+    if not isinstance(raw_ch, int) or isinstance(raw_ch, bool) or raw_ch < 1:
+        return None
+    raw_book = entry.get("book")
+    if isinstance(raw_book, str) and raw_book.strip():
+        return ChapterRef(book=raw_book.strip(), chapter=raw_ch)
+    inferred = infer_legacy_book(raw_ch)
+    if inferred is None:
+        return None
+    return ChapterRef(book=inferred, chapter=raw_ch)
+
+
+def parse_chapter_ref_from_path(path: str | Path) -> ChapterRef | None:
+    """Parses ChapterRef from .../book-<id>/chapter-<n>/... or legacy .../chapter-<n>/... paths."""
+    parts = list(Path(path).parts)
+    for idx, part in enumerate(parts):
+        m_ch = _FLAT_CHAPTER_DIR_RE.match(part)
+        if not m_ch:
+            continue
+        ch_num = int(m_ch.group(1))
+        if idx > 0:
+            m_book = _BOOK_PREFIX_RE.match(parts[idx - 1])
+            if m_book:
+                return ChapterRef(book=m_book.group(1), chapter=ch_num)
+        inferred = infer_legacy_book(ch_num)
+        return ChapterRef(book=inferred, chapter=ch_num) if inferred is not None else None
+    return None
+
+
+def _scan_book_subdir_pdfs(book_dir: Path, book_id: str) -> set[ChapterRef]:
+    """Scans a book-<id>/ directory for vocabulary-chapter-<n>.pdf files."""
+    refs: set[ChapterRef] = set()
+    for child in book_dir.iterdir():
+        if not child.is_file():
+            continue
+        m_pdf = _SCAN_PDF_RE.match(child.name)
+        if m_pdf:
+            refs.add(ChapterRef(book=book_id, chapter=int(m_pdf.group(1))))
+    return refs
+
+
+def _scan_scans_dir_refs(scans_dir: str) -> set[ChapterRef]:
+    """Discovers ChapterRefs from legacy flat PDFs and book-<id>/vocabulary-chapter-<n>.pdf."""
+    root = Path(scans_dir)
+    if not root.exists():
+        return set()
+    refs: set[ChapterRef] = set()
+    for item in root.iterdir():
+        if item.is_file():
+            match = _SCAN_PDF_RE.match(item.name)
+            inferred = infer_legacy_book(int(match.group(1))) if match else None
+            if match and inferred is not None:
+                refs.add(ChapterRef(book=inferred, chapter=int(match.group(1))))
+        elif item.is_dir():
+            m_book = _BOOK_PREFIX_RE.match(item.name)
+            if m_book:
+                refs |= _scan_book_subdir_pdfs(item, m_book.group(1))
+    return refs
+
+
+def _scan_chapter_tree_refs(base_dir: str, exclude_names: set[str] | None = None) -> set[ChapterRef]:
+    """Discovers ChapterRefs from legacy chapter-<n>/ and nested book-<id>/chapter-<n>/ trees."""
+    root = Path(base_dir)
+    if not root.exists():
+        return set()
+    excluded = exclude_names or set()
+    refs: set[ChapterRef] = set()
+    for item in root.iterdir():
+        if not item.is_dir() or item.name in excluded:
+            continue
+        m_ch = _FLAT_CHAPTER_DIR_RE.match(item.name)
+        if m_ch:
+            ch_num = int(m_ch.group(1))
+            inferred = infer_legacy_book(ch_num)
+            if inferred is not None:
+                refs.add(ChapterRef(book=inferred, chapter=ch_num))
+            continue
+        m_book = _BOOK_PREFIX_RE.match(item.name)
+        if m_book:
+            book_id = m_book.group(1)
+            for child in item.iterdir():
+                if child.is_dir():
+                    m_sub = _FLAT_CHAPTER_DIR_RE.match(child.name)
+                    if m_sub:
+                        refs.add(ChapterRef(book=book_id, chapter=int(m_sub.group(1))))
+    return refs
+
+
+def _scan_vocab_file_refs(vocab_path: str) -> set[ChapterRef]:
+    """Extracts unique ChapterRefs present in data/vocabulary.json."""
+    target = Path(vocab_path)
+    if not target.exists():
+        return set()
+    try:
+        items = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    if not isinstance(items, list):
+        return set()
+    refs: set[ChapterRef] = set()
+    for item in items:
+        if isinstance(item, dict):
+            ref = entry_chapter_ref(item)
+            if ref is not None:
+                refs.add(ref)
+    return refs
+
+
+def discover_chapter_refs(
+    *,
+    scans_dir: str | None = None,
+    notes_dir: str | None = None,
+    writing_dir: str | None = None,
+    vocab_path: str | None = None,
+) -> list[ChapterRef]:
+    """Discovers sorted unique (book, chapter) references across local media dirs and vocabulary.json."""
+    refs: set[ChapterRef] = set()
+    refs |= _scan_scans_dir_refs(scans_dir if scans_dir is not None else BOOK_SCANS_DIR)
+    notes_root = notes_dir if notes_dir is not None else CLASS_NOTES_DIR
+    refs |= _scan_chapter_tree_refs(notes_root, exclude_names={"my-writing"})
+    refs |= _scan_chapter_tree_refs(writing_dir if writing_dir is not None else MY_WRITING_DIR)
+    refs |= _scan_vocab_file_refs(vocab_path if vocab_path is not None else VOCABULARY_JSON)
+    return sorted(refs)
+
+
+def _parse_int_or_ref(chapter: int | str | ChapterRef, book: str | None) -> ChapterRef | int:
+    """Parses explicit ChapterRef, '<book>:<ch>', or integer chapter with optional book check."""
+    if isinstance(chapter, ChapterRef):
+        if book is not None and chapter.book != book:
+            msg = f"Conflicting book arguments: '{book}' vs '{chapter.book}'."
+            raise ValueError(msg)
+        return chapter
+    if isinstance(chapter, str):
+        raw = chapter.strip()
+        if ":" in raw:
+            parsed = ChapterRef.parse(raw)
+            if book is not None and parsed.book != book:
+                msg = f"Conflicting book arguments: '--book {book}' vs '{parsed.key}'."
+                raise ValueError(msg)
+            return parsed
+        if not raw.isdigit():
+            msg = f"Invalid chapter specification '{chapter}'."
+            raise ValueError(msg)
+        return int(raw)
+    return chapter
+
+
+def resolve_chapter_ref(
+    chapter: int | str | ChapterRef,
+    book: str | None = None,
+    *,
+    known_refs: Iterable[ChapterRef] = (),
+) -> ChapterRef:
+    """Resolves a composite ChapterRef unambiguously, raising ValueError if --book is required."""
+    parsed = _parse_int_or_ref(chapter, book)
+    if isinstance(parsed, ChapterRef):
+        return parsed
+    ch_num = parsed
+    if book is not None:
+        return ChapterRef(book=book, chapter=ch_num)
+    matches = sorted({r for r in known_refs if r.chapter == ch_num})
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        books_str = ", ".join(m.book for m in matches)
+        msg = f"Ambiguous chapter {ch_num} found in multiple books ({books_str}). Pass --book explicitly."
+        raise ValueError(msg)
+    inferred = infer_legacy_book(ch_num)
+    if inferred is not None:
+        return ChapterRef(book=inferred, chapter=ch_num)
+    msg = f"Cannot infer book for chapter {ch_num}. Pass --book explicitly."
+    raise ValueError(msg)
+
+
+def resolve_cli_chapter_ref(
+    chapter: int | str | ChapterRef,
+    book: str | None = None,
+    *,
+    scans_dir: str | None = None,
+    notes_dir: str | None = None,
+    writing_dir: str | None = None,
+    vocab_path: str | None = None,
+) -> ChapterRef:
+    """Resolves a CLI --chapter/--book pair against discovered workspace references."""
+    known = discover_chapter_refs(
+        scans_dir=scans_dir,
+        notes_dir=notes_dir,
+        writing_dir=writing_dir,
+        vocab_path=vocab_path,
+    )
+    return resolve_chapter_ref(chapter, book=book, known_refs=known)
+
+
+def format_logical_jpg_path(ref: ChapterRef, char_key: str) -> str:
     """Returns a portable POSIX relative path for a chapter handwriting crop."""
-    return f"class-notes/my-writing/chapter-{chapter}/{char_key}.jpg"
+    if is_legacy_ref(ref):
+        return f"class-notes/my-writing/chapter-{ref.chapter}/{char_key}.jpg"
+    return f"class-notes/my-writing/book-{ref.book}/chapter-{ref.chapter}/{char_key}.jpg"
+
+
+def resolve_book_scan_path(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves textbook scan PDF path without falling back from future books to legacy flat paths."""
+    root = Path(base_dir if base_dir is not None else BOOK_SCANS_DIR)
+    if is_legacy_ref(ref):
+        return root / f"vocabulary-chapter-{ref.chapter}.pdf"
+    return root / f"book-{ref.book}" / f"vocabulary-chapter-{ref.chapter}.pdf"
+
+
+def resolve_class_notes_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves class-notes directory without falling back from future books to legacy flat paths."""
+    root = Path(base_dir if base_dir is not None else CLASS_NOTES_DIR)
+    if is_legacy_ref(ref):
+        return root / f"chapter-{ref.chapter}"
+    return root / f"book-{ref.book}" / f"chapter-{ref.chapter}"
+
+
+def resolve_writing_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves my-writing directory without falling back from future books to legacy flat paths."""
+    root = Path(base_dir if base_dir is not None else MY_WRITING_DIR)
+    if is_legacy_ref(ref):
+        return root / f"chapter-{ref.chapter}"
+    return root / f"book-{ref.book}" / f"chapter-{ref.chapter}"
+
+
+def resolve_quiz_output_path(ref: ChapterRef, filename: str, base_dir: str | None = None) -> Path:
+    """Resolves quiz output PDF path inside legacy quizes/ or quizes/book-<id>/."""
+    root = Path(base_dir if base_dir is not None else QUIZES_DIR)
+    if is_legacy_ref(ref):
+        return root / filename
+    return root / f"book-{ref.book}" / filename
 
 
 def resolve_media_path(path_str: str) -> str:
@@ -202,17 +465,20 @@ def load_dictionary_stroke_counts(dict_path: str | None = None) -> dict[str, int
     return counts
 
 
-def sort_vocabulary(vocab_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Sorts syllabus vocabulary items deterministically by (chapter, timestamp, pinyin, character)."""
-    return sorted(
-        vocab_items,
-        key=lambda x: (
-            x.get("chapter") or 999,
-            x.get("timestamp") or "9999-99-99",
-            str(x.get("pinyin") or "").lower(),
-            str(x.get("character") or ""),
-        ),
+def _vocab_order_key(item: dict[str, Any]) -> tuple[tuple[tuple[tuple[int, int, str], ...], str, int], str, str, str]:
+    """Deterministic total-order sort key: (ChapterRef, timestamp, pinyin, character)."""
+    ref = entry_chapter_ref(item)
+    return (
+        ref.sort_key if ref is not None else _MAX_SORT_KEY,
+        str(item.get("timestamp") or "9999-99-99"),
+        str(item.get("pinyin") or "").lower(),
+        str(item.get("character") or ""),
     )
+
+
+def sort_vocabulary(vocab_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sorts syllabus vocabulary items deterministically by ((book, chapter), timestamp, pinyin, character)."""
+    return sorted(vocab_items, key=_vocab_order_key)
 
 
 def sort_components(
@@ -244,21 +510,35 @@ def _merge_slash_segments(values: list[str]) -> str:
     return " / ".join(segments)
 
 
+def _entry_merge_sort_key(
+    item: dict[str, Any],
+) -> tuple[tuple[tuple[tuple[int, int, str], ...], str, int], str, str, str]:
+    """Merge ordering key prioritizing earliest (book, chapter), then timestamp, pinyin, english."""
+    ref = entry_chapter_ref(item)
+    return (
+        ref.sort_key if ref is not None else _MAX_SORT_KEY,
+        str(item.get("timestamp") or "9999-99-99"),
+        str(item.get("pinyin") or ""),
+        str(item.get("english") or ""),
+    )
+
+
 def merge_duplicate_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
-    """Merges multiple syllabus entries for the same character across chapters without clobbering."""
+    """Merges multiple syllabus entries for the same character across books/chapters without clobbering."""
     if not entries:
         msg = "entries must not be empty"
         raise ValueError(msg)
-    sorted_entries = sorted(
-        entries,
-        key=lambda x: (
-            int(x["chapter"]) if isinstance(x.get("chapter"), int) else 999,
-            str(x.get("timestamp") or "9999-99-99"),
-            str(x.get("pinyin") or ""),
-            str(x.get("english") or ""),
-        ),
-    )
+    sorted_entries = sorted(entries, key=_entry_merge_sort_key)
     base = dict(sorted_entries[0])
+    refs: list[str] = []
+    for entry in sorted_entries:
+        ref = entry_chapter_ref(entry)
+        if ref is not None and ref.key not in refs:
+            refs.append(ref.key)
+    base_ref = entry_chapter_ref(sorted_entries[0])
+    if base_ref is not None:
+        base["book"] = base_ref.book
+    base["chapter_refs"] = refs
     base["english"] = _merge_slash_segments([str(e.get("english") or "") for e in sorted_entries])
     base["pinyin"] = _merge_slash_segments([str(e.get("pinyin") or "") for e in sorted_entries])
     base["part_of_speech"] = _merge_slash_segments([str(e.get("part_of_speech") or "") for e in sorted_entries])
@@ -274,14 +554,18 @@ def merge_duplicate_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
     return base
 
 
-def group_and_merge_vocabulary(vocab_items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Groups vocabulary items by cleaned character name and merges duplicates."""
+def group_and_merge_vocabulary(
+    vocab_items: list[dict[str, Any]],
+    *,
+    normalize_aliases: bool = True,
+) -> dict[str, dict[str, Any]]:
+    """Groups vocabulary items by character key (alias-normalized by default) and merges duplicates."""
     groups: dict[str, list[dict[str, Any]]] = {}
     for item in vocab_items:
         raw_char = str(item.get("character") or "").strip()
         if not raw_char:
             continue
-        char_key = clean_character_name(raw_char)
+        char_key = clean_character_name(raw_char) if normalize_aliases else raw_char
         groups.setdefault(char_key, []).append(item)
     return {char_key: merge_duplicate_entries(items) for char_key, items in groups.items()}
 
@@ -306,25 +590,15 @@ def export_anki_tsv(
             return 0
         vocab_items = json.loads(vocab_path.read_text(encoding="utf-8"))
 
-    sorted_items = sort_vocabulary(vocab_items)
-    groups: dict[str, list[dict[str, Any]]] = {}
-    hanzi_order: list[str] = []
-    for row in sorted_items:
-        if not _is_exportable_syllabus_row(row):
-            continue
-        hanzi = str(row["character"]).strip()
-        if hanzi not in groups:
-            hanzi_order.append(hanzi)
-            groups[hanzi] = []
-        groups[hanzi].append(row)
+    learned_items = [row for row in sort_vocabulary(vocab_items) if _is_exportable_syllabus_row(row)]
+    merged_by_hanzi = group_and_merge_vocabulary(learned_items, normalize_aliases=False)
 
     target_output.parent.mkdir(parents=True, exist_ok=True)
     with target_output.open("w", encoding="utf-8", newline="") as fout:
         writer = csv.writer(fout, delimiter="\t", lineterminator="\n")
-        for hanzi in hanzi_order:
-            group = groups[hanzi]
-            merged = merge_duplicate_entries(group)
-            tags = list(dict.fromkeys(f"Chapter_{r['chapter']}" for r in group if r.get("chapter") is not None))
+        for hanzi, merged in merged_by_hanzi.items():
+            ref_keys = merged.get("chapter_refs") or []
+            tags = [ChapterRef.parse(ref_key).anki_tag for ref_key in ref_keys]
             writer.writerow(
                 [
                     hanzi,
@@ -334,15 +608,16 @@ def export_anki_tsv(
                 ]
             )
 
-    return len(hanzi_order)
+    return len(merged_by_hanzi)
 
 
 def _canonicalize_vocab_item(item: dict[str, Any]) -> dict[str, Any]:
-    """Validates and normalizes a vocabulary dict into canonical 10-field VocabEntry order."""
+    """Validates and normalizes a vocabulary dict into canonical 11-field VocabEntry order."""
     normalized = {
         "character": item["character"],
         "pinyin": item["pinyin"],
         "english": item["english"],
+        "book": item.get("book") or "",
         "chapter": item["chapter"],
         "category": item.get("category") or "Vocabulary",
         "part_of_speech": item.get("part_of_speech") or "",

@@ -21,6 +21,7 @@ from src import (
     sync_vocabulary_and_anki,
     update_notion_status_page,
 )
+from src.models import ChapterRef
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
@@ -29,6 +30,7 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     clean_character_name,
+    entry_chapter_ref,
     format_logical_jpg_path,
     load_dictionary_stroke_counts,
     load_dotenv,
@@ -103,11 +105,11 @@ def test_unlearned_queue_protection() -> None:
 def test_completed_chapters_integrity() -> None:
     vocab, _, anki_lines = _load_data()
     status_report = json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8"))
-    synced_chapters = set(status_report.get("summary", {}).get("notion_synced_chapters", []))
+    synced_refs = {ChapterRef.parse(ref) for ref in status_report.get("summary", {}).get("notion_synced_chapters", [])}
     anki_hanzi = {cols[0] for cols in anki_lines}
 
     for item in vocab:
-        if item.get("chapter") in synced_chapters:
+        if entry_chapter_ref(item) in synced_refs:
             assert item.get("timestamp")
             assert item["character"] in anki_hanzi
 
@@ -220,7 +222,11 @@ def test_shared_helpers_and_save_roundtrip(tmp_path: Path, monkeypatch: pytest.M
     assert os.environ.get("TEST_MANDARIN_KEY") == "hello_world"
     load_dotenv(str(tmp_path / "nonexistent.env"))
 
-    assert format_logical_jpg_path(3, "好") == "class-notes/my-writing/chapter-3/好.jpg"
+    assert format_logical_jpg_path(ChapterRef(book="1-1", chapter=3), "好") == "class-notes/my-writing/chapter-3/好.jpg"
+    assert (
+        format_logical_jpg_path(ChapterRef(book="2-1", chapter=3), "新")
+        == "class-notes/my-writing/book-2-1/chapter-3/新.jpg"
+    )
     assert resolve_media_path("") == ""
     assert resolve_media_path(str(env_file)) == str(env_file)
     assert resolve_media_path("data/vocabulary.json").endswith("data/vocabulary.json")
@@ -235,6 +241,7 @@ def test_shared_helpers_and_save_roundtrip(tmp_path: Path, monkeypatch: pytest.M
             "character": "好",
             "pinyin": "hǎo",
             "english": "good",
+            "book": "1-1",
             "chapter": 1,
             "category": "Vocabulary",
             "part_of_speech": "Vs",
@@ -277,6 +284,7 @@ def test_sync_vocabulary_and_anki_cli(tmp_path: Path) -> None:
                     "character": "好",
                     "pinyin": "hǎo",
                     "english": "good",
+                    "book": "1-1",
                     "chapter": 1,
                     "category": "Vocabulary",
                     "part_of_speech": "Vs",
@@ -311,7 +319,7 @@ def test_sync_vocabulary_and_anki_cli(tmp_path: Path) -> None:
     )
     assert a_cnt == 1
     assert a_file.exists()
-    assert "好\thao3\tgood\tChapter_1" in a_file.read_text(encoding="utf-8")
+    assert "好\thao3\tgood\tBook_1-1::Chapter_01" in a_file.read_text(encoding="utf-8")
 
     with pytest.raises(SystemExit):
         sync_vocabulary_and_anki.sync_all(
@@ -439,7 +447,8 @@ def test_check_status_synthetic_next_actions() -> None:
             "C2_anki_export": {"status": "BLOCKED"},
         }
     }
-    syn_actions = check_status.get_next_actions_for_chapter(99, synthetic_ch)
+    target_99 = ChapterRef(book="2-1", chapter=99)
+    syn_actions = check_status.get_next_actions_for_chapter(target_99, synthetic_ch)
     assert any(a["task_id"] == "TASK_A2_BOOK_VOCAB_EXTRACTION" for a in syn_actions)
     assert any(a["task_id"] == "TASK_B2_HANDWRITING_GRID_EXTRACTION" for a in syn_actions)
 
@@ -454,7 +463,7 @@ def test_check_status_synthetic_next_actions() -> None:
             "C2_anki_export": {"status": "BLOCKED"},
         }
     }
-    c_actions = check_status.get_next_actions_for_chapter(99, synthetic_c_ready)
+    c_actions = check_status.get_next_actions_for_chapter(target_99, synthetic_c_ready)
     assert any(a["task_id"] == "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION" for a in c_actions)
 
 
@@ -471,10 +480,10 @@ def test_check_status_report_and_cli(
     report = check_status.generate_status_report()
     assert check_status.verify_check_mode(report) is True
 
-    ch1 = report["chapters"]["chapter_1"]
-    assert check_status.get_next_actions_for_chapter(1, ch1)[0]["status"] == "COMPLETE"
-    ch10 = report["chapters"]["chapter_10"]
-    actions_10 = check_status.get_next_actions_for_chapter(10, ch10)
+    ch1 = report["chapters"]["1-1:chapter_1"]
+    assert check_status.get_next_actions_for_chapter(ChapterRef(book="1-1", chapter=1), ch1)[0]["status"] == "COMPLETE"
+    ch10 = report["chapters"]["1-2:chapter_10"]
+    actions_10 = check_status.get_next_actions_for_chapter(ChapterRef(book="1-2", chapter=10), ch10)
     assert len(actions_10) >= 1
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "1", "--json"])
@@ -484,11 +493,11 @@ def test_check_status_report_and_cli(
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "1"])
     check_status.main()
-    assert "PIPELINE ORCHESTRATION: CHAPTER 1" in capsys.readouterr().out
+    assert "PIPELINE ORCHESTRATION: BOOK 1-1 CHAPTER 1" in capsys.readouterr().out
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "10"])
     check_status.main()
-    assert "PIPELINE ORCHESTRATION: CHAPTER 10" in capsys.readouterr().out
+    assert "PIPELINE ORCHESTRATION: BOOK 1-2 CHAPTER 10" in capsys.readouterr().out
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "999"])
     with pytest.raises(SystemExit):
@@ -497,7 +506,7 @@ def test_check_status_report_and_cli(
 
     assert (
         check_status.verify_check_mode(
-            {"version": "1.0.0", "last_updated": "now", "summary": report["summary"], "chapters": {}}
+            {"version": "2.0.0", "last_updated": "now", "summary": report["summary"], "chapters": {}}
         )
         is False
     )
@@ -545,7 +554,8 @@ def test_check_status_sync_readme_matrix_states(tmp_path: Path, monkeypatch: pyt
             "unlearned_derivatives_items": 5,
         },
         "chapters": {
-            "chapter_98": {
+            "2-1:chapter_98": {
+                "book": "2-1",
                 "chapter": 98,
                 "overall_status": "READY_FOR_SYNC",
                 "tasks": {
@@ -555,7 +565,8 @@ def test_check_status_sync_readme_matrix_states(tmp_path: Path, monkeypatch: pyt
                     "C1_reconciliation_and_timestamps": {"timestamps_populated": 5},
                 },
             },
-            "chapter_99": {
+            "2-1:chapter_99": {
+                "book": "2-1",
                 "chapter": 99,
                 "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
                 "tasks": {
@@ -599,6 +610,7 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
             "character": "好",
             "pinyin": "hǎo",
             "english": "good / fine",
+            "book": "1-1",
             "chapter": 1,
             "category": "Vocabulary",
             "part_of_speech": "Vs",
@@ -618,12 +630,14 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
         already_has_hw=False,
     )
     assert len(upd_calls) == 2
+    assert upd_calls[0]["properties"]["Book"] == "1-1"
 
     no_op_calls = reconcile_and_batch.build_update_calls_for_existing(
         {
             "character": "好",
             "pinyin": "hǎo",
             "english": "good",
+            "book": "1-1",
             "chapter": 1,
             "category": "Vocabulary",
             "part_of_speech": "Vs",
@@ -662,6 +676,7 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
                     "character": "好",
                     "pinyin": "hǎo",
                     "english": "good",
+                    "book": "1-1",
                     "chapter": 1,
                     "category": "Vocabulary",
                     "part_of_speech": "Vs",
@@ -920,8 +935,8 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
     check_status.main()
     capsys.readouterr()
     persisted = json.loads(tmp_status_json.read_text(encoding="utf-8"))
-    assert 10 in persisted["summary"]["notion_synced_chapters"]
-    assert 1 in persisted["summary"]["notion_synced_chapters"]
+    assert {"book": "1-2", "chapter": 10} in persisted["summary"]["notion_synced_chapters"]
+    assert {"book": "1-1", "chapter": 1} in persisted["summary"]["notion_synced_chapters"]
 
     assert update_notion_status_page.chapter_book_group(1) == "1-1"
     assert update_notion_status_page.chapter_book_group(6) == "1-2"
@@ -931,7 +946,8 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
     assert update_notion_status_page.map_overall_status_to_notion_state("UNKNOWN_STATE") == "Pending Inputs"
 
     chapters_data = {
-        "chapter_1": {
+        "1-1:chapter_1": {
+            "book": "1-1",
             "chapter": 1,
             "overall_status": "FULLY_INGESTED",
             "tasks": {
@@ -944,7 +960,8 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
                 "D1_notion_sync": {"status": "COMPLETED"},
             },
         },
-        "chapter_10": {
+        "1-2:chapter_10": {
+            "book": "1-2",
             "chapter": 10,
             "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
             "tasks": {
@@ -963,7 +980,11 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
         json.dumps(
             {
                 "results": [
-                    {"url": "https://www.notion.so/11111111111111111111111111111111", "Chapter": "Chapter 1"},
+                    {
+                        "url": "https://www.notion.so/11111111111111111111111111111111",
+                        "Book": "1-1",
+                        "Chapter": "Chapter 1",
+                    },
                 ]
             }
         ),
@@ -991,7 +1012,8 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
             "unique_crop_chars": 50,
             "cards_with_hw": 50,
             "completed_count": 9,
-            "completed_chapters": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            "completed_chapters": [ChapterRef(book="1-1", chapter=c) for c in range(1, 6)]
+            + [ChapterRef(book="1-2", chapter=c) for c in range(6, 10)],
             "anki_count": 55,
             "chapters_data": chapters_data,
         }

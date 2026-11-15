@@ -35,6 +35,7 @@
 | `Character` | Title | `string` | Unique Hanzi primary key. Never create duplicates. |
 | `Pinyin` | Text | `string` | Tone-accented Pinyin (e.g. `nǐ hǎo`). |
 | `English` | Text | `string` | Textbook gloss or radical/component meaning. |
+| `Book` | Select | `"1-1"`, `"1-2"`, `"2-1"`, ... or `null` | **MUST be `null` for derivatives**. Set on all new/graduating syllabus cards (`1-2` Ch 10+, `2-1`, etc.); legacy Ch 1–10 cards retain blank `Book` under zero-backfill unless touched by graduation/dirty-row update. |
 | `Chapter` | Select | `"1"`, `"2"`, ... or `null` | **MUST be `null` for unlearned derivatives** (`Radical`, `Component`, `Character`). |
 | `Category` | Select | `string` | Syllabus: `Vocabulary`, `Proper Noun`, `Phrases`. Derivatives: `Radical`, `Component`, `Character`. |
 | `Part of Speech` | Multi-select | `array of strings` | e.g. `["N"]`, `["Vs", "Ptc"]`; empty `[]` for derivatives/phrases when N/A. |

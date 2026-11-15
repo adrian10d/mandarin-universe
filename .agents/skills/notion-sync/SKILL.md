@@ -5,8 +5,8 @@ description: Reconciles textbook vocabulary with handwriting crops (data/vocabul
 
 # Reconciliation, `data/anki.tsv` Export & Notion Cloud Sync (`notion-sync`, Tracks C & D)
 
-**Inputs:** `data/vocabulary.json`, `data/components.json`, `class-notes/my-writing/chapter-{N}/manifest.json`
-**Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv`, live Notion pages + attachments, updated `Pipeline Status` DB + Status Dashboard, updated `ingestion_status.json` + root `README.md`
+**Inputs:** `data/vocabulary.json`, `data/components.json`, `class-notes/my-writing/chapter-{N}/manifest.json` (or `class-notes/my-writing/book-{BOOK}/chapter-{N}/manifest.json` for future volumes)
+**Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv` (`Book_{book}::Chapter_{NN}` tags), live Notion pages + attachments, updated `Pipeline Status` DB + Status Dashboard, updated `ingestion_status.json` + root `README.md`
 **Scripts:** `src/reconcile_and_batch.py`, `src/sync_vocabulary_and_anki.py`, `src/verify_harness.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, `src/check_status.py` | **Schema & IDs:** [`references/notion_schema.md`](references/notion_schema.md)
 
 Read [`references/notion_schema.md`](references/notion_schema.md) first for all Notion database/view UUIDs, Option A body format, `allow_async: false`, and batch constraints. Use `./venv/bin/python`.
@@ -16,12 +16,12 @@ Read [`references/notion_schema.md`](references/notion_schema.md) first for all 
 ## Step 1: Pre-Notion QA, Reconciliation & `data/anki.tsv` Export (`TASK_C1` / `TASK_C2`)
 
 1. **Snapshot Live Notion Database:** Query the unfiltered view URL (`mode: "view"`, UUID in `references/notion_schema.md`) using `notion-query-data-sources` and save rows JSON to `scratch/existing_db.json`.
-2. **Pre-Notion Visual & Regression Check:** Run `./venv/bin/python -m src.verify_harness --chapter {N}` to confirm crop geometry, manifest integrity, and Ch 1–9 golden compatibility before cloud mutations.
+2. **Pre-Notion Visual & Regression Check:** Run `./venv/bin/python -m src.verify_harness --book {BOOK} --chapter {N}` to confirm crop geometry, manifest integrity, and Ch 1–9 golden compatibility before cloud mutations.
 3. **Reconcile & Build Batch Payloads (`TASK_C1`):**
    ```bash
-   ./venv/bin/python -m src.reconcile_and_batch --chapter {N} --existing-db scratch/existing_db.json
+   ./venv/bin/python -m src.reconcile_and_batch --book {BOOK} --chapter {N} --existing-db scratch/existing_db.json
    ```
-   This matches `manifest.json` dates/crops -> `data/vocabulary.json`, sorts JSON stores, auto-exports `data/anki.tsv` (`4 columns: hanzi, pinyin, english, tags`), and emits `scratch/upload_payload_mcp_create_tier3.json`, `..._tier2.json`, `..._tier1.json`, `..._mcp_update_existing.json`, and `..._handwriting_batches.json` (10 items/batch).
+   This matches `manifest.json` dates/crops for `(book, chapter)` -> `data/vocabulary.json`, sorts JSON stores, auto-exports `data/anki.tsv` (`4 columns: hanzi, pinyin, english, tags` with `Book_{book}::Chapter_{NN}` hierarchical tags), and emits `scratch/upload_payload_mcp_create_tier3.json`, `..._tier2.json`, `..._tier1.json`, `..._mcp_update_existing.json`, and `..._handwriting_batches.json` (10 items/batch).
    *(Standalone Anki/vocab re-sort without Notion batching: `./venv/bin/python -m src.sync_vocabulary_and_anki`, `TASK_C2`.)*
 
 ---
@@ -65,9 +65,10 @@ Re-fetch **both** Notion views into `scratch/full_db_audit.json` (unfiltered vie
 ./venv/bin/python -m src.audit_database scratch/full_db_audit.json \
   --strict-handwriting \
   --filtered-view-json scratch/by_chapter.json \
+  --book {BOOK} \
   --chapter {N}
 ```
-Required pass criteria: `0` duplicate titles, `0` broken S3 URLs, `0` unattached crops on disk, and verified filtered-view sync. Fix any anomaly and re-audit until exit code `0`.
+Required pass criteria: `0` duplicate titles, `0` broken S3 URLs, `0` unattached crops on disk, `0` non-legacy cards missing `Book`, and verified filtered-view sync. Fix any anomaly and re-audit until exit code `0`.
 
 ---
 
@@ -77,9 +78,9 @@ Required pass criteria: `0` duplicate titles, `0` broken S3 URLs, `0` unattached
    ```bash
    ./venv/bin/python -m src.update_notion_status_page --existing-status-db scratch/existing_status_db.json
    ```
-2. Apply row updates/creates in `scratch/notion_status_db_payload.json` (`notion-update-page` / `notion-create-pages`, `"allow_async": false`) and apply `scratch/notion_status_payload.json` with `notion-update-page` (`"allow_async": false`, preserving the inline `<database>` tag).
+2. Apply row updates/creates in `scratch/notion_status_db_payload.json` (`notion-update-page` / `notion-create-pages`, `"allow_async": false`, matched by `(Book, Ch)`) and apply `scratch/notion_status_payload.json` with `notion-update-page` (`"allow_async": false`, preserving the inline `<database>` tag).
 3. Record completion in `ingestion_status.json` (`summary.notion_synced_chapters`) and auto-sync root `README.md`:
    ```bash
-   ./venv/bin/python -m src.check_status --mark-notion-synced {N}
+   ./venv/bin/python -m src.check_status --mark-notion-synced {BOOK}:{N}
    ```
 4. Verify zero regressions with `./venv/bin/pytest tests/test_vocabulary_sync.py tests/test_doc_parity.py`.

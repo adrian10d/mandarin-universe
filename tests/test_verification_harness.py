@@ -231,6 +231,7 @@ def test_breaker_and_visual_verdict_schemas_and_reproducers() -> None:
     vis = verify_harness.validate_visual_audit_verdict(
         {
             "status": "FAIL",
+            "book": "1-2",
             "chapter": 8,
             "checked_count": 3,
             "summary": "1 clipped stroke",
@@ -244,32 +245,32 @@ def test_breaker_and_visual_verdict_schemas_and_reproducers() -> None:
 
 def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     vocab_path = tmp_path / "vocab.json"
-    vocab_path.write_text(json.dumps([{"chapter": 1, "character": "你"}]), encoding="utf-8")
+    vocab_path.write_text(json.dumps([{"book": "1-1", "chapter": 1, "character": "你"}]), encoding="utf-8")
     comps_path = tmp_path / "comps.json"
     comps_path.write_text(json.dumps([{"character": "亻"}]), encoding="utf-8")
     anki_path = tmp_path / "anki.tsv"
-    anki_bytes = b"no\tni3\tyou\tChapter_1\n"
+    anki_bytes = b"no\tni3\tyou\tBook_1-1::Chapter_01\n"
     anki_path.write_bytes(anki_bytes)
     status_path = tmp_path / "ingestion_status.json"
     summary_base = {
         "total_chapters_tracked": 1,
-        "chapters": [1],
-        "notion_synced_chapters": [1],
+        "chapters": [{"book": "1-1", "chapter": 1}],
+        "notion_synced_chapters": [{"book": "1-1", "chapter": 1}],
         "total_vocabulary_items": 1,
         "syllabus_vocabulary_items": 1,
         "unlearned_derivatives_items": 0,
         "anki_export_present": True,
     }
     status_path.write_text(
-        json.dumps({"version": "1.0.0", "last_updated": "now", "summary": summary_base, "chapters": {}}),
+        json.dumps({"version": "2.0.0", "last_updated": "now", "summary": summary_base, "chapters": {}}),
         encoding="utf-8",
     )
     golden_path = tmp_path / "golden.json"
     golden_path.write_text(
         json.dumps(
             {
-                "graduated_chapters": [1],
-                "chapter_vocabulary_counts": {"chapter_1": 1},
+                "graduated_chapters": ["1-1:1"],
+                "chapter_vocabulary_counts": {"1-1:chapter_1": 1},
                 "components_count": 1,
                 "anki_tsv_row_count": 1,
                 "anki_tsv_sha256": hashlib.sha256(anki_bytes).hexdigest(),
@@ -286,7 +287,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
         status_path=status_path,
         run_pytest=False,
     )
-    assert ok_res == {"ok": True, "graduated_chapters": [1], "errors": []}
+    assert ok_res == {"ok": True, "graduated_chapters": ["1-1:1"], "errors": []}
     assert not verify_harness.verify_golden_oracle(golden_path=tmp_path / "missing.json", run_pytest=False)["ok"]
 
     vocab_path.write_text(json.dumps([]), encoding="utf-8")
@@ -295,7 +296,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     status_path.write_text(
         json.dumps(
             {
-                "version": "1.0.0",
+                "version": "2.0.0",
                 "last_updated": "now",
                 "summary": {**summary_base, "notion_synced_chapters": []},
                 "chapters": {},
@@ -389,6 +390,7 @@ def test_verify_cli_fail_paths(
         json.dumps(
             {
                 "status": "FAIL",
+                "book": "1-2",
                 "chapter": 8,
                 "checked_count": 3,
                 "summary": "clipped stroke",

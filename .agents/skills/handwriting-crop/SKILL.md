@@ -5,8 +5,8 @@ description: Extracts, crops, and standardizes handwritten Mandarin practice box
 
 # Handwriting Practice Box Cropping & QA (`handwriting-crop`, Track B)
 
-**Inputs:** `class-notes/chapter-{N}/*.pdf` (16 rows x 9 columns grid worksheets)
-**Outputs:** `class-notes/my-writing/chapter-{N}/*.jpg` (`380px` height), `manifest.json`, `contact_sheet.png`
+**Inputs:** `class-notes/chapter-{N}/*.pdf` (legacy `1-1`/`1-2`) or `class-notes/book-{BOOK}/chapter-{N}/*.pdf` (future volumes; 16 rows x 9 columns grid worksheets)
+**Outputs:** `class-notes/my-writing/chapter-{N}/*.jpg` or `class-notes/my-writing/book-{BOOK}/chapter-{N}/*.jpg` (`380px` height), `manifest.json`, `contact_sheet.png`
 **Scripts:** `src/extract_handwriting.py`, `src/render_contact_sheet.py`
 
 Use `./venv/bin/python` for all commands.
@@ -15,7 +15,7 @@ Use `./venv/bin/python` for all commands.
 
 ## Step 1: Inspect PDFs & Build Sequential Per-PDF `words.json`
 
-Process each deposited PDF in `class-notes/chapter-{N}/` **sequentially** (never overwrite prior `manifest.json` entries from earlier notes):
+Process each deposited PDF in the chapter notes folder **sequentially** (never overwrite prior `manifest.json` entries from earlier notes):
 1. Inspect every page of a target PDF visually (`page` is **strictly 1-based**, e.g. `1`, `2`, `3`).
 2. Identify handwritten words and their grid positions using **0-based** `row` (`0..15`) and **0-based** `col` (`0..8`, inclusive of columns 0 through 8 on the 9-column template).
    * *10-Column Edge Clamping (`col: 9`):* When writing overflows slightly into a 10th horizontal box on a row (e.g., numbers `一`–`十`), specify `"col": 9`; `src/extract_handwriting.py` clamps the boundary cleanly to the worksheet edge.
@@ -41,7 +41,7 @@ Run `src/extract_handwriting.py` for each PDF in sequence. By default it detects
   --words-json scratch/ch{N}_note1_words.json \
   --out-dir "class-notes/my-writing/chapter-{N}"
 ```
-*(Pass `--no-contact-sheet` on intermediate PDFs if processing multiple PDFs back-to-back, then run `./venv/bin/python -m src.render_contact_sheet --chapter {N}` after the final PDF so `contact_sheet.png` renders all chapter crops together.)*
+*(For volumes after `1-2`, pass `class-notes/book-{BOOK}/chapter-{N}/...` and `class-notes/my-writing/book-{BOOK}/chapter-{N}`. Pass `--no-contact-sheet` on intermediate PDFs if processing multiple PDFs back-to-back, then run `./venv/bin/python -m src.render_contact_sheet --book {BOOK} --chapter {N}` after the final PDF so `contact_sheet.png` renders all chapter crops together.)*
 
 ---
 

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from src.models import ChapterRef
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
@@ -18,6 +18,8 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
+    entry_chapter_ref,
+    infer_legacy_book,
 )
 
 STATUS_PAGE_ID = "402ce150-ad87-80a1-bd15-f371ad9a974a"
@@ -66,6 +68,26 @@ def _load_notion_live_counts() -> tuple[int, int, int, int]:
     return 755, 343, 412, 332
 
 
+def _collect_writing_crops(writing_dir: str) -> list[Path]:
+    """Walks my-writing recursively to collect genuine handwriting crop jpgs across all books."""
+    root = Path(writing_dir)
+    if not root.exists():
+        return []
+    crops: list[Path] = []
+    for dirpath, _, filenames in os.walk(root):
+        crops.extend(
+            Path(dirpath) / fname
+            for fname in filenames
+            if fname.endswith(".jpg") and not fname.startswith(("test_", "page_"))
+        )
+    return crops
+
+
+def _status_entry_ref(ch_info: dict[str, Any]) -> ChapterRef | None:
+    """Resolves a ChapterRef from an ingestion_status.json chapter entry."""
+    return entry_chapter_ref(ch_info)
+
+
 def collect_metrics() -> dict[str, Any]:
     """Collects global pipeline metrics from vocabulary, components, crops, Anki TSV, and status files."""
     today = datetime.now(UTC).strftime("%Y-%m-%d")
@@ -76,9 +98,9 @@ def collect_metrics() -> dict[str, Any]:
     derivatives_master = len(comp_data)
     total_master = syllabus_master + derivatives_master
 
-    crops = glob.glob(os.path.join(MY_WRITING_DIR, "*", "*.jpg"))
+    crops = _collect_writing_crops(MY_WRITING_DIR)
     total_crops = len(crops)
-    unique_crop_chars = len({Path(c).stem for c in crops})
+    unique_crop_chars = len({c.stem for c in crops})
 
     anki_file = Path(ANKI_TSV)
     anki_count = (
@@ -91,11 +113,13 @@ def collect_metrics() -> dict[str, Any]:
 
     status_data = load_json(STATUS_JSON_PATH) or {}
     chapters_data = status_data.get("chapters", {}) if isinstance(status_data, dict) else {}
-    completed_chapters = [
-        int(ch_info["chapter"])
+    completed_chapters = sorted(
+        ref
         for ch_info in chapters_data.values()
-        if isinstance(ch_info, dict) and ch_info.get("overall_status") == "FULLY_INGESTED"
-    ]
+        if isinstance(ch_info, dict)
+        and ch_info.get("overall_status") == "FULLY_INGESTED"
+        and (ref := _status_entry_ref(ch_info)) is not None
+    )
 
     return {
         "date": today,
@@ -153,14 +177,20 @@ def _format_next_step(ch_info: dict[str, Any]) -> str:
     return "; ".join(steps) if steps else overall
 
 
-def build_chapter_status_properties(ch_num: int, ch_info: dict[str, Any]) -> dict[str, Any]:
+def build_chapter_status_properties(
+    ch_num: int,
+    ch_info: dict[str, Any],
+    *,
+    book: str | None = None,
+) -> dict[str, Any]:
     """Builds Notion Pipeline Status database property values for a single chapter."""
     tasks = ch_info.get("tasks", {})
     overall = str(ch_info.get("overall_status", "PENDING_RAW_INPUTS"))
+    resolved_book = str(book or ch_info.get("book") or chapter_book_group(ch_num))
     return {
         "Chapter": f"Chapter {ch_num}",
         "Ch": ch_num,
-        "Book": chapter_book_group(ch_num),
+        "Book": resolved_book,
         "State": map_overall_status_to_notion_state(overall),
         "A1_Scan": "__YES__" if tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED" else "__NO__",
         "A2_OCR": "__YES__" if tasks.get("A2_book_vocab_extraction", {}).get("status") == "COMPLETED" else "__NO__",
@@ -181,22 +211,50 @@ def build_chapter_status_properties(ch_num: int, ch_info: dict[str, Any]) -> dic
     }
 
 
-def _index_existing_status_rows(existing_rows: list[dict[str, Any]]) -> dict[int, str]:
-    """Maps existing chapter numbers in Pipeline Status DB to page UUIDs."""
-    by_ch: dict[int, str] = {}
+def _extract_status_row_key(row: dict[str, Any]) -> tuple[str, int] | None:
+    """Extracts composite (book, chapter) key from an existing Pipeline Status DB row."""
+    ch_val = row.get("Ch")
+    ch_int: int | None = None
+    if isinstance(ch_val, int | float) and not isinstance(ch_val, bool):
+        ch_int = int(ch_val)
+    else:
+        title = str(row.get("Chapter") or "").removeprefix("Chapter ").strip()
+        if title.isdigit():
+            ch_int = int(title)
+    if ch_int is None:
+        return None
+    book_raw = str(row.get("Book") or "").strip()
+    eff_book = book_raw or infer_legacy_book(ch_int)
+    if eff_book is None:
+        return None
+    return (eff_book, ch_int)
+
+
+def _index_existing_status_rows(existing_rows: list[dict[str, Any]]) -> dict[tuple[str, int], str]:
+    """Maps existing (book, chapter) rows in Pipeline Status DB to page UUIDs."""
+    by_ref: dict[tuple[str, int], str] = {}
     for row in existing_rows:
         url = str(row.get("url") or row.get("id") or "")
         if not url:
             continue
         page_id = url.rstrip("/").rsplit("/", maxsplit=1)[-1].split("?", maxsplit=1)[0]
-        ch_val = row.get("Ch")
-        if isinstance(ch_val, int | float):
-            by_ch[int(ch_val)] = page_id
+        row_key = _extract_status_row_key(row)
+        if row_key is not None:
+            by_ref[row_key] = page_id
+    return by_ref
+
+
+def _iter_sorted_chapter_entries(chapters_data: dict[str, Any]) -> list[tuple[ChapterRef, dict[str, Any]]]:
+    """Extracts valid chapter status dicts paired with composite ChapterRefs in canonical order."""
+    entries: list[tuple[ChapterRef, dict[str, Any]]] = []
+    for ch_info in chapters_data.values():
+        if not isinstance(ch_info, dict) or "chapter" not in ch_info:
             continue
-        title = str(row.get("Chapter") or "").removeprefix("Chapter ").strip()
-        if title.isdigit():
-            by_ch[int(title)] = page_id
-    return by_ch
+        ch_num = int(ch_info["chapter"])
+        book_val = str(ch_info.get("book") or infer_legacy_book(ch_num) or chapter_book_group(ch_num))
+        entries.append((ChapterRef(book=book_val, chapter=ch_num), ch_info))
+    entries.sort(key=lambda pair: pair[0])
+    return entries
 
 
 def build_status_db_payloads(
@@ -204,21 +262,18 @@ def build_status_db_payloads(
     existing_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Builds Notion MCP create/update payloads for the Pipeline Status database."""
-    existing_by_ch = _index_existing_status_rows(existing_rows or [])
+    existing_by_ref = _index_existing_status_rows(existing_rows or [])
     to_create: list[dict[str, Any]] = []
     updates: list[dict[str, Any]] = []
 
-    for ch_key in sorted(chapters_data.keys(), key=lambda k: int(chapters_data[k].get("chapter", 0))):
-        ch_info = chapters_data[ch_key]
-        if not isinstance(ch_info, dict) or "chapter" not in ch_info:
-            continue
-        ch_num = int(ch_info["chapter"])
-        props = build_chapter_status_properties(ch_num, ch_info)
+    for ref, ch_info in _iter_sorted_chapter_entries(chapters_data):
+        props = build_chapter_status_properties(ref.chapter, ch_info, book=ref.book)
         icon = "✅" if ch_info.get("overall_status") == "FULLY_INGESTED" else "⏳"
-        if ch_num in existing_by_ch:
+        row_key = (ref.book, ref.chapter)
+        if row_key in existing_by_ref:
             updates.append(
                 {
-                    "page_id": existing_by_ch[ch_num],
+                    "page_id": existing_by_ref[row_key],
                     "command": "update_properties",
                     "icon": icon,
                     "properties": props,
@@ -245,8 +300,46 @@ def build_status_db_payloads(
     }
 
 
+def _format_completed_summary(completed_chapters: list[ChapterRef | int]) -> str:
+    """Formats completed ChapterRefs as a compact per-book summary string."""
+    refs: list[ChapterRef] = []
+    for item in completed_chapters:
+        if isinstance(item, ChapterRef):
+            refs.append(item)
+        elif isinstance(item, int):
+            inferred = infer_legacy_book(item) or chapter_book_group(item)
+            refs.append(ChapterRef(book=inferred, chapter=item))
+    if not refs:
+        return "0 chapters"
+    by_book: dict[str, list[int]] = {}
+    for ref in sorted(refs):
+        by_book.setdefault(ref.book, []).append(ref.chapter)
+    parts: list[str] = []
+    for book_id, chs in by_book.items():
+        if chs == list(range(chs[0], chs[-1] + 1)) and len(chs) > 1:
+            parts.append(f"Book {book_id} Ch {chs[0]}–{chs[-1]}")
+        else:
+            parts.append(f"Book {book_id} Ch {', '.join(str(c) for c in chs)}")
+    return "; ".join(parts)
+
+
+def _format_pending_actions_lines(chapters_data: dict[str, Any]) -> list[str]:
+    """Generates checklist bullets for non-ingested chapters in canonical book/chapter order."""
+    pending_lines: list[str] = []
+    for ref, ch_info in _iter_sorted_chapter_entries(chapters_data):
+        if ch_info.get("overall_status") == "FULLY_INGESTED":
+            continue
+        next_step = _format_next_step(ch_info)
+        pending_lines.append(f"- [ ] <b>Book {ref.book} Chapter {ref.chapter}:</b> {next_step}.")
+    if not pending_lines:
+        pending_lines.append("- [x] All tracked chapters are fully ingested.")
+    return pending_lines
+
+
 def build_notion_markdown(m: dict[str, Any]) -> str:
     """Builds the full Notion-flavored Markdown string for the Status Dashboard page."""
+    completed_summary = _format_completed_summary(m.get("completed_chapters") or [])
+    total_tracked = max(len(m.get("chapters_data") or {}), m.get("completed_count", 0))
     lines = [
         '<callout icon="📊" color="blue_bg">',
         "<b>Mandarin NTNU Vocabulary Knowledge Graph & Ingestion Status</b>",
@@ -257,7 +350,7 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         f"- <b>Vocabulary Database:</b> [Mandarin NTNU Vocabulary Database]({NOTION_DB_URL})",
         f"- <b>Pipeline Status Database:</b> [Pipeline Status]({STATUS_DB_URL})",
         (
-            f"- <b>Current Status:</b> Chapters 1–{m['completed_count']} are fully ingested, reconciled, "
+            f"- <b>Current Status:</b> {completed_summary} are fully ingested, reconciled, "
             "and synced with handwriting practice crops and Anki study tags. Database audit passed "
             f"({m['total_live_cards']} total cards, 0 duplicates, 0 broken links, 0 unattached crops)."
         ),
@@ -272,7 +365,7 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         "### 📚 Master Repository",
         "",
         f"- <b>{m['total_master']}</b> Total Items",
-        f"- <b>{m['syllabus_master']}</b> Syllabus Words (Ch 1–{m['completed_count']})",
+        f"- <b>{m['syllabus_master']}</b> Syllabus Words ({completed_summary})",
         f"- <b>{m['derivatives_master']}</b> Building Blocks",
         "</column>",
         '<column ratio="25">',
@@ -292,7 +385,7 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         '<column ratio="25">',
         "### 📇 Study Pipeline",
         "",
-        f"- <b>{m['completed_count']} / {max(len(m['chapters_data']), 10)}</b> Chapters Completed",
+        f"- <b>{m['completed_count']} / {total_tracked}</b> Chapters Completed",
         f"- <b>{m['anki_count']}</b> Anki Active Cards",
         "- <b>0</b> Chapters Staged Locally",
         "</column>",
@@ -312,13 +405,13 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         '<column ratio="50">',
         f"### 📚 Master Repository Composition ({m['total_master']} Items)",
         "",
-        f"- <b>Syllabus Vocabulary (Tier 1):</b> {m['syllabus_master']} items (Ch 1–{m['completed_count']})",
+        f"- <b>Syllabus Vocabulary (Tier 1):</b> {m['syllabus_master']} items ({completed_summary})",
         f"- <b>Building Blocks (Tiers 2 & 3):</b> {m['derivatives_master']} items",
         "</column>",
         '<column ratio="50">',
         f"### 🏛️ Notion Live Database ({m['total_live_cards']} Cards)",
         "",
-        f"- <b>Syllabus Cards (Tier 1):</b> {m['syllabus_cards']} cards (Ch 1–{m['completed_count']})",
+        f"- <b>Syllabus Cards (Tier 1):</b> {m['syllabus_cards']} cards ({completed_summary})",
         f"- <b>Hierarchy Derivative Leaves:</b> {m['derivative_cards']} cards",
         "- <b>Audit Result:</b> 100% clean (0 duplicates, 0 broken links, 0 unattached crops)",
         "</column>",
@@ -329,13 +422,10 @@ def build_notion_markdown(m: dict[str, Any]) -> str:
         "## 🎯 Next Unblocked Actions",
         "",
         (
-            f"- [x] <b>Ingest Chapters 1–{m['completed_count']}:</b> Complete extraction, reconciliation, "
+            f"- [x] <b>Ingest {completed_summary}:</b> Complete extraction, reconciliation, "
             f"Notion sync, and Anki export ({m['anki_count']} active cards)."
         ),
-        (
-            "- [ ] <b>Extract Book Vocab (Ch 10):</b> Run <code>src/extract_book_vocab.py</code> on deposited "
-            "scan in <code>vocabulary/book-scans/vocabulary-chapter-10.pdf</code>."
-        ),
+        *_format_pending_actions_lines(m.get("chapters_data") or {}),
     ]
     return "\n".join(lines)
 

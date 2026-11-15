@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from src.models import IngestionStatusReport
+from src.models import ChapterRef, IngestionStatusReport
 from src.shared import (
     ANKI_TSV,
     BOOK_SCANS_DIR,
@@ -23,43 +23,31 @@ from src.shared import (
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     clean_character_name,
+    discover_chapter_refs,
+    entry_chapter_ref,
+    infer_legacy_book,
+    is_legacy_ref,
+    resolve_book_scan_path,
+    resolve_chapter_ref,
+    resolve_class_notes_dir,
+    resolve_writing_dir,
 )
 
 README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
-DEFAULT_NOTION_SYNCED_CHAPTERS: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8, 9)
+DEFAULT_NOTION_SYNCED_CHAPTERS: tuple[ChapterRef, ...] = tuple(
+    ChapterRef(book=infer_legacy_book(ch) or "1-1", chapter=ch) for ch in range(1, 10)
+)
+_ANKI_HIERARCHICAL_TAG_RE = re.compile(r"^Book_([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)::Chapter_(\d+)$")
 
 
-def _extract_chapter_numbers_from_dir(directory: str, pattern: str) -> set[int]:
-    """Scans a directory for filenames/subdirectories matching a chapter regex pattern."""
-    found: set[int] = set()
-    if not Path(directory).exists():
-        return found
-    for entry in os.listdir(directory):
-        match = re.search(pattern, entry, re.IGNORECASE)
-        if match:
-            found.add(int(match.group(1)))
-    return found
-
-
-def discover_chapters() -> list[int]:
-    """Discovers all chapter numbers present in book scans, class notes, crops, or vocabulary.json."""
-    chapters: set[int] = set()
-    chapters.update(_extract_chapter_numbers_from_dir(BOOK_SCANS_DIR, r"chapter[-_](\d+)"))
-    chapters.update(_extract_chapter_numbers_from_dir(CLASS_NOTES_DIR, r"^chapter[-_](\d+)$"))
-    chapters.update(_extract_chapter_numbers_from_dir(MY_WRITING_DIR, r"^chapter[-_](\d+)$"))
-
-    vocab_path = Path(VOCABULARY_JSON)
-    if vocab_path.exists():
-        try:
-            items = json.loads(vocab_path.read_text(encoding="utf-8"))
-            for item in items:
-                ch = item.get("chapter")
-                if isinstance(ch, int):
-                    chapters.add(ch)
-        except (OSError, json.JSONDecodeError):
-            pass
-
-    return sorted(chapters)
+def discover_chapters() -> list[ChapterRef]:
+    """Discovers all composite (book, chapter) refs in scans, class notes, crops, or vocabulary.json."""
+    return discover_chapter_refs(
+        scans_dir=BOOK_SCANS_DIR,
+        notes_dir=CLASS_NOTES_DIR,
+        writing_dir=MY_WRITING_DIR,
+        vocab_path=VOCABULARY_JSON,
+    )
 
 
 def load_master_list() -> list[dict[str, Any]]:
@@ -75,12 +63,28 @@ def load_master_list() -> list[dict[str, Any]]:
     return vocab + comps
 
 
-def _resolve_synced_chapters(prev_status: dict[str, Any], mark_notion_synced: int | None) -> set[int]:
-    """Resolves Notion-synced chapters from previous ingestion_status.json plus optional new mark."""
+def _parse_synced_ref(item: Any) -> ChapterRef | None:
+    """Normalizes a serialized chapter reference or legacy int from ingestion_status.json."""
+    if isinstance(item, int) and not isinstance(item, bool):
+        inferred = infer_legacy_book(item)
+        return ChapterRef(book=inferred, chapter=item) if inferred is not None else None
+    if isinstance(item, str | dict | ChapterRef):
+        return ChapterRef.parse(item)
+    return None
+
+
+def _resolve_synced_chapters(
+    prev_status: dict[str, Any],
+    mark_notion_synced: ChapterRef | None,
+) -> set[ChapterRef]:
+    """Resolves Notion-synced ChapterRefs from previous ingestion_status.json plus optional new mark."""
     summary = prev_status.get("summary")
-    synced: set[int] = set()
+    synced: set[ChapterRef] = set()
     if isinstance(summary, dict) and "notion_synced_chapters" in summary:
-        synced = {int(ch) for ch in summary.get("notion_synced_chapters", [])}
+        for item in summary.get("notion_synced_chapters", []):
+            parsed = _parse_synced_ref(item)
+            if parsed is not None:
+                synced.add(parsed)
     else:
         prev_chapters = prev_status.get("chapters") or {}
         for ch_data in prev_chapters.values():
@@ -88,7 +92,9 @@ def _resolve_synced_chapters(prev_status: dict[str, Any], mark_notion_synced: in
                 isinstance(ch_data, dict)
                 and ch_data.get("tasks", {}).get("D1_notion_sync", {}).get("status") == "COMPLETED"
             ):
-                synced.add(int(ch_data["chapter"]))
+                ref = entry_chapter_ref(ch_data)
+                if ref is not None:
+                    synced.add(ref)
         if not synced and not Path(STATUS_JSON_PATH).exists():
             synced = set(DEFAULT_NOTION_SYNCED_CHAPTERS)
     if mark_notion_synced is not None:
@@ -108,25 +114,27 @@ def load_previous_status() -> dict[str, Any]:
         return {}
 
 
-def load_anki_info() -> tuple[set[str], set[str]]:
-    """Returns (all_tag_strings, exported_hanzi_set) from data/anki.tsv."""
-    tags: set[str] = set()
+def load_anki_info() -> tuple[set[ChapterRef], set[str]]:
+    """Returns (tagged_chapter_refs, exported_hanzi_set) parsed from hierarchical Anki tags in data/anki.tsv."""
+    tagged_refs: set[ChapterRef] = set()
     chars: set[str] = set()
     anki_path = Path(ANKI_TSV)
-    if anki_path.exists():
-        for line in anki_path.read_text(encoding="utf-8").splitlines():
-            parts = line.strip().split("\t")
-            if len(parts) >= 4:
-                chars.add(parts[0].strip())
-                for tok in parts[3].strip().split():
-                    tags.add(tok)
-                tags.add(parts[3].strip())
-    return tags, chars
+    if not anki_path.exists():
+        return tagged_refs, chars
+    for line in anki_path.read_text(encoding="utf-8").splitlines():
+        parts = line.strip().split("\t")
+        if len(parts) < 4:
+            continue
+        chars.add(parts[0].strip())
+        for tok in parts[3].strip().split():
+            match = _ANKI_HIERARCHICAL_TAG_RE.match(tok)
+            if match:
+                tagged_refs.add(ChapterRef(book=match.group(1), chapter=int(match.group(2))))
+    return tagged_refs, chars
 
 
-def _inspect_writing_dir(ch: int, note_files: list[str]) -> tuple[list[str], bool, list[str]]:
-    """Inspects class-notes/my-writing/chapter-{ch} for crops, manifest, and unprocessed PDFs."""
-    ch_writing_dir = Path(MY_WRITING_DIR) / f"chapter-{ch}"
+def _inspect_writing_dir(ch_writing_dir: Path, note_files: list[str]) -> tuple[list[str], bool, list[str]]:
+    """Inspects a chapter handwriting directory for crops, manifest, and unprocessed PDFs."""
     writing_files: list[str] = []
     has_manifest = False
     manifest_data: dict[str, Any] = {}
@@ -156,20 +164,36 @@ def _inspect_writing_dir(ch: int, note_files: list[str]) -> tuple[list[str], boo
     return writing_files, has_manifest, unprocessed_pdfs
 
 
-def has_chapter_contact_sheet(ch: int) -> bool:
-    """Returns True if contact_sheet.png exists in class-notes/my-writing/chapter-{ch}/."""
-    return (Path(MY_WRITING_DIR) / f"chapter-{ch}" / "contact_sheet.png").is_file()
+def has_chapter_contact_sheet(ref: int | ChapterRef, *, book: str | None = None) -> bool:
+    """Returns True if contact_sheet.png exists in the resolved chapter writing directory."""
+    target = resolve_chapter_ref(ref, book=book)
+    return (resolve_writing_dir(target, base_dir=MY_WRITING_DIR) / "contact_sheet.png").is_file()
+
+
+def _media_display_paths(ref: ChapterRef) -> tuple[str, str, str]:
+    """Returns portable display strings (scan_pdf, notes_dir, writing_dir) for a ChapterRef."""
+    if is_legacy_ref(ref):
+        return (
+            f"vocabulary/book-scans/vocabulary-chapter-{ref.chapter}.pdf",
+            f"class-notes/chapter-{ref.chapter}/",
+            f"class-notes/my-writing/chapter-{ref.chapter}/",
+        )
+    return (
+        f"vocabulary/book-scans/book-{ref.book}/vocabulary-chapter-{ref.chapter}.pdf",
+        f"class-notes/book-{ref.book}/chapter-{ref.chapter}/",
+        f"class-notes/my-writing/book-{ref.book}/chapter-{ref.chapter}/",
+    )
 
 
 def _evaluate_b2_status(
-    ch: int,
+    writing_rel_dir: str,
     writing_files: list[str],
     note_files: list[str],
     unprocessed_pdfs: list[str],
 ) -> tuple[str, str]:
     """Determines status and details string for task B2_handwriting_grid_extraction."""
     if writing_files and not unprocessed_pdfs:
-        return "COMPLETED", f"{len(writing_files)} cropped images in class-notes/my-writing/chapter-{ch}/"
+        return "COMPLETED", f"{len(writing_files)} cropped images in {writing_rel_dir}"
     if note_files:
         if writing_files and unprocessed_pdfs:
             msg = (
@@ -298,32 +322,37 @@ def _determine_overall_status(
 
 
 def inspect_chapter(
-    ch: int,
+    ref: ChapterRef,
     master_list: list[dict[str, Any]],
-    anki_tags: set[str],
+    anki_refs: set[ChapterRef],
     anki_chars: set[str],
     prev_chapters: dict[str, Any] | None = None,
-    synced_chapters: set[int] | None = None,
-    mark_notion_synced: int | None = None,
+    synced_chapters: set[ChapterRef] | None = None,
+    mark_notion_synced: ChapterRef | None = None,
 ) -> dict[str, Any]:
-    """Evaluates all 7 pipeline tasks and overall lifecycle state for chapter ch."""
+    """Evaluates all 7 pipeline tasks and overall lifecycle state for a (book, chapter) ref."""
     prev_chapters = prev_chapters or {}
     synced_chapters = synced_chapters or set()
-    prev_d1 = prev_chapters.get(f"chapter_{ch}", {}).get("tasks", {}).get("D1_notion_sync", {})
+    prev_entry = prev_chapters.get(ref.status_key)
+    if prev_entry is None and is_legacy_ref(ref):
+        prev_entry = prev_chapters.get(f"chapter_{ref.chapter}")
+    prev_d1 = (prev_entry or {}).get("tasks", {}).get("D1_notion_sync", {})
 
-    book_scan_path = Path(BOOK_SCANS_DIR) / f"vocabulary-chapter-{ch}.pdf"
+    scan_rel, _notes_rel, writing_rel = _media_display_paths(ref)
+    book_scan_path = resolve_book_scan_path(ref, base_dir=BOOK_SCANS_DIR)
     has_book_scan = book_scan_path.exists()
 
-    ch_notes_dir = Path(CLASS_NOTES_DIR) / f"chapter-{ch}"
+    ch_notes_dir = resolve_class_notes_dir(ref, base_dir=CLASS_NOTES_DIR)
     note_files = sorted(f for f in os.listdir(ch_notes_dir) if f.endswith(".pdf")) if ch_notes_dir.exists() else []
     has_class_notes = len(note_files) > 0
 
-    writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(ch, note_files)
-    has_contact_sheet = has_chapter_contact_sheet(ch)
+    ch_writing_dir = resolve_writing_dir(ref, base_dir=MY_WRITING_DIR)
+    writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(ch_writing_dir, note_files)
+    has_contact_sheet = has_chapter_contact_sheet(ref)
     has_writing_crops = len(writing_files) > 0
     all_deposited_pdfs_cropped = has_writing_crops and not unprocessed_pdfs
 
-    ch_vocab = [it for it in master_list if it.get("chapter") == ch]
+    ch_vocab = [it for it in master_list if entry_chapter_ref(it) == ref]
     vocab_count = len(ch_vocab)
     has_vocab_extracted = vocab_count > 0
 
@@ -342,16 +371,16 @@ def inspect_chapter(
     core_with_ts = len([it for it in core_words if it.get("timestamp")])
     has_timestamps = len(core_words) > 0 and core_with_ts >= len(core_words) and not unreconciled_crops
 
-    ch_anki_tag = f"Chapter_{ch}"
+    ch_anki_tag = ref.anki_tag
     missing_from_anki = [
         str(it["character"])
         for it in ch_vocab_with_ts
         if it.get("character") not in anki_chars
         and clean_character_name(str(it.get("character", ""))) not in anki_chars
     ]
-    has_anki = (ch_anki_tag in anki_tags) and has_timestamps and not missing_from_anki
+    has_anki = (ref in anki_refs) and has_timestamps and not missing_from_anki
 
-    b2_status, b2_details = _evaluate_b2_status(ch, writing_files, note_files, unprocessed_pdfs)
+    b2_status, b2_details = _evaluate_b2_status(writing_rel, writing_files, note_files, unprocessed_pdfs)
     c1_status, c1_details = _evaluate_c1_status(
         has_timestamps=has_timestamps,
         has_vocab_extracted=has_vocab_extracted,
@@ -361,7 +390,7 @@ def inspect_chapter(
         ts_count=ts_count,
         vocab_count=vocab_count,
     )
-    notion_synced = (mark_notion_synced == ch) or (ch in synced_chapters) or (prev_d1.get("status") == "COMPLETED")
+    notion_synced = (mark_notion_synced == ref) or (ref in synced_chapters) or (prev_d1.get("status") == "COMPLETED")
     d1_status, d1_details = _evaluate_d1_status(
         c1_status=c1_status,
         has_vocab_extracted=has_vocab_extracted,
@@ -387,7 +416,7 @@ def inspect_chapter(
     tasks: dict[str, dict[str, Any]] = {
         "A1_book_scan_deposit": {
             "status": "COMPLETED" if has_book_scan else "PENDING_INPUT",
-            "artifact": f"vocabulary/book-scans/vocabulary-chapter-{ch}.pdf" if has_book_scan else None,
+            "artifact": scan_rel if has_book_scan else None,
             "details": "Found textbook scan PDF" if has_book_scan else "No textbook scan uploaded yet",
         },
         "A2_book_vocab_extraction": {
@@ -442,41 +471,51 @@ def inspect_chapter(
         ts_count=ts_count,
     )
     return {
-        "chapter": ch,
+        "book": ref.book,
+        "chapter": ref.chapter,
         "overall_status": overall,
         "tasks": tasks,
     }
 
 
-def generate_status_report(mark_notion_synced: int | None = None) -> dict[str, Any]:
-    """Generates the global ingestion status report across all discovered chapters."""
+def generate_status_report(
+    mark_notion_synced: ChapterRef | int | str | None = None,
+    *,
+    book: str | None = None,
+) -> dict[str, Any]:
+    """Generates the global ingestion status report across all discovered (book, chapter) refs."""
     prev_status = load_previous_status()
-    synced_chapters = _resolve_synced_chapters(prev_status, mark_notion_synced)
-    prev_chapters = prev_status.get("chapters", {})
     chapters = discover_chapters()
+    mark_ref = (
+        resolve_chapter_ref(mark_notion_synced, book=book, known_refs=chapters)
+        if mark_notion_synced is not None
+        else None
+    )
+    synced_chapters = _resolve_synced_chapters(prev_status, mark_ref)
+    prev_chapters = prev_status.get("chapters", {})
     master_list = load_master_list()
-    anki_tags, anki_chars = load_anki_info()
+    anki_refs, anki_chars = load_anki_info()
 
     derivatives = [it for it in master_list if it.get("chapter") is None]
     chapter_reports: dict[str, Any] = {}
-    for ch in chapters:
-        chapter_reports[f"chapter_{ch}"] = inspect_chapter(
-            ch,
+    for ref in chapters:
+        chapter_reports[ref.status_key] = inspect_chapter(
+            ref,
             master_list,
-            anki_tags,
+            anki_refs,
             anki_chars,
             prev_chapters=prev_chapters,
             synced_chapters=synced_chapters,
-            mark_notion_synced=mark_notion_synced,
+            mark_notion_synced=mark_ref,
         )
 
     return {
-        "version": "1.0.0",
+        "version": "2.0.0",
         "last_updated": datetime.now(UTC).isoformat(),
         "summary": {
             "total_chapters_tracked": len(chapters),
-            "chapters": chapters,
-            "notion_synced_chapters": sorted(synced_chapters),
+            "chapters": [r.model_dump() for r in chapters],
+            "notion_synced_chapters": [r.model_dump() for r in sorted(synced_chapters)],
             "total_vocabulary_items": len(master_list),
             "syllabus_vocabulary_items": len([it for it in master_list if it.get("chapter") is not None]),
             "unlearned_derivatives_items": len(derivatives),
@@ -486,9 +525,10 @@ def generate_status_report(mark_notion_synced: int | None = None) -> dict[str, A
     }
 
 
-def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any]]:
-    """Builds next actions for Track A (Textbook) and Track B (Handwriting)."""
+def _track_a_and_b_actions(ref: ChapterRef, tasks: dict[str, Any]) -> list[dict[str, Any]]:
+    """Builds next actions for textbook-vocab (Track A) and handwriting-crop (Track B)."""
     actions: list[dict[str, Any]] = []
+    scan_rel, notes_rel, _ = _media_display_paths(ref)
     a1 = tasks.get("A1_book_scan_deposit", {})
     a2 = tasks.get("A2_book_vocab_extraction", {})
     b1 = tasks.get("B1_class_notes_deposit", {})
@@ -498,20 +538,20 @@ def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     if a1.get("status") != "COMPLETED":
         actions.append(
             {
-                "track": "Track A (Textbook)",
+                "track": "textbook-vocab (Track A)",
                 "task_id": "TASK_A1_BOOK_SCAN_DEPOSIT",
-                "action": f"Deposit textbook scan PDF to 'vocabulary/book-scans/vocabulary-chapter-{ch}.pdf'.",
+                "action": f"Deposit textbook scan PDF to '{scan_rel}'.",
                 "blocked": False,
             }
         )
     elif a2.get("status") != "COMPLETED":
         actions.append(
             {
-                "track": "Track A (Textbook)",
+                "track": "textbook-vocab (Track A)",
                 "task_id": "TASK_A2_BOOK_VOCAB_EXTRACTION",
                 "action": (
-                    f"Extract vocabulary from 'vocabulary/book-scans/vocabulary-chapter-{ch}.pdf' "
-                    "into 'data/vocabulary.json' (using extract_book_vocab.py to format/verify entries)."
+                    f"Extract vocabulary from '{scan_rel}' "
+                    "into 'data/vocabulary.json' (using extract_book_vocab.py --book ... to format/verify entries)."
                 ),
                 "blocked": False,
                 "skill": "textbook-vocab",
@@ -522,9 +562,9 @@ def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     if b1.get("status") != "COMPLETED":
         actions.append(
             {
-                "track": "Track B (Handwriting)",
+                "track": "handwriting-crop (Track B)",
                 "task_id": "TASK_B1_CLASS_NOTES_DEPOSIT",
-                "action": f"Deposit class handwriting PDFs into 'class-notes/chapter-{ch}/'.",
+                "action": f"Deposit class handwriting PDFs into '{notes_rel}'.",
                 "blocked": False,
             }
         )
@@ -533,7 +573,7 @@ def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         pdf_desc = f" ({', '.join(unproc)})" if unproc else ""
         actions.append(
             {
-                "track": "Track B (Handwriting)",
+                "track": "handwriting-crop (Track B)",
                 "task_id": "TASK_B2_HANDWRITING_GRID_EXTRACTION",
                 "action": (
                     f"Rasterize note PDFs{pdf_desc} at 600 DPI and crop character boxes to 380px standardized height."
@@ -546,10 +586,10 @@ def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         remaining = int(c1.get("total_vocab", 0)) - int(c1.get("timestamps_populated", 0))
         actions.append(
             {
-                "track": "Track B (Handwriting)",
+                "track": "handwriting-crop (Track B)",
                 "task_id": "TASK_B1_CLASS_NOTES_DEPOSIT",
                 "action": (
-                    f"Deposit next class handwriting PDF(s) into 'class-notes/chapter-{ch}/' "
+                    f"Deposit next class handwriting PDF(s) into '{notes_rel}' "
                     f"for the remaining {remaining} unwritten vocabulary item(s)."
                 ),
                 "blocked": False,
@@ -558,9 +598,10 @@ def _track_a_and_b_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     return actions
 
 
-def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any]]:
-    """Builds next actions for Track C (Reconciliation & Anki) and Track D (Notion Sync)."""
+def _track_c_and_d_actions(ref: ChapterRef, tasks: dict[str, Any]) -> list[dict[str, Any]]:
+    """Builds next actions for notion-sync (Tracks C & D)."""
     actions: list[dict[str, Any]] = []
+    _, _, writing_rel = _media_display_paths(ref)
     a2 = tasks.get("A2_book_vocab_extraction", {})
     b2 = tasks.get("B2_handwriting_grid_extraction", {})
     c1 = tasks.get("C1_reconciliation_and_timestamps", {})
@@ -575,10 +616,10 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         if vocab_ready and writing_ready:
             actions.append(
                 {
-                    "track": "Track C (Reconciliation & Anki Export)",
+                    "track": "notion-sync (Track C: Reconciliation & Anki Export)",
                     "task_id": "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION",
                     "action": (
-                        f"Reconcile master list with crops in 'class-notes/my-writing/chapter-{ch}/', "
+                        f"Reconcile master list with crops in '{writing_rel}', "
                         "sync learning dates, and auto-export 'data/anki.tsv'."
                     ),
                     "blocked": False,
@@ -588,12 +629,12 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         else:
             missing: list[str] = []
             if not vocab_ready:
-                missing.append("Textbook Vocab (Track A)")
+                missing.append("textbook-vocab (Track A)")
             if not writing_ready:
-                missing.append("Handwriting Crops (Track B)")
+                missing.append("handwriting-crop (Track B)")
             actions.append(
                 {
-                    "track": "Track C (Reconciliation & Anki Export)",
+                    "track": "notion-sync (Track C: Reconciliation & Anki Export)",
                     "task_id": "TASK_C1_VOCAB_HANDWRITING_RECONCILIATION",
                     "action": (
                         "Reconciliation & Anki export blocked until both inputs are present. "
@@ -605,7 +646,7 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     elif c2.get("status") not in ("COMPLETED", "PARTIAL"):
         actions.append(
             {
-                "track": "Track C (Reconciliation & Anki Export)",
+                "track": "notion-sync (Track C: Reconciliation & Anki Export)",
                 "task_id": "TASK_C2_ANKI_TSV_EXPORT",
                 "action": (
                     "Regenerate 'data/anki.tsv' from timestamped syllabus vocabulary "
@@ -624,7 +665,7 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
         )
         actions.append(
             {
-                "track": "Track D (Notion)",
+                "track": "notion-sync (Track D: Notion)",
                 "task_id": "TASK_D1_NOTION_CLOUD_SYNC",
                 "action": (
                     "Upload flashcard pages and attach handwriting images to Notion collection "
@@ -637,17 +678,24 @@ def _track_c_and_d_actions(ch: int, tasks: dict[str, Any]) -> list[dict[str, Any
     return actions
 
 
-def get_next_actions_for_chapter(ch: int, ch_data: dict[str, Any]) -> list[dict[str, Any]]:
-    """Returns ordered list of immediate next actions for a given chapter."""
+def get_next_actions_for_chapter(ch_or_ref: int | ChapterRef, ch_data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Returns ordered list of immediate next actions for a given (book, chapter)."""
+    if isinstance(ch_or_ref, ChapterRef):
+        ref = ch_or_ref
+    else:
+        book_val = str(ch_data.get("book") or infer_legacy_book(ch_or_ref) or "custom")
+        ref = ChapterRef(book=book_val, chapter=ch_or_ref)
     if ch_data.get("overall_status") == "FULLY_INGESTED":
         return [
             {
                 "status": "COMPLETE",
-                "action": f"Chapter {ch} is fully ingested into Notion and Anki. No action required.",
+                "action": (
+                    f"Book {ref.book} Chapter {ref.chapter} is fully ingested into Notion and Anki. No action required."
+                ),
             }
         ]
     tasks = ch_data.get("tasks", {})
-    return _track_a_and_b_actions(ch, tasks) + _track_c_and_d_actions(ch, tasks)
+    return _track_a_and_b_actions(ref, tasks) + _track_c_and_d_actions(ref, tasks)
 
 
 def _count_anki_cards() -> int:
@@ -667,8 +715,9 @@ def _replace_marker_block(content: str, marker_name: str, body: str) -> str:
 
 
 def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
-    """Formats a single chapter row for the root README.md ingestion matrix."""
-    ch_num = ch_data["chapter"]
+    """Formats a single (book, chapter) row for the root README.md ingestion matrix."""
+    ch_num = int(ch_data["chapter"])
+    book_id = str(ch_data.get("book") or infer_legacy_book(ch_num) or "?")
     tasks = ch_data["tasks"]
     state = ch_data["overall_status"]
     v_cnt = tasks.get("A2_book_vocab_extraction", {}).get("count", 0)
@@ -678,12 +727,12 @@ def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
 
     if state == "FULLY_INGESTED":
         return (
-            f"| **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
+            f"| {book_id} | **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
             f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ✅ |"
         )
     if state == "READY_FOR_SYNC":
         return (
-            f"| **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
+            f"| {book_id} | **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
             f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ⏳ (ready) |"
         )
     scan_cell = "✅" if tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED" else "❌"
@@ -693,7 +742,7 @@ def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
     rec_cell = f"⏳ ({r_cnt}/{v_cnt} dates)" if r_cnt else "⏸️"
     anki_cell = f"⏳ ({r_cnt} exported)" if r_cnt else "⏸️"
     return (
-        f"| **Chapter {ch_num}** | `{state}` | {scan_cell} | {vocab_cell} | {notes_cell} "
+        f"| {book_id} | **Chapter {ch_num}** | `{state}` | {scan_cell} | {vocab_cell} | {notes_cell} "
         f"| {crops_cell} | {rec_cell} | {anki_cell} | ⏸️ |"
     )
 
@@ -741,10 +790,12 @@ def sync_readme_matrix(report: dict[str, Any]) -> None:
 
         matrix_lines = [
             (
-                "| Chapter | Overall State | Track A: Book Scan | Track A: Vocab OCR | Track B: Notes PDF "
-                "| Track B: Crops | Track C: Reconciled | Track C: Anki Export | Track D: Notion Sync |"
+                "| Book | Chapter | Overall State | textbook-vocab (Track A): Book Scan "
+                "| textbook-vocab (Track A): Vocab OCR | handwriting-crop (Track B): Notes PDF "
+                "| handwriting-crop (Track B): Crops | notion-sync (Track C): Reconciled "
+                "| notion-sync (Track C): Anki Export | notion-sync (Track D): Notion Sync |"
             ),
-            "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
             *[_format_readme_matrix_row(ch_data) for ch_data in chapters],
         ]
         dashboard_block = "\n".join(
@@ -788,14 +839,14 @@ def verify_check_mode(report: dict[str, Any]) -> bool:
     validated = IngestionStatusReport.model_validate(report)
     chapters_map = report.get("chapters", {})
     errors: list[str] = []
-    for ch in validated.summary.notion_synced_chapters:
-        ch_data = chapters_map.get(f"chapter_{ch}")
+    for ref in validated.summary.notion_synced_chapters:
+        ch_data = chapters_map.get(ref.status_key)
         if not ch_data:
-            errors.append(f"Synced chapter {ch} missing from status report.")
+            errors.append(f"Synced chapter {ref.key} missing from status report.")
             continue
         tasks = ch_data.get("tasks", {})
         errors.extend(
-            f"Chapter {ch} marked Notion-synced has {task_key} status={tasks.get(task_key, {}).get('status')}"
+            f"{ref.key} marked Notion-synced has {task_key} status={tasks.get(task_key, {}).get('status')}"
             for task_key in ("A2_book_vocab_extraction", "C1_reconciliation_and_timestamps", "C2_anki_export")
             if tasks.get(task_key, {}).get("status") != "COMPLETED"
         )
@@ -823,20 +874,21 @@ def _persist_report(report: dict[str, Any]) -> None:
     sync_readme_matrix(report)
 
 
-def _print_single_chapter(chapter: int, report: dict[str, Any], *, as_json: bool) -> None:
-    """Prints status and next actions for a single target chapter."""
-    ch_key = f"chapter_{chapter}"
+def _print_single_chapter(ref: ChapterRef, report: dict[str, Any], *, as_json: bool) -> None:
+    """Prints status and next actions for a single target (book, chapter)."""
+    ch_key = ref.status_key
     if ch_key not in report.get("chapters", {}):
-        print(f"Error: Chapter {chapter} not found in tracked pipeline.", file=sys.stderr)
+        print(f"Error: {ref.key} not found in tracked pipeline.", file=sys.stderr)
         sys.exit(1)
 
     ch_data = report["chapters"][ch_key]
-    actions = get_next_actions_for_chapter(chapter, ch_data)
+    actions = get_next_actions_for_chapter(ref, ch_data)
     if as_json:
         print(
             json.dumps(
                 {
-                    "chapter": chapter,
+                    "book": ref.book,
+                    "chapter": ref.chapter,
                     "state": ch_data["overall_status"],
                     "tasks": ch_data["tasks"],
                     "next_actions": actions,
@@ -848,7 +900,7 @@ def _print_single_chapter(chapter: int, report: dict[str, Any], *, as_json: bool
         return
 
     print("\n" + "=" * 70)
-    print(f"PIPELINE ORCHESTRATION: CHAPTER {chapter}")
+    print(f"PIPELINE ORCHESTRATION: BOOK {ref.book} CHAPTER {ref.chapter}")
     print("=" * 70)
     print(f"Overall State: {ch_data['overall_status']}\n")
     print("Current Task Statuses:")
@@ -873,29 +925,34 @@ def _print_all_chapters(report: dict[str, Any], *, as_json: bool, read_only: boo
     if as_json:
         all_actions: dict[str, Any] = {}
         for ch_key, ch_data in report.get("chapters", {}).items():
-            ch_num = ch_data["chapter"]
+            ref = ChapterRef(book=str(ch_data["book"]), chapter=int(ch_data["chapter"]))
             all_actions[ch_key] = {
                 "overall_status": ch_data["overall_status"],
-                "next_actions": get_next_actions_for_chapter(ch_num, ch_data),
+                "next_actions": get_next_actions_for_chapter(ref, ch_data),
             }
         print(json.dumps({"summary": report["summary"], "chapters": all_actions}, indent=2, ensure_ascii=False))
         return
 
     if not read_only:
         print(f"Status file generated at: {STATUS_JSON_PATH}")
-    print("\n" + "=" * 70)
+    print("\n" + "=" * 78)
     print("MANDARIN NTNU INGESTION STATUS & ORCHESTRATION")
-    print("=" * 70)
+    print("=" * 78)
     summary = report["summary"]
-    print(f"Tracked Chapters: {summary['chapters']}")
+    tracked_keys = [ChapterRef.parse(item).key for item in summary["chapters"]]
+    print(f"Tracked Chapters: {tracked_keys}")
     print(
         f"Master List Total: {summary['total_vocabulary_items']} items "
         f"(Syllabus: {summary['syllabus_vocabulary_items']}, Derivatives: {summary['unlearned_derivatives_items']})"
     )
-    print("-" * 70)
-    print(f"{'Chapter':<10} | {'Overall State':<32} | {'Book':<6} | {'Notes':<6} | {'Writing':<7} | {'Anki':<6}")
-    print("-" * 70)
+    print("-" * 78)
+    print(
+        f"{'Book':<6} | {'Chapter':<10} | {'Overall State':<32} "
+        f"| {'Book':<6} | {'Notes':<6} | {'Writing':<7} | {'Anki':<6}"
+    )
+    print("-" * 78)
     for ch_data in report.get("chapters", {}).values():
+        book_str = str(ch_data["book"])
         ch_num = ch_data["chapter"]
         tasks = ch_data["tasks"]
         b_scan = "✅" if tasks["A1_book_scan_deposit"]["status"] == "COMPLETED" else "❌"
@@ -903,41 +960,65 @@ def _print_all_chapters(report: dict[str, Any], *, as_json: bool, read_only: boo
         crops = "✅" if tasks["B2_handwriting_grid_extraction"]["status"] == "COMPLETED" else "❌"
         anki = "✅" if tasks["C2_anki_export"]["status"] == "COMPLETED" else "❌"
         state_str = ch_data["overall_status"]
-        print(f"Chapter {ch_num:<2} | {state_str:<32} | {b_scan:<6} | {notes:<6} | {crops:<7} | {anki:<6}")
+        print(
+            f"{book_str:<6} | Chapter {ch_num:<2} | {state_str:<32} | {b_scan:<6} | {notes:<6} | {crops:<7} | {anki:<6}"
+        )
 
     print("\nChapters Requiring Action:")
     pending = [ch_d for ch_d in report.get("chapters", {}).values() if ch_d["overall_status"] != "FULLY_INGESTED"]
     if not pending:
         print("  All chapters are fully ingested!")
     for ch_data in pending:
-        ch_num = ch_data["chapter"]
-        print(f"\n  ▶ Chapter {ch_num} ({ch_data['overall_status']}):")
-        for act in get_next_actions_for_chapter(ch_num, ch_data):
+        ref = ChapterRef(book=str(ch_data["book"]), chapter=int(ch_data["chapter"]))
+        print(f"\n  ▶ Book {ref.book} Chapter {ref.chapter} ({ch_data['overall_status']}):")
+        for act in get_next_actions_for_chapter(ref, ch_data):
             prefix = "[BLOCKED]" if act.get("blocked") else "[READY]"
             print(f"    - {prefix} {act.get('track')}: {act.get('action')}")
-    print("=" * 70 + "\n")
+    print("=" * 78 + "\n")
+
+
+def _resolve_cli_ref_arg(
+    raw_value: str | None,
+    book: str | None,
+    known_refs: list[ChapterRef],
+) -> ChapterRef | None:
+    """Resolves a single CLI chapter/mark value against --book and known_refs."""
+    if raw_value is None:
+        return None
+    book_for_arg = None if ":" in raw_value else book
+    return resolve_chapter_ref(raw_value, book=book_for_arg, known_refs=known_refs)
 
 
 def main() -> None:
     """CLI entry point for pipeline status inspection and orchestration."""
     parser = argparse.ArgumentParser(description="Mandarin NTNU Pipeline Status & Next-Step Orchestrator")
-    parser.add_argument("--chapter", "-c", type=int, help="Target specific chapter (e.g. 5)")
+    parser.add_argument("--book", default=None, help="Target book ID (e.g. '1-2', '2-1')")
+    parser.add_argument("--chapter", "-c", default=None, help="Target chapter (e.g. 5 or '2-1:1')")
     parser.add_argument(
-        "--mark-notion-synced", type=int, help="Record that Notion sync & audit completed for this chapter"
+        "--mark-notion-synced",
+        default=None,
+        help="Record Notion sync completion for a chapter (e.g. '1-2:10' or '10' with --book)",
     )
     parser.add_argument("--json", action="store_true", help="Output raw JSON")
     parser.add_argument("--check", action="store_true", help="Read-only CI check mode (does not mutate status files)")
     args = parser.parse_args()
 
-    report = generate_status_report(mark_notion_synced=args.mark_notion_synced)
+    known_refs = discover_chapters()
+    try:
+        mark_ref = _resolve_cli_ref_arg(args.mark_notion_synced, args.book, known_refs)
+        target_ref = _resolve_cli_ref_arg(args.chapter, args.book, known_refs)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    report = generate_status_report(mark_notion_synced=mark_ref)
     if args.check:
         if not verify_check_mode(report):
             sys.exit(1)
     else:
         _persist_report(report)
 
-    if args.chapter:
-        _print_single_chapter(args.chapter, report, as_json=args.json)
+    if target_ref is not None:
+        _print_single_chapter(target_ref, report, as_json=args.json)
     else:
         _print_all_chapters(report, as_json=args.json, read_only=args.check)
 

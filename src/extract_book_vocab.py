@@ -12,7 +12,9 @@ from src.models import VocabCategory, VocabEntry
 from src.shared import (
     TONE_MAP,
     ZHUYIN_TONES,
+    infer_legacy_book,
     remove_accents,
+    resolve_cli_chapter_ref,
     split_pinyin_syllables,
 )
 
@@ -143,8 +145,9 @@ def format_vocab_item(
     jpg_path: str = "",
     components: list[str] | None = None,
     zhuyin: str = "",
+    book: str | None = None,
 ) -> dict[str, Any]:
-    """Formats and validates a canonical 10-field syllabus vocabulary entry."""
+    """Formats and validates a canonical 11-field syllabus vocabulary entry."""
     verified_pinyin = pinyin
     if zhuyin:
         _, corrected_pinyin, warnings = cross_check_pinyin_with_zhuyin(
@@ -156,11 +159,17 @@ def format_vocab_item(
             print(f"[Zhuyin Cross-Check] {character}: {warning}")
         verified_pinyin = corrected_pinyin
 
+    resolved_book = book if book is not None else infer_legacy_book(chapter)
+    if resolved_book is None:
+        msg = f"Explicit book is required for non-legacy chapter {chapter}."
+        raise ValueError(msg)
+
     cat_val = cast("VocabCategory", category if category in ("Vocabulary", "Proper Noun", "Phrases") else "Vocabulary")
     entry = VocabEntry(
         character=character,
         pinyin=verified_pinyin,
         english=english,
+        book=resolved_book,
         chapter=chapter,
         category=cat_val,
         part_of_speech=part_of_speech,
@@ -180,16 +189,21 @@ def main() -> None:
     parser.add_argument("--pinyin", required=True, help="Pinyin from scan")
     parser.add_argument("--zhuyin", default="", help="Scanned Zhuyin column to verify tones (e.g. 'ㄉㄢˋ ㄕˋ')")
     parser.add_argument("--english", required=True, help="English definition")
-    parser.add_argument("--chapter", type=int, required=True, help="Chapter number")
+    parser.add_argument("--book", default=None, help="Book ID (e.g. '1-2', '2-1'); required when chapter is ambiguous")
+    parser.add_argument("--chapter", required=True, help="Chapter number or composite '<book>:<chapter>'")
     parser.add_argument("--pos", default="N", help="Part of Speech (N, V, Vs, etc.)")
     parser.add_argument("--timestamp", default="", help="Date learned (YYYY-MM-DD)")
     parser.add_argument("--category", default="Vocabulary", help="Category (Vocabulary, Proper Noun, Phrases)")
     parser.add_argument("--components", default="", help="Comma-separated 1-level building block components")
 
     args = parser.parse_args()
+    try:
+        ref = resolve_cli_chapter_ref(args.chapter, book=args.book)
+    except ValueError as exc:
+        parser.error(str(exc))
     comp_list = [c.strip() for c in args.components.split(",") if c.strip()] if args.components else []
     item = format_vocab_item(
-        chapter=args.chapter,
+        chapter=ref.chapter,
         category=args.category,
         character=args.char,
         pinyin=args.pinyin,
@@ -198,6 +212,7 @@ def main() -> None:
         timestamp=args.timestamp,
         components=comp_list,
         zhuyin=args.zhuyin,
+        book=ref.book,
     )
     print(json.dumps(item, ensure_ascii=False, indent=2))
 

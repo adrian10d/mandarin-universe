@@ -1,30 +1,87 @@
 {
-  "version": "1.0.0",
-  "last_updated": "2026-11-14T21:19:19.558998+00:00",
+  "version": "2.0.0",
+  "last_updated": "2026-11-15T17:15:31.949525+00:00",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10
+      {
+        "book": "1-1",
+        "chapter": 1
+      },
+      {
+        "book": "1-1",
+        "chapter": 2
+      },
+      {
+        "book": "1-1",
+        "chapter": 3
+      },
+      {
+        "book": "1-1",
+        "chapter": 4
+      },
+      {
+        "book": "1-1",
+        "chapter": 5
+      },
+      {
+        "book": "1-2",
+        "chapter": 6
+      },
+      {
+        "book": "1-2",
+        "chapter": 7
+      },
+      {
+        "book": "1-2",
+        "chapter": 8
+      },
+      {
+        "book": "1-2",
+        "chapter": 9
+      },
+      {
+        "book": "1-2",
+        "chapter": 10
+      }
     ],
     "notion_synced_chapters": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9
+      {
+        "book": "1-1",
+        "chapter": 1
+      },
+      {
+        "book": "1-1",
+        "chapter": 2
+      },
+      {
+        "book": "1-1",
+        "chapter": 3
+      },
+      {
+        "book": "1-1",
+        "chapter": 4
+      },
+      {
+        "book": "1-1",
+        "chapter": 5
+      },
+      {
+        "book": "1-2",
+        "chapter": 6
+      },
+      {
+        "book": "1-2",
+        "chapter": 7
+      },
+      {
+        "book": "1-2",
+        "chapter": 8
+      },
+      {
+        "book": "1-2",
+        "chapter": 9
+      }
     ],
     "total_vocabulary_items": 755,
     "syllabus_vocabulary_items": 343,
@@ -32,7 +89,8 @@
     "anki_export_present": true
   },
   "chapters": {
-    "chapter_1": {
+    "1-1:chapter_1": {
+      "book": "1-1",
       "chapter": 1,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -79,11 +137,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_1"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_01"
         }
       }
     },
-    "chapter_2": {
+    "1-1:chapter_2": {
+      "book": "1-1",
       "chapter": 2,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -129,11 +188,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_2"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_02"
         }
       }
     },
-    "chapter_3": {
+    "1-1:chapter_3": {
+      "book": "1-1",
       "chapter": 3,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -180,11 +240,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_3"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_03"
         }
       }
     },
-    "chapter_4": {
+    "1-1:chapter_4": {
+      "book": "1-1",
       "chapter": 4,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -231,11 +292,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_4"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_04"
         }
       }
     },
-    "chapter_5": {
+    "1-1:chapter_5": {
+      "book": "1-1",
       "chapter": 5,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -282,11 +344,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_5"
+          "details": "Found in data/anki.tsv with tag Book_1-1::Chapter_05"
         }
       }
     },
-    "chapter_6": {
+    "1-2:chapter_6": {
+      "book": "1-2",
       "chapter": 6,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -331,11 +394,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_6"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_06"
         }
       }
     },
-    "chapter_7": {
+    "1-2:chapter_7": {
+      "book": "1-2",
       "chapter": 7,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -381,11 +445,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_7"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_07"
         }
       }
     },
-    "chapter_8": {
+    "1-2:chapter_8": {
+      "book": "1-2",
       "chapter": 8,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -433,11 +498,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_8"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_08"
         }
       }
     },
-    "chapter_9": {
+    "1-2:chapter_9": {
+      "book": "1-2",
       "chapter": 9,
       "overall_status": "FULLY_INGESTED",
       "tasks": {
@@ -484,11 +550,12 @@
         "C2_anki_export": {
           "status": "COMPLETED",
           "missing_from_anki": [],
-          "details": "Found in data/anki.tsv with tag Chapter_9"
+          "details": "Found in data/anki.tsv with tag Book_1-2::Chapter_09"
         }
       }
     },
-    "chapter_10": {
+    "1-2:chapter_10": {
+      "book": "1-2",
       "chapter": 10,
       "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
       "tasks": {

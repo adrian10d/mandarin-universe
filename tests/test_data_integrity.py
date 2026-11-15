@@ -10,6 +10,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from src.models import (
+    ChapterRef,
     ComponentEntry,
     DictionaryEntry,
     IngestionStatusReport,
@@ -84,6 +85,7 @@ def test_vocabulary_schema_and_byte_identity_roundtrip() -> None:
         "character",
         "pinyin",
         "english",
+        "book",
         "chapter",
         "category",
         "part_of_speech",
@@ -95,6 +97,7 @@ def test_vocabulary_schema_and_byte_identity_roundtrip() -> None:
     for item_dict, model_item in zip(raw_items, validated, strict=True):
         assert list(item_dict.keys()) == expected_keys
         assert model_item.category in SYLLABUS_CATEGORIES
+        assert isinstance(model_item.book, str)
         assert isinstance(model_item.chapter, int)
 
     dumped_text = json.dumps([m.model_dump() for m in validated], ensure_ascii=False, indent=2)
@@ -141,9 +144,10 @@ def test_status_and_manifests_pydantic_integrity() -> None:
     status_path = Path(STATUS_JSON_PATH)
     assert status_path.exists()
     report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
-    assert report.version == "1.0.0"
+    assert report.version == "2.0.0"
     assert report.summary.total_chapters_tracked >= 9
     assert len(report.summary.notion_synced_chapters) >= 9
+    assert all(isinstance(ref, ChapterRef) for ref in report.summary.notion_synced_chapters)
 
     manifest_adapter = TypeAdapter(dict[str, ManifestEntry])
     sample_manifest = manifest_adapter.validate_python(
@@ -152,7 +156,7 @@ def test_status_and_manifests_pydantic_integrity() -> None:
     assert sample_manifest["好"].source_pdf == "Note.pdf"
     my_writing = Path(MY_WRITING_DIR)
     if my_writing.exists():
-        for mpath in sorted(my_writing.glob("chapter-*/manifest.json")):
+        for mpath in sorted(my_writing.rglob("manifest.json")):
             manifest = manifest_adapter.validate_json(mpath.read_text(encoding="utf-8"))
             assert len(manifest) >= 1
 
@@ -164,6 +168,7 @@ def test_pydantic_strict_rejection_of_extra_fields_and_wrong_types() -> None:
                 "character": "好",
                 "pinyin": "hǎo",
                 "english": "good",
+                "book": "1-1",
                 "chapter": 1,
                 "category": "Vocabulary",
                 "unexpected_extra": "boom",
@@ -175,10 +180,54 @@ def test_pydantic_strict_rejection_of_extra_fields_and_wrong_types() -> None:
                 "character": "好",
                 "pinyin": "hǎo",
                 "english": "good",
+                "book": "1-1",
                 "chapter": "1",
                 "category": "Vocabulary",
             }
         )
+    with pytest.raises(ValidationError):
+        VocabEntry.model_validate(
+            {
+                "character": "好",
+                "pinyin": "hǎo",
+                "english": "good",
+                "chapter": 1,
+                "category": "Vocabulary",
+            }
+        )
+    with pytest.raises(ValidationError):
+        VocabEntry.model_validate(
+            {
+                "character": "好",
+                "pinyin": "hǎo",
+                "english": "good",
+                "book": "1-1",
+                "chapter": 6,
+                "category": "Vocabulary",
+            }
+        )
+    with pytest.raises(ValidationError):
+        VocabEntry.model_validate(
+            {
+                "character": "新",
+                "pinyin": "xīn",
+                "english": "new",
+                "book": "1-2",
+                "chapter": 1,
+                "category": "Vocabulary",
+            }
+        )
+    future_entry = VocabEntry.model_validate(
+        {
+            "character": "新",
+            "pinyin": "xīn",
+            "english": "new",
+            "book": "2-1",
+            "chapter": 1,
+            "category": "Vocabulary",
+        }
+    )
+    assert future_entry.book == "2-1"
     with pytest.raises(ValidationError):
         ComponentEntry.model_validate(
             {
