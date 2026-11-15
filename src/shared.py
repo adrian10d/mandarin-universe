@@ -49,6 +49,7 @@ __all__ = [
     "WORKSHEET_PAD_PX",
     "WORKSPACE_ROOT",
     "ZHUYIN_TONES",
+    "chapter_ref_sort_key",
     "clean_character_name",
     "convert_to_numbered",
     "detect_pinyin_tone",
@@ -70,6 +71,7 @@ __all__ = [
     "resolve_cli_chapter_ref",
     "resolve_crops_dir",
     "resolve_media_path",
+    "resolve_path_hint_chapter_ref",
     "save_components",
     "save_crops_manifest",
     "save_vocabulary",
@@ -156,11 +158,18 @@ CHAR_ALIASES: dict[str, str] = {
 }
 
 
-_MAX_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 999999, ""),), "~", 999999)
+_FALLBACK_REF_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((0, 0, ""),), "", 0)
 _BOOK_DIR_RE = re.compile(BOOK_ID_PATTERN)
 _CH_DIR_RE = re.compile(r"^ch-(\d+)$")
 _SCAN_PDF_RE = re.compile(r"^ch-(\d+)\.pdf$")
 _NON_BOOK_DIRS = frozenset({"book-scans", "class-notes", "crops", "quizes"})
+
+
+def chapter_ref_sort_key(
+    ref: ChapterRef | None,
+) -> tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]]:
+    """Total-order sort key placing validated ChapterRefs before None entries."""
+    return (0, ref.sort_key) if ref is not None else (1, _FALLBACK_REF_SORT_KEY)
 
 
 def infer_known_book(chapter: int) -> str | None:
@@ -193,7 +202,10 @@ def parse_chapter_ref_from_path(path: str | Path) -> ChapterRef | None:
             continue
         book_candidate = parts[idx - 1]
         if book_candidate not in _NON_BOOK_DIRS and _BOOK_DIR_RE.fullmatch(book_candidate):
-            return ChapterRef(book=book_candidate, chapter=int(m_ch.group(1)))
+            try:
+                return ChapterRef(book=book_candidate, chapter=int(m_ch.group(1)))
+            except ValueError:
+                continue
     return None
 
 
@@ -269,16 +281,27 @@ def discover_chapter_refs(
     crops_json_path: str | None = None,
 ) -> list[ChapterRef]:
     """Discovers sorted unique (book, chapter) references across media dirs, crops.json, and vocabulary.json."""
-    refs: set[ChapterRef] = set()
-    refs |= _scan_scans_dir_refs(scans_dir if scans_dir is not None else BOOK_SCANS_DIR)
-    refs |= _scan_chapter_tree_refs(notes_dir if notes_dir is not None else CLASS_NOTES_DIR)
-    refs |= _scan_chapter_tree_refs(crops_dir if crops_dir is not None else CROPS_DIR)
-    refs |= _scan_vocab_file_refs(vocab_path if vocab_path is not None else VOCABULARY_JSON)
-    any_override = any(arg is not None for arg in (scans_dir, notes_dir, crops_dir, vocab_path))
-    effective_crops_json = crops_json_path if crops_json_path is not None else (None if any_override else CROPS_JSON)
-    if effective_crops_json is not None:
-        refs |= _scan_crops_json_refs(effective_crops_json)
-    return sorted(refs)
+    explicit_sources = (
+        (scans_dir, _scan_scans_dir_refs),
+        (notes_dir, _scan_chapter_tree_refs),
+        (crops_dir, _scan_chapter_tree_refs),
+        (vocab_path, _scan_vocab_file_refs),
+        (crops_json_path, _scan_crops_json_refs),
+    )
+    if any(arg is not None for arg, _ in explicit_sources):
+        refs: set[ChapterRef] = set()
+        for arg, scanner in explicit_sources:
+            if arg is not None:
+                refs |= scanner(arg)
+        return sorted(refs)
+    default_refs = (
+        _scan_scans_dir_refs(BOOK_SCANS_DIR)
+        | _scan_chapter_tree_refs(CLASS_NOTES_DIR)
+        | _scan_chapter_tree_refs(CROPS_DIR)
+        | _scan_vocab_file_refs(VOCABULARY_JSON)
+        | _scan_crops_json_refs(CROPS_JSON)
+    )
+    return sorted(default_refs)
 
 
 def _parse_int_or_ref(chapter: int | str | ChapterRef, book: str | None) -> ChapterRef | int:
@@ -349,6 +372,38 @@ def resolve_cli_chapter_ref(
         crops_json_path=crops_json_path,
     )
     return resolve_chapter_ref(chapter, book=book, known_refs=known)
+
+
+def resolve_path_hint_chapter_ref(
+    chapter: int | str | ChapterRef | None,
+    book: str | None = None,
+    *,
+    hint_path: str | Path | None = None,
+    known_refs: Iterable[ChapterRef] = (),
+) -> ChapterRef:
+    """Resolves a ChapterRef from explicit args and an optional <book>/ch-<n> path hint."""
+    path_ref = parse_chapter_ref_from_path(hint_path) if hint_path is not None else None
+    if chapter is None:
+        if path_ref is None:
+            msg = "Cannot infer '<book>:<chapter>' from path; pass --chapter/--book."
+            raise ValueError(msg)
+        if book is not None and path_ref.book != book:
+            msg = f"Conflicting book arguments: '--book {book}' vs path '{path_ref.key}'."
+            raise ValueError(msg)
+        return path_ref
+
+    parsed = _parse_int_or_ref(chapter, book)
+    if isinstance(parsed, ChapterRef):
+        if path_ref is not None and path_ref != parsed:
+            msg = f"Target '{parsed.key}' conflicts with path '{path_ref.key}'."
+            raise ValueError(msg)
+        return parsed
+    if path_ref is not None:
+        if path_ref.chapter != parsed or (book is not None and path_ref.book != book):
+            msg = f"Target ({book or '?'}, {parsed}) conflicts with path '{path_ref.key}'."
+            raise ValueError(msg)
+        return path_ref
+    return resolve_chapter_ref(parsed, book=book, known_refs=known_refs)
 
 
 def format_logical_jpg_path(ref: ChapterRef, char_key: str) -> str:
@@ -431,11 +486,13 @@ def load_dictionary_stroke_counts(dict_path: str | None = None) -> dict[str, int
     return counts
 
 
-def _vocab_order_key(item: dict[str, Any]) -> tuple[tuple[tuple[tuple[int, int, str], ...], str, int], str, str, str]:
+def _vocab_order_key(
+    item: dict[str, Any],
+) -> tuple[tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]], str, str, str]:
     """Deterministic total-order sort key: (ChapterRef, timestamp, pinyin, character)."""
     ref = entry_chapter_ref(item)
     return (
-        ref.sort_key if ref is not None else _MAX_SORT_KEY,
+        chapter_ref_sort_key(ref),
         str(item.get("timestamp") or "9999-99-99"),
         str(item.get("pinyin") or "").lower(),
         str(item.get("character") or ""),
@@ -478,11 +535,11 @@ def _merge_slash_segments(values: list[str]) -> str:
 
 def _entry_merge_sort_key(
     item: dict[str, Any],
-) -> tuple[tuple[tuple[tuple[int, int, str], ...], str, int], str, str, str]:
+) -> tuple[tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]], str, str, str]:
     """Merge ordering key prioritizing earliest (book, chapter), then timestamp, pinyin, english."""
     ref = entry_chapter_ref(item)
     return (
-        ref.sort_key if ref is not None else _MAX_SORT_KEY,
+        chapter_ref_sort_key(ref),
         str(item.get("timestamp") or "9999-99-99"),
         str(item.get("pinyin") or ""),
         str(item.get("english") or ""),

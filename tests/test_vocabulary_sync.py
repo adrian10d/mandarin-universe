@@ -816,10 +816,22 @@ def test_audit_database_rows_and_cli(
     hw_dir = tmp_path / "hw"
     hw_dir.mkdir()
     (hw_dir / "好.jpg").write_bytes(b"jpg")
+    vocab_stub = tmp_path / "vocab_audit.json"
+    comp_stub = tmp_path / "comp_audit.json"
+    vocab_stub.write_text(
+        json.dumps(
+            [{"character": "好", "book": "1-1", "chapter": 1, "category": "Vocabulary", "components": ["女", "子"]}]
+        ),
+        encoding="utf-8",
+    )
+    comp_stub.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(audit_database, "VOCABULARY_JSON", str(vocab_stub))
+    monkeypatch.setattr(audit_database, "COMPONENTS_JSON", str(comp_stub))
     report = audit_database.audit_rows(
         rows,
         filtered_rows_data=[{"Character": "好"}],
         target_chapter="1",
+        target_book="1-1",
         handwriting_dir=str(hw_dir),
     )
     assert report["passed"] is True
@@ -856,12 +868,22 @@ def test_audit_database_rows_and_cli(
             str(hw_dir),
             "--filtered-view-json",
             str(filt_file),
+            "--book",
+            "1-1",
             "--chapter",
             "1",
         ],
     )
     audit_database.main()
     assert "[AUDIT PASSED]" in capsys.readouterr().out
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["audit_database.py", str(rows_file), "--book", "2-1", "--chapter", "1-1:1"],
+    )
+    with pytest.raises(SystemExit):
+        audit_database.main()
 
     bad_file = tmp_path / "bad_rows.json"
     bad_file.write_text(

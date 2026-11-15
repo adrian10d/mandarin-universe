@@ -66,7 +66,10 @@ def load_master_list() -> list[dict[str, Any]]:
 
 
 def _parse_synced_ref(item: Any) -> ChapterRef | None:
-    """Normalizes a serialized chapter reference from ingestion_status.json."""
+    """Normalizes a serialized chapter reference (including legacy integer chapters) from ingestion_status.json."""
+    if isinstance(item, int) and not isinstance(item, bool):
+        inferred = infer_known_book(item)
+        return ChapterRef(book=inferred, chapter=item) if inferred is not None else None
     if isinstance(item, str | dict | ChapterRef):
         return ChapterRef.parse(item)
     return None
@@ -981,8 +984,7 @@ def _resolve_cli_ref_arg(
     """Resolves a single CLI chapter/mark value against --book and known_refs."""
     if raw_value is None:
         return None
-    book_for_arg = None if ":" in raw_value else book
-    return resolve_chapter_ref(raw_value, book=book_for_arg, known_refs=known_refs)
+    return resolve_chapter_ref(raw_value, book=book, known_refs=known_refs)
 
 
 def main() -> None:

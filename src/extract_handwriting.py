@@ -24,7 +24,7 @@ from src.shared import (
     clean_character_name,
     load_crops_manifest,
     parse_chapter_ref_from_path,
-    resolve_chapter_ref,
+    resolve_path_hint_chapter_ref,
     save_crops_manifest,
 )
 
@@ -420,14 +420,8 @@ def _rasterize_pdf_page(pdf_path: str, page: int, dpi: int = DEFAULT_RENDER_DPI)
 
 
 def _resolve_manifest_ref(out_dir: str, chapter: int | str | ChapterRef | None, book: str | None) -> ChapterRef:
-    """Resolves target ChapterRef from explicit args or <book>/ch-<n> in out_dir."""
-    if chapter is not None:
-        return resolve_chapter_ref(chapter, book=book)
-    parsed = parse_chapter_ref_from_path(out_dir)
-    if parsed is not None:
-        return parsed
-    msg = "Cannot infer '<book>:<chapter>' from out_dir; pass --chapter/--book or --no-manifest."
-    raise ValueError(msg)
+    """Resolves target ChapterRef from explicit args or <book>/ch-<n> in out_dir without book mismatches."""
+    return resolve_path_hint_chapter_ref(chapter, book=book, hint_path=out_dir)
 
 
 def _update_crops_manifest(
@@ -501,7 +495,10 @@ def process_pdf(
     render_contact_sheet: bool = True,
 ) -> None:
     """Rasterizes referenced PDF pages, auto-detects 16x9 template squares, and crops boxes."""
-    target_ref = _resolve_manifest_ref(out_dir, chapter, book) if write_manifest else None
+    if write_manifest or chapter is not None or book is not None:
+        target_ref: ChapterRef | None = _resolve_manifest_ref(out_dir, chapter, book)
+    else:
+        target_ref = parse_chapter_ref_from_path(out_dir)
     resolved_date = date_str if date_str is not None else extract_date_from_filename(Path(pdf_path).name)
     specs_by_page: dict[int, list[WorksheetCropSpec]] = defaultdict(list)
     for page_num, spec in parse_words_spec(words, default_page=page):
@@ -525,7 +522,7 @@ def process_pdf(
 
     out_dir_path = Path(out_dir)
     if render_contact_sheet and discover_crop_files(out_dir_path):
-        contact_path = render_chapter_contact_sheet(input_dir=out_dir_path)
+        contact_path = render_chapter_contact_sheet(chapter=target_ref, input_dir=out_dir_path)
         print(f"  [+] Contact sheet rendered: {contact_path}")
 
 
@@ -554,19 +551,22 @@ def main() -> None:
 
     args = parser.parse_args()
     words = json.loads(Path(args.words_json).read_text(encoding="utf-8"))
-    process_pdf(
-        args.pdf,
-        words,
-        args.out_dir,
-        args.height,
-        args.date,
-        write_manifest=not args.no_manifest,
-        manifest_path=args.manifest,
-        chapter=args.chapter,
-        book=args.book,
-        page=args.page,
-        render_contact_sheet=not args.no_contact_sheet,
-    )
+    try:
+        process_pdf(
+            args.pdf,
+            words,
+            args.out_dir,
+            args.height,
+            args.date,
+            write_manifest=not args.no_manifest,
+            manifest_path=args.manifest,
+            chapter=args.chapter,
+            book=args.book,
+            page=args.page,
+            render_contact_sheet=not args.no_contact_sheet,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     print("Done extracting handwriting.")
 
 

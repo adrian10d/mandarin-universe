@@ -34,10 +34,9 @@ from src.shared import (
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     entry_chapter_ref,
-    parse_chapter_ref_from_path,
-    resolve_chapter_ref,
     resolve_cli_chapter_ref,
     resolve_crops_dir,
+    resolve_path_hint_chapter_ref,
 )
 
 ALLOWED_REPRODUCER_BINS = frozenset({"pytest", "ruff", "mypy", "vulture", "python", "python3"})
@@ -286,23 +285,14 @@ def _resolve_audit_target(
     chapter: int | str | ChapterRef,
     book: str | None,
     handwriting_dir: str | Path | None,
+    crops_json: str | Path | None = None,
 ) -> ChapterRef:
     """Resolves target ChapterRef for run_pre_notion_audit, honoring path context when overridden."""
     if handwriting_dir is None:
-        return resolve_cli_chapter_ref(
-            chapter,
-            book=book,
-            crops_dir=CROPS_DIR,
-            crops_json_path=CROPS_JSON,
-        )
-    if isinstance(chapter, ChapterRef):
-        return resolve_chapter_ref(chapter, book=book)
-    if book is not None or ":" in str(chapter):
-        return resolve_chapter_ref(chapter, book=book)
-    path_ref = parse_chapter_ref_from_path(handwriting_dir)
-    if path_ref is not None and path_ref.chapter == int(chapter):
-        return path_ref
-    return resolve_chapter_ref(chapter)
+        if crops_json is None:
+            return resolve_cli_chapter_ref(chapter, book=book)
+        return resolve_cli_chapter_ref(chapter, book=book, crops_dir=CROPS_DIR, crops_json_path=str(crops_json))
+    return resolve_path_hint_chapter_ref(chapter, book=book, hint_path=handwriting_dir)
 
 
 def run_pre_notion_audit(
@@ -316,7 +306,7 @@ def run_pre_notion_audit(
     run_golden_pytest: bool = True,
 ) -> dict[str, Any]:
     """Runs pre-Notion visual contact-sheet, crop manifest/height, and golden differential audits."""
-    target_ref = _resolve_audit_target(chapter, book, handwriting_dir)
+    target_ref = _resolve_audit_target(chapter, book, handwriting_dir, crops_json)
     errors: list[str] = []
     golden_ok = True
     if verify_golden:

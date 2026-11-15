@@ -638,15 +638,18 @@ def main() -> None:
             filtered_rows.extend(_load_rows_json(fpath))
 
     hw_dir = args.handwriting_dir if args.handwriting_dir and Path(args.handwriting_dir).exists() else None
-    report = audit_rows(
-        rows,
-        handwriting_dir=hw_dir,
-        allow_missing_handwriting=args.allow_missing_handwriting,
-        strict_handwriting=args.strict_handwriting,
-        filtered_rows_data=filtered_rows,
-        target_chapter=args.chapter,
-        target_book=args.book,
-    )
+    try:
+        report = audit_rows(
+            rows,
+            handwriting_dir=hw_dir,
+            allow_missing_handwriting=args.allow_missing_handwriting,
+            strict_handwriting=args.strict_handwriting,
+            filtered_rows_data=filtered_rows,
+            target_chapter=args.chapter,
+            target_book=args.book,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     _print_audit_summary(report)
 
 

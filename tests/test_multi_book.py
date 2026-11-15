@@ -130,6 +130,8 @@ def test_uniform_book_media_resolution_and_isolation(tmp_path: Path) -> None:
     assert shared.format_logical_jpg_path(ref_2_1, "新") == "crops/2-1/ch-1/新.jpg"
     assert shared.parse_chapter_ref_from_path("book-scans/1-2/ch-8.pdf") == ChapterRef(book="1-2", chapter=8)
     assert shared.parse_chapter_ref_from_path("crops/2-1/ch-3/字.jpg") == ChapterRef(book="2-1", chapter=3)
+    assert shared.parse_chapter_ref_from_path("var/1-1/ch-6/字.jpg") is None
+    assert shared.parse_chapter_ref_from_path("var/foo/ch-0/字.jpg") is None
 
 
 def test_discover_and_ambiguity_resolution(tmp_path: Path) -> None:
@@ -181,6 +183,17 @@ def test_discover_and_ambiguity_resolution(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="Cannot infer book for chapter 12"):
         shared.resolve_cli_chapter_ref("12")
+
+    # Override isolation: passing only crops_dir must not scan real workspace scans/notes/vocab/crops.json.
+    assert shared.discover_chapter_refs(crops_dir=str(crops_dir)) == [ChapterRef(book="2-1", chapter=2)]
+    # Path-hint resolution adopts path book for bare integer chapter and rejects non-digit strings/conflicts.
+    assert shared.resolve_path_hint_chapter_ref("1", hint_path=crops_dir / "2-1" / "ch-1") == ChapterRef(
+        book="2-1", chapter=1
+    )
+    with pytest.raises(ValueError, match="Invalid chapter specification"):
+        shared.resolve_path_hint_chapter_ref("abc", hint_path=crops_dir / "2-1" / "ch-1")
+    with pytest.raises(ValueError, match="Conflicting book arguments"):
+        shared.resolve_path_hint_chapter_ref(None, book="1-2", hint_path=crops_dir / "2-1" / "ch-1")
 
 
 def test_cross_book_duplicate_merge_and_hierarchical_anki(tmp_path: Path) -> None:
@@ -275,7 +288,7 @@ def test_check_status_isolates_books_sharing_chapter_1(
     comp_file.write_text("[]", encoding="utf-8")
     anki_file.write_text("你\tni3\tyou\tBook_1-1::Chapter_01\n", encoding="utf-8")
     status_file.write_text(
-        json.dumps({"summary": {"notion_synced_chapters": ["1-1:1"]}, "chapters": {}}),
+        json.dumps({"summary": {"notion_synced_chapters": [1]}, "chapters": {}}),
         encoding="utf-8",
     )
     readme_file.write_text("", encoding="utf-8")
@@ -295,11 +308,15 @@ def test_check_status_isolates_books_sharing_chapter_1(
     assert report["chapters"]["2-1:chapter_1"]["overall_status"] == "BOOK_SCAN_FIRST_PENDING_HANDWRITING"
     assert report["chapters"]["2-1:chapter_1"]["tasks"]["B2_handwriting_grid_extraction"]["crop_count"] == 0
 
-    # CLI ambiguity without --book vs clean explicit --book 2-1.
-    monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--chapter", "1"])
-    with pytest.raises(SystemExit) as exc_info:
-        check_status.main()
-    assert exc_info.value.code != 0
+    # CLI ambiguity without --book and conflicting --book vs <book>:<ch>, plus clean --book 2-1.
+    for bad_args in (
+        ["check_status.py", "--check", "--chapter", "1"],
+        ["check_status.py", "--check", "--book", "1-1", "--chapter", "2-1:1"],
+    ):
+        monkeypatch.setattr(sys, "argv", bad_args)
+        with pytest.raises(SystemExit) as exc_info:
+            check_status.main()
+        assert exc_info.value.code != 0
 
     monkeypatch.setattr(sys, "argv", ["check_status.py", "--check", "--book", "2-1", "--chapter", "1", "--json"])
     check_status.main()

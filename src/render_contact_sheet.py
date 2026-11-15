@@ -6,12 +6,11 @@ import argparse
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PIL import Image, ImageDraw, ImageFont
 
 from src.generate_quiz_pdf import resolve_cjk_ttf
-from src.models import ChapterRef
 from src.shared import (
     CROPS_DIR,
     VOCABULARY_JSON,
@@ -20,10 +19,13 @@ from src.shared import (
     clean_character_name,
     entry_chapter_ref,
     parse_chapter_ref_from_path,
-    resolve_chapter_ref,
     resolve_cli_chapter_ref,
     resolve_crops_dir,
+    resolve_path_hint_chapter_ref,
 )
+
+if TYPE_CHECKING:
+    from src.models import ChapterRef
 
 TILE_PAD = 14
 HEADER_H = 38
@@ -51,15 +53,9 @@ def _infer_chapter_ref(
 ) -> ChapterRef | None:
     """Infers composite ChapterRef from explicit args or chapter_dir path."""
     path_ref = parse_chapter_ref_from_path(chapter_dir)
-    if chapter is None:
-        return path_ref
-    if isinstance(chapter, ChapterRef):
-        return resolve_chapter_ref(chapter, book=book)
-    if book is not None or ":" in str(chapter):
-        return resolve_chapter_ref(chapter, book=book)
-    if path_ref is not None and path_ref.chapter == int(chapter):
-        return path_ref
-    return resolve_chapter_ref(chapter)
+    if chapter is None and path_ref is None:
+        return None
+    return resolve_path_hint_chapter_ref(chapter, book=book, hint_path=chapter_dir)
 
 
 def _load_pinyin_lookup(vocab_path: Path, target_ref: ChapterRef | None) -> dict[str, str]:

@@ -305,6 +305,22 @@ def test_process_pdf_multipage_subcrops_clamping_and_cli(tmp_path: Path, monkeyp
 
 
 def _assert_process_pdf_error_bounds(pdf_path: Path, out_dir: Path, tmp_path: Path, crops_manifest_path: Path) -> None:
+    # Out-dir <book>/ch-<n> disambiguates bare --chapter and rejects conflicting --book.
+    out_2_1 = tmp_path / "crops" / "2-1" / "ch-1"
+    extract_handwriting.process_pdf(
+        str(pdf_path),
+        [["錯", 1]],
+        str(out_2_1),
+        chapter=1,
+        manifest_path=crops_manifest_path,
+        render_contact_sheet=False,
+    )
+    assert "2-1:1" in json.loads(crops_manifest_path.read_text(encoding="utf-8"))
+    with pytest.raises(ValueError, match="Conflicting book arguments"):
+        extract_handwriting.process_pdf(
+            str(pdf_path), [["錯", 1]], str(out_2_1), book="1-2", render_contact_sheet=False
+        )
+
     # Rejects write_manifest=True when chapter ref cannot be inferred and no --chapter is supplied.
     with pytest.raises(ValueError, match="Cannot infer '<book>:<chapter>'"):
         extract_handwriting.process_pdf(

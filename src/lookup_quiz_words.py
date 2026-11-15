@@ -13,6 +13,7 @@ from src.shared import (
     DICTIONARY_JSONL,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
+    chapter_ref_sort_key,
     clean_character_name,
     entry_chapter_ref,
     format_logical_jpg_path,
@@ -220,17 +221,14 @@ def _build_quiz_row(
     }
 
 
-_MAX_BOOK_SORT: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 999999, ""),), "~", 999999)
-
-
 def _entry_priority_key(
     entry: dict[str, Any], target_ref: ChapterRef
-) -> tuple[int, int, tuple[tuple[tuple[int, int, str], ...], str, int]]:
+) -> tuple[int, int, tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]]]:
     """Ranks candidate lookup entries: syllabus first, <= target_ref next, earliest ChapterRef."""
     ref = entry_chapter_ref(entry)
     is_syllabus = 0 if entry.get("category") in SYLLABUS_CATEGORIES else 1
     in_range = 0 if (ref is not None and ref <= target_ref) else 1
-    return (is_syllabus, in_range, ref.sort_key if ref is not None else _MAX_BOOK_SORT)
+    return (is_syllabus, in_range, chapter_ref_sort_key(ref))
 
 
 def _build_vocab_lookup_maps(
@@ -240,7 +238,7 @@ def _build_vocab_lookup_maps(
     """Builds (by_char_ch, by_char_any) lookup dictionaries from master vocabulary."""
     by_char_ch: dict[str, dict[str, Any]] = {}
     by_char_any: dict[str, dict[str, Any]] = {}
-    best_rank_by_clean: dict[str, tuple[int, int, tuple[tuple[tuple[int, int, str], ...], str, int]]] = {}
+    best_rank_by_clean: dict[str, tuple[int, int, tuple[int, tuple[tuple[tuple[int, int, str], ...], str, int]]]] = {}
 
     for entry in master:
         c_raw = str(entry.get("character") or "")
