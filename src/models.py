@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -13,22 +14,23 @@ VerdictStatus = Literal["PASS", "FAIL"]
 VisualIssueType = Literal["clipped_stroke", "wrong_character", "wrong_padding", "blank_or_smudged", "other"]
 
 BOOK_ID_PATTERN = r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$"
-LEGACY_BOOK_CHAPTERS: dict[str, range] = {
+BOOK_CHAPTER_RANGES: dict[str, range] = {
     "1-1": range(1, 6),
     "1-2": range(6, 11),
 }
 
 
 def validate_book_chapter_bounds(book: str, chapter: int) -> None:
-    """Rejects chapters outside closed legacy book ranges ('1-1': 1..5, '1-2': 6..10)."""
-    expected_range = LEGACY_BOOK_CHAPTERS.get(book)
+    """Rejects chapters outside known closed NTNU book ranges ('1-1': 1..5, '1-2': 6..10)."""
+    expected_range = BOOK_CHAPTER_RANGES.get(book)
     if expected_range is not None and chapter not in expected_range:
         start = expected_range.start
         end = expected_range.stop - 1
-        msg = f"Chapter {chapter} is outside closed legacy book '{book}' range ({start}..{end})."
+        msg = f"Chapter {chapter} is outside book '{book}' range ({start}..{end})."
         raise ValueError(msg)
 
 
+@functools.total_ordering
 class ChapterRef(BaseModel):
     """Frozen, hashable, total-ordered composite (book, chapter) reference."""
 
@@ -38,7 +40,7 @@ class ChapterRef(BaseModel):
     chapter: int = Field(ge=1)
 
     @model_validator(mode="after")
-    def _validate_legacy_bounds(self) -> ChapterRef:
+    def _validate_book_range(self) -> ChapterRef:
         validate_book_chapter_bounds(self.book, self.chapter)
         return self
 
@@ -69,27 +71,9 @@ class ChapterRef(BaseModel):
             return NotImplemented
         return self.sort_key < other.sort_key
 
-    def __le__(self, other: object) -> bool:
-        """Orders references with less-than-or-equal semantics."""
-        if not isinstance(other, ChapterRef):
-            return NotImplemented
-        return self.sort_key <= other.sort_key
-
-    def __gt__(self, other: object) -> bool:
-        """Orders references with greater-than semantics."""
-        if not isinstance(other, ChapterRef):
-            return NotImplemented
-        return self.sort_key > other.sort_key
-
-    def __ge__(self, other: object) -> bool:
-        """Orders references with greater-than-or-equal semantics."""
-        if not isinstance(other, ChapterRef):
-            return NotImplemented
-        return self.sort_key >= other.sort_key
-
     @classmethod
     def parse(cls, value: str | ChapterRef | dict[str, object]) -> ChapterRef:
-        """Parses '<book>:<chapter>', '<book>:chapter_<chapter>', dict, or ChapterRef."""
+        """Parses '<book>:<chapter>', dict, or ChapterRef."""
         if isinstance(value, ChapterRef):
             return value
         if isinstance(value, dict):
@@ -99,7 +83,7 @@ class ChapterRef(BaseModel):
             msg = f"Invalid chapter reference '{value}': expected '<book>:<chapter>'."
             raise ValueError(msg)
         book_part, ch_part = raw.split(":", 1)
-        ch_clean = ch_part.strip().removeprefix("chapter_")
+        ch_clean = ch_part.strip()
         if not ch_clean.isdigit():
             msg = f"Invalid chapter number in '{value}'."
             raise ValueError(msg)
@@ -124,7 +108,7 @@ class VocabEntry(BaseModel):
     components: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _validate_legacy_bounds(self) -> VocabEntry:
+    def _validate_book_range(self) -> VocabEntry:
         validate_book_chapter_bounds(self.book, self.chapter)
         return self
 
@@ -143,7 +127,7 @@ class ComponentEntry(BaseModel):
 
 
 class ManifestEntry(BaseModel):
-    """Handwriting crop manifest entry stored in class-notes/my-writing/chapter-*/manifest.json."""
+    """Handwriting crop manifest entry stored in class-notes/my-writing/<book>/ch-<n>/manifest.json."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -223,7 +207,7 @@ class ChapterStatusReport(BaseModel):
     tasks: dict[str, IngestionTaskStatus]
 
     @model_validator(mode="after")
-    def _validate_legacy_bounds(self) -> ChapterStatusReport:
+    def _validate_book_range(self) -> ChapterStatusReport:
         validate_book_chapter_bounds(self.book, self.chapter)
         return self
 
@@ -309,7 +293,7 @@ class VisualAuditVerdict(BaseModel):
     issues: list[VisualCropIssue] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _validate_legacy_bounds(self) -> VisualAuditVerdict:
+    def _validate_book_range(self) -> VisualAuditVerdict:
         validate_book_chapter_bounds(self.book, self.chapter)
         return self
 

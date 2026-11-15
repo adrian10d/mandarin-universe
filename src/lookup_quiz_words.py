@@ -220,29 +220,17 @@ def _build_quiz_row(
     }
 
 
-def _should_prefer_any_entry(
-    existing: dict[str, Any] | None,
-    candidate: dict[str, Any],
-    target_ref: ChapterRef,
-) -> bool:
-    """Chooses the earliest syllabus match <= target_ref for by_char_any lookups."""
-    if existing is None:
-        return True
-    cand_syl = candidate.get("category") in SYLLABUS_CATEGORIES
-    exist_syl = existing.get("category") in SYLLABUS_CATEGORIES
-    if not exist_syl and cand_syl:
-        return True
-    if exist_syl and not cand_syl:
-        return False
-    cand_ref = entry_chapter_ref(candidate)
-    exist_ref = entry_chapter_ref(existing)
-    if cand_ref is None or exist_ref is None:
-        return False
-    cand_eligible = cand_ref <= target_ref
-    exist_eligible = exist_ref <= target_ref
-    if cand_eligible != exist_eligible:
-        return cand_eligible
-    return cand_ref < exist_ref
+_MAX_BOOK_SORT: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 999999, ""),), "~", 999999)
+
+
+def _entry_priority_key(
+    entry: dict[str, Any], target_ref: ChapterRef
+) -> tuple[int, int, tuple[tuple[tuple[int, int, str], ...], str, int]]:
+    """Ranks candidate lookup entries: syllabus first, <= target_ref next, earliest ChapterRef."""
+    ref = entry_chapter_ref(entry)
+    is_syllabus = 0 if entry.get("category") in SYLLABUS_CATEGORIES else 1
+    in_range = 0 if (ref is not None and ref <= target_ref) else 1
+    return (is_syllabus, in_range, ref.sort_key if ref is not None else _MAX_BOOK_SORT)
 
 
 def _build_vocab_lookup_maps(
@@ -252,15 +240,22 @@ def _build_vocab_lookup_maps(
     """Builds (by_char_ch, by_char_any) lookup dictionaries from master vocabulary."""
     by_char_ch: dict[str, dict[str, Any]] = {}
     by_char_any: dict[str, dict[str, Any]] = {}
+    best_rank_by_clean: dict[str, tuple[int, int, tuple[tuple[tuple[int, int, str], ...], str, int]]] = {}
+
     for entry in master:
         c_raw = str(entry.get("character") or "")
         c_clean = clean_character_name(c_raw)
         if entry_chapter_ref(entry) == target_ref:
             by_char_ch[c_raw] = entry
             by_char_ch[c_clean] = entry
-        if _should_prefer_any_entry(by_char_any.get(c_clean), entry, target_ref):
+
+        rank = _entry_priority_key(entry, target_ref)
+        prev_rank = best_rank_by_clean.get(c_clean)
+        if prev_rank is None or rank < prev_rank:
+            best_rank_by_clean[c_clean] = rank
             by_char_any[c_raw] = entry
             by_char_any[c_clean] = entry
+
     return by_char_ch, by_char_any
 
 
@@ -268,24 +263,21 @@ def _collect_known_entries(
     master: list[dict[str, Any]],
     known_cutoff: ChapterRef,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Filters known syllabus entries <= known_cutoff and maps each char to its earliest occurrence."""
-    known_syllabus_entries: list[dict[str, Any]] = []
-    known_word_map: dict[str, dict[str, Any]] = {}
+    """Returns syllabus entries through known_cutoff plus each char's earliest entry."""
+    eligible: list[tuple[ChapterRef, dict[str, Any]]] = []
     for entry in master:
-        if entry.get("category") not in SYLLABUS_CATEGORIES:
-            continue
         ref = entry_chapter_ref(entry)
-        if ref is None or ref > known_cutoff:
-            continue
-        known_syllabus_entries.append(entry)
-        c_raw = str(entry.get("character") or "")
-        if not c_raw:
-            continue
-        prev = known_word_map.get(c_raw)
-        prev_ref = entry_chapter_ref(prev) if prev is not None else None
-        if prev is None or prev_ref is None or ref < prev_ref:
-            known_word_map[c_raw] = entry
-    return known_syllabus_entries, known_word_map
+        if ref is not None and ref <= known_cutoff and entry.get("category") in SYLLABUS_CATEGORIES:
+            eligible.append((ref, entry))
+    eligible.sort(key=lambda pair: pair[0])
+
+    known_entries = [entry for _, entry in eligible]
+    earliest_by_char: dict[str, dict[str, Any]] = {}
+    for entry in known_entries:
+        char = str(entry.get("character") or "")
+        if char:
+            earliest_by_char.setdefault(char, entry)
+    return known_entries, earliest_by_char
 
 
 def lookup_words(

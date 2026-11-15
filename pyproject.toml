@@ -101,7 +101,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["vocabulary", "scratch", "archive", "venv", ".git", ".agents", ".hypothesis"]
+norecursedirs = ["scratch", "archive", "venv", ".git", ".agents", ".hypothesis"]
 pythonpath = ["."]
 
 [tool.coverage.run]
@@ -137,7 +137,7 @@ ignore_names = [
     "anki_export_present",
     "version",
     "last_updated",
-    "_validate_legacy_bounds",
+    "_validate_book_range",
     "_validate_status_findings_consistency",
     "_validate_status_issues_consistency",
 ]

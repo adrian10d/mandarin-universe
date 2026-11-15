@@ -19,7 +19,7 @@ from src.shared import (
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     entry_chapter_ref,
-    infer_legacy_book,
+    infer_known_book,
 )
 
 STATUS_PAGE_ID = "402ce150-ad87-80a1-bd15-f371ad9a974a"
@@ -224,7 +224,7 @@ def _extract_status_row_key(row: dict[str, Any]) -> tuple[str, int] | None:
     if ch_int is None:
         return None
     book_raw = str(row.get("Book") or "").strip()
-    eff_book = book_raw or infer_legacy_book(ch_int)
+    eff_book = book_raw or infer_known_book(ch_int)
     if eff_book is None:
         return None
     return (eff_book, ch_int)
@@ -251,7 +251,7 @@ def _iter_sorted_chapter_entries(chapters_data: dict[str, Any]) -> list[tuple[Ch
         if not isinstance(ch_info, dict) or "chapter" not in ch_info:
             continue
         ch_num = int(ch_info["chapter"])
-        book_val = str(ch_info.get("book") or infer_legacy_book(ch_num) or chapter_book_group(ch_num))
+        book_val = str(ch_info.get("book") or infer_known_book(ch_num) or chapter_book_group(ch_num))
         entries.append((ChapterRef(book=book_val, chapter=ch_num), ch_info))
     entries.sort(key=lambda pair: pair[0])
     return entries
@@ -307,7 +307,7 @@ def _format_completed_summary(completed_chapters: list[ChapterRef | int]) -> str
         if isinstance(item, ChapterRef):
             refs.append(item)
         elif isinstance(item, int):
-            inferred = infer_legacy_book(item) or chapter_book_group(item)
+            inferred = infer_known_book(item) or chapter_book_group(item)
             refs.append(ChapterRef(book=inferred, chapter=item))
     if not refs:
         return "0 chapters"

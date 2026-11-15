@@ -25,8 +25,7 @@ from src.shared import (
     clean_character_name,
     discover_chapter_refs,
     entry_chapter_ref,
-    infer_legacy_book,
-    is_legacy_ref,
+    infer_known_book,
     resolve_book_scan_path,
     resolve_chapter_ref,
     resolve_class_notes_dir,
@@ -35,7 +34,7 @@ from src.shared import (
 
 README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
 DEFAULT_NOTION_SYNCED_CHAPTERS: tuple[ChapterRef, ...] = tuple(
-    ChapterRef(book=infer_legacy_book(ch) or "1-1", chapter=ch) for ch in range(1, 10)
+    ChapterRef(book=infer_known_book(ch) or "1-1", chapter=ch) for ch in range(1, 10)
 )
 _ANKI_HIERARCHICAL_TAG_RE = re.compile(r"^Book_([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)::Chapter_(\d+)$")
 
@@ -64,10 +63,7 @@ def load_master_list() -> list[dict[str, Any]]:
 
 
 def _parse_synced_ref(item: Any) -> ChapterRef | None:
-    """Normalizes a serialized chapter reference or legacy int from ingestion_status.json."""
-    if isinstance(item, int) and not isinstance(item, bool):
-        inferred = infer_legacy_book(item)
-        return ChapterRef(book=inferred, chapter=item) if inferred is not None else None
+    """Normalizes a serialized chapter reference from ingestion_status.json."""
     if isinstance(item, str | dict | ChapterRef):
         return ChapterRef.parse(item)
     return None
@@ -172,16 +168,10 @@ def has_chapter_contact_sheet(ref: int | ChapterRef, *, book: str | None = None)
 
 def _media_display_paths(ref: ChapterRef) -> tuple[str, str, str]:
     """Returns portable display strings (scan_pdf, notes_dir, writing_dir) for a ChapterRef."""
-    if is_legacy_ref(ref):
-        return (
-            f"vocabulary/book-scans/vocabulary-chapter-{ref.chapter}.pdf",
-            f"class-notes/chapter-{ref.chapter}/",
-            f"class-notes/my-writing/chapter-{ref.chapter}/",
-        )
     return (
-        f"vocabulary/book-scans/book-{ref.book}/vocabulary-chapter-{ref.chapter}.pdf",
-        f"class-notes/book-{ref.book}/chapter-{ref.chapter}/",
-        f"class-notes/my-writing/book-{ref.book}/chapter-{ref.chapter}/",
+        f"book-scans/{ref.book}/ch-{ref.chapter}.pdf",
+        f"class-notes/{ref.book}/ch-{ref.chapter}/",
+        f"class-notes/my-writing/{ref.book}/ch-{ref.chapter}/",
     )
 
 
@@ -334,8 +324,6 @@ def inspect_chapter(
     prev_chapters = prev_chapters or {}
     synced_chapters = synced_chapters or set()
     prev_entry = prev_chapters.get(ref.status_key)
-    if prev_entry is None and is_legacy_ref(ref):
-        prev_entry = prev_chapters.get(f"chapter_{ref.chapter}")
     prev_d1 = (prev_entry or {}).get("tasks", {}).get("D1_notion_sync", {})
 
     scan_rel, _notes_rel, writing_rel = _media_display_paths(ref)
@@ -683,7 +671,7 @@ def get_next_actions_for_chapter(ch_or_ref: int | ChapterRef, ch_data: dict[str,
     if isinstance(ch_or_ref, ChapterRef):
         ref = ch_or_ref
     else:
-        book_val = str(ch_data.get("book") or infer_legacy_book(ch_or_ref) or "custom")
+        book_val = str(ch_data.get("book") or infer_known_book(ch_or_ref) or "custom")
         ref = ChapterRef(book=book_val, chapter=ch_or_ref)
     if ch_data.get("overall_status") == "FULLY_INGESTED":
         return [
@@ -717,7 +705,7 @@ def _replace_marker_block(content: str, marker_name: str, body: str) -> str:
 def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
     """Formats a single (book, chapter) row for the root README.md ingestion matrix."""
     ch_num = int(ch_data["chapter"])
-    book_id = str(ch_data.get("book") or infer_legacy_book(ch_num) or "?")
+    book_id = str(ch_data.get("book") or infer_known_book(ch_num) or "?")
     tasks = ch_data["tasks"]
     state = ch_data["overall_status"]
     v_cnt = tasks.get("A2_book_vocab_extraction", {}).get("count", 0)

@@ -5,11 +5,11 @@ Canonical task definitions and dependencies for the Mandarin NTNU ingestion and 
 ---
 
 ## Track A — Textbook Vocabulary (`textbook-vocab` -> `vocab-extractor`)
-* **`TASK_A1_BOOK_SCAN_DEPOSIT`:** Chapter textbook scan deposited at `vocabulary/book-scans/vocabulary-chapter-{N}.pdf` (legacy `1-1`/`1-2`) or `vocabulary/book-scans/book-{BOOK}/vocabulary-chapter-{N}.pdf` (future volumes).
+* **`TASK_A1_BOOK_SCAN_DEPOSIT`:** Chapter textbook scan deposited at `book-scans/{BOOK}/ch-{N}.pdf`.
 * **`TASK_A2_BOOK_VOCAB_EXTRACTION`:** OCR textbook tables, cross-check Zhuyin tones & MOE stroke URLs (`src/extract_book_vocab.py --book {BOOK} --chapter {N}`), decompose characters 1-level deep (`ATOMIC_BASE_CHARS` & Tier 2 promotion), and save sorted `data/vocabulary.json` (11-key schema including `book`) + `data/components.json` via `save_vocabulary()` / `save_components()`. Runs `./venv/bin/pytest tests/test_data_integrity.py`.
 
 ## Track B — Handwriting Cropper (`handwriting-crop` -> `handwriting-cropper`)
-* **`TASK_B1_CLASS_NOTES_DEPOSIT`:** Class note worksheet PDF(s) deposited in `class-notes/chapter-{N}/` (legacy `1-1`/`1-2`) or `class-notes/book-{BOOK}/chapter-{N}/` (future volumes).
+* **`TASK_B1_CLASS_NOTES_DEPOSIT`:** Class note worksheet PDF(s) deposited in `class-notes/{BOOK}/ch-{N}/`.
 * **`TASK_B2_HANDWRITING_GRID_EXTRACTION`:** Inspect handwritten `16x9` grids sequentially per PDF, transcribe 0-based `row`/`col` + 1-based `page` JSON (`words.json`), run `./venv/bin/python -m src.extract_handwriting` to render 380px JPGs, update `manifest.json`, and emit `contact_sheet.png`.
 * **`TASK_B3` (Contact-Sheet QA):** Visually inspect `contact_sheet.png` to confirm zero clipped strokes or shifted labels; escalate to `Model: "pro"` on dense/ambiguous sheets.
 
@@ -26,4 +26,4 @@ Canonical task definitions and dependencies for the Mandarin NTNU ingestion and 
 * **`TASK_F1` (Target Extraction):** Inspect whiteboard photo/list (strictly filtering to **only** visually marked/checked characters) and run `src/lookup_quiz_words.py --book {BOOK} --chapter {N}`.
 * **`TASK_F2` (Hook Drafting & Grouping -> `quiz-hook-drafter`):** Anchor against known vocab (`(book, chapter) <= cutoff`), cluster into semantic groups, sort by ascending `total_strokes`, and write 1–3 word ASCII hooks to `scratch/quiz_spec.json`.
 * **`TASK_F3` (Inline Hook Confirmation):** Emit editable HTML hook widget via `--emit-widget-html`, gather user edits, and save final hooks.
-* **`TASK_F4` (Vector Quiz PDF Render):** Run `MPLCONFIGDIR=/tmp/matplotlib ./venv/bin/python -m src.generate_quiz_pdf` to produce 100% vector (`Type 42`) Notability sheet at `quizes/chapter {N} quiz {M}.pdf` (legacy `1-1`/`1-2`) or `quizes/book-{BOOK}/chapter {N} quiz {M}.pdf` (future volumes).
+* **`TASK_F4` (Vector Quiz PDF Render):** Run `MPLCONFIGDIR=/tmp/matplotlib ./venv/bin/python -m src.generate_quiz_pdf` to produce 100% vector (`Type 42`) Notability sheet at the requested `quizes/` path (e.g. `quizes/chapter {N} quiz {M}.pdf`).

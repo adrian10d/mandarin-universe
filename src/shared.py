@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-from src.models import LEGACY_BOOK_CHAPTERS, ChapterRef, ComponentEntry, VocabEntry
+from src.models import BOOK_CHAPTER_RANGES, BOOK_ID_PATTERN, ChapterRef, ComponentEntry, VocabEntry
 from src.pinyin import (
     PINYIN_ACCENTS,
     TONE_MAP,
@@ -56,8 +56,7 @@ __all__ = [
     "export_anki_tsv",
     "format_logical_jpg_path",
     "group_and_merge_vocabulary",
-    "infer_legacy_book",
-    "is_legacy_ref",
+    "infer_known_book",
     "load_dictionary_stroke_counts",
     "load_dotenv",
     "merge_duplicate_entries",
@@ -68,7 +67,6 @@ __all__ = [
     "resolve_class_notes_dir",
     "resolve_cli_chapter_ref",
     "resolve_media_path",
-    "resolve_quiz_output_path",
     "resolve_writing_dir",
     "save_components",
     "save_vocabulary",
@@ -123,7 +121,7 @@ def _resolve_media_root() -> str:
 
 MEDIA_ROOT = _resolve_media_root()
 
-BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "vocabulary", "book-scans")
+BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "book-scans")
 CLASS_NOTES_DIR = os.path.join(MEDIA_ROOT, "class-notes")
 MY_WRITING_DIR = os.path.join(MEDIA_ROOT, "class-notes", "my-writing")
 QUIZES_DIR = os.path.join(MEDIA_ROOT, "quizes")
@@ -155,112 +153,76 @@ CHAR_ALIASES: dict[str, str] = {
 
 
 _MAX_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 999999, ""),), "~", 999999)
-_FLAT_CHAPTER_DIR_RE = re.compile(r"^chapter-(\d+)$")
-_BOOK_PREFIX_RE = re.compile(r"^book-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)$")
-_SCAN_PDF_RE = re.compile(r"^vocabulary-chapter-(\d+)\.pdf$")
+_BOOK_DIR_RE = re.compile(BOOK_ID_PATTERN)
+_CH_DIR_RE = re.compile(r"^ch-(\d+)$")
+_SCAN_PDF_RE = re.compile(r"^ch-(\d+)\.pdf$")
+_NON_BOOK_DIRS = frozenset({"book-scans", "class-notes", "my-writing", "quizes"})
 
 
-def infer_legacy_book(chapter: int) -> str | None:
-    """Returns canonical legacy book ('1-1' for Ch 1..5, '1-2' for Ch 6..10), else None."""
-    for book_id, ch_range in LEGACY_BOOK_CHAPTERS.items():
+def infer_known_book(chapter: int) -> str | None:
+    """Returns canonical NTNU book ('1-1' for Ch 1..5, '1-2' for Ch 6..10), else None."""
+    for book_id, ch_range in BOOK_CHAPTER_RANGES.items():
         if chapter in ch_range:
             return book_id
     return None
 
 
-def is_legacy_ref(ref: ChapterRef) -> bool:
-    """Returns True iff ref points into flat-layout legacy volumes (1-1:1..5 or 1-2:6..10)."""
-    expected = LEGACY_BOOK_CHAPTERS.get(ref.book)
-    return expected is not None and ref.chapter in expected
-
-
 def entry_chapter_ref(entry: dict[str, Any]) -> ChapterRef | None:
-    """Extracts a validated ChapterRef from a dict (inferring legacy book only if omitted)."""
+    """Extracts a validated ChapterRef from a dict (inferring known book 1-1/1-2 only if omitted)."""
     raw_ch = entry.get("chapter")
     if not isinstance(raw_ch, int) or isinstance(raw_ch, bool) or raw_ch < 1:
         return None
     raw_book = entry.get("book")
     if isinstance(raw_book, str) and raw_book.strip():
         return ChapterRef(book=raw_book.strip(), chapter=raw_ch)
-    inferred = infer_legacy_book(raw_ch)
-    if inferred is None:
-        return None
-    return ChapterRef(book=inferred, chapter=raw_ch)
+    inferred = infer_known_book(raw_ch)
+    return ChapterRef(book=inferred, chapter=raw_ch) if inferred is not None else None
 
 
 def parse_chapter_ref_from_path(path: str | Path) -> ChapterRef | None:
-    """Parses ChapterRef from .../book-<id>/chapter-<n>/... or legacy .../chapter-<n>/... paths."""
+    """Parses ChapterRef from .../<book>/ch-<n>/... or .../<book>/ch-<n>.pdf paths."""
     parts = list(Path(path).parts)
-    for idx, part in enumerate(parts):
-        m_ch = _FLAT_CHAPTER_DIR_RE.match(part)
+    for idx in range(1, len(parts)):
+        part = parts[idx]
+        m_ch = _CH_DIR_RE.match(part) or (idx == len(parts) - 1 and _SCAN_PDF_RE.match(part))
         if not m_ch:
             continue
-        ch_num = int(m_ch.group(1))
-        if idx > 0:
-            m_book = _BOOK_PREFIX_RE.match(parts[idx - 1])
-            if m_book:
-                return ChapterRef(book=m_book.group(1), chapter=ch_num)
-        inferred = infer_legacy_book(ch_num)
-        return ChapterRef(book=inferred, chapter=ch_num) if inferred is not None else None
+        book_candidate = parts[idx - 1]
+        if book_candidate not in _NON_BOOK_DIRS and _BOOK_DIR_RE.fullmatch(book_candidate):
+            return ChapterRef(book=book_candidate, chapter=int(m_ch.group(1)))
     return None
 
 
-def _scan_book_subdir_pdfs(book_dir: Path, book_id: str) -> set[ChapterRef]:
-    """Scans a book-<id>/ directory for vocabulary-chapter-<n>.pdf files."""
-    refs: set[ChapterRef] = set()
-    for child in book_dir.iterdir():
-        if not child.is_file():
-            continue
-        m_pdf = _SCAN_PDF_RE.match(child.name)
-        if m_pdf:
-            refs.add(ChapterRef(book=book_id, chapter=int(m_pdf.group(1))))
-    return refs
-
-
 def _scan_scans_dir_refs(scans_dir: str) -> set[ChapterRef]:
-    """Discovers ChapterRefs from legacy flat PDFs and book-<id>/vocabulary-chapter-<n>.pdf."""
+    """Discovers ChapterRefs from <scans_dir>/<book>/ch-<n>.pdf."""
     root = Path(scans_dir)
     if not root.exists():
         return set()
     refs: set[ChapterRef] = set()
-    for item in root.iterdir():
-        if item.is_file():
-            match = _SCAN_PDF_RE.match(item.name)
-            inferred = infer_legacy_book(int(match.group(1))) if match else None
-            if match and inferred is not None:
-                refs.add(ChapterRef(book=inferred, chapter=int(match.group(1))))
-        elif item.is_dir():
-            m_book = _BOOK_PREFIX_RE.match(item.name)
-            if m_book:
-                refs |= _scan_book_subdir_pdfs(item, m_book.group(1))
+    for book_dir in root.iterdir():
+        if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
+            continue
+        for child in book_dir.iterdir():
+            m_pdf = _SCAN_PDF_RE.match(child.name) if child.is_file() else None
+            if m_pdf:
+                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_pdf.group(1))))
     return refs
 
 
 def _scan_chapter_tree_refs(base_dir: str, exclude_names: set[str] | None = None) -> set[ChapterRef]:
-    """Discovers ChapterRefs from legacy chapter-<n>/ and nested book-<id>/chapter-<n>/ trees."""
+    """Discovers ChapterRefs from <base_dir>/<book>/ch-<n>/ directories."""
     root = Path(base_dir)
     if not root.exists():
         return set()
     excluded = exclude_names or set()
     refs: set[ChapterRef] = set()
-    for item in root.iterdir():
-        if not item.is_dir() or item.name in excluded:
+    for book_dir in root.iterdir():
+        if not book_dir.is_dir() or book_dir.name in excluded or not _BOOK_DIR_RE.fullmatch(book_dir.name):
             continue
-        m_ch = _FLAT_CHAPTER_DIR_RE.match(item.name)
-        if m_ch:
-            ch_num = int(m_ch.group(1))
-            inferred = infer_legacy_book(ch_num)
-            if inferred is not None:
-                refs.add(ChapterRef(book=inferred, chapter=ch_num))
-            continue
-        m_book = _BOOK_PREFIX_RE.match(item.name)
-        if m_book:
-            book_id = m_book.group(1)
-            for child in item.iterdir():
-                if child.is_dir():
-                    m_sub = _FLAT_CHAPTER_DIR_RE.match(child.name)
-                    if m_sub:
-                        refs.add(ChapterRef(book=book_id, chapter=int(m_sub.group(1))))
+        for child in book_dir.iterdir():
+            m_ch = _CH_DIR_RE.match(child.name) if child.is_dir() else None
+            if m_ch:
+                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_ch.group(1))))
     return refs
 
 
@@ -343,7 +305,7 @@ def resolve_chapter_ref(
         books_str = ", ".join(m.book for m in matches)
         msg = f"Ambiguous chapter {ch_num} found in multiple books ({books_str}). Pass --book explicitly."
         raise ValueError(msg)
-    inferred = infer_legacy_book(ch_num)
+    inferred = infer_known_book(ch_num)
     if inferred is not None:
         return ChapterRef(book=inferred, chapter=ch_num)
     msg = f"Cannot infer book for chapter {ch_num}. Pass --book explicitly."
@@ -371,41 +333,25 @@ def resolve_cli_chapter_ref(
 
 def format_logical_jpg_path(ref: ChapterRef, char_key: str) -> str:
     """Returns a portable POSIX relative path for a chapter handwriting crop."""
-    if is_legacy_ref(ref):
-        return f"class-notes/my-writing/chapter-{ref.chapter}/{char_key}.jpg"
-    return f"class-notes/my-writing/book-{ref.book}/chapter-{ref.chapter}/{char_key}.jpg"
+    return f"class-notes/my-writing/{ref.book}/ch-{ref.chapter}/{char_key}.jpg"
 
 
 def resolve_book_scan_path(ref: ChapterRef, base_dir: str | None = None) -> Path:
-    """Resolves textbook scan PDF path without falling back from future books to legacy flat paths."""
+    """Resolves textbook scan PDF path (<base_dir>/<book>/ch-<n>.pdf)."""
     root = Path(base_dir if base_dir is not None else BOOK_SCANS_DIR)
-    if is_legacy_ref(ref):
-        return root / f"vocabulary-chapter-{ref.chapter}.pdf"
-    return root / f"book-{ref.book}" / f"vocabulary-chapter-{ref.chapter}.pdf"
+    return root / ref.book / f"ch-{ref.chapter}.pdf"
 
 
 def resolve_class_notes_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
-    """Resolves class-notes directory without falling back from future books to legacy flat paths."""
+    """Resolves class-notes directory (<base_dir>/<book>/ch-<n>)."""
     root = Path(base_dir if base_dir is not None else CLASS_NOTES_DIR)
-    if is_legacy_ref(ref):
-        return root / f"chapter-{ref.chapter}"
-    return root / f"book-{ref.book}" / f"chapter-{ref.chapter}"
+    return root / ref.book / f"ch-{ref.chapter}"
 
 
 def resolve_writing_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
-    """Resolves my-writing directory without falling back from future books to legacy flat paths."""
+    """Resolves my-writing directory (<base_dir>/<book>/ch-<n>)."""
     root = Path(base_dir if base_dir is not None else MY_WRITING_DIR)
-    if is_legacy_ref(ref):
-        return root / f"chapter-{ref.chapter}"
-    return root / f"book-{ref.book}" / f"chapter-{ref.chapter}"
-
-
-def resolve_quiz_output_path(ref: ChapterRef, filename: str, base_dir: str | None = None) -> Path:
-    """Resolves quiz output PDF path inside legacy quizes/ or quizes/book-<id>/."""
-    root = Path(base_dir if base_dir is not None else QUIZES_DIR)
-    if is_legacy_ref(ref):
-        return root / filename
-    return root / f"book-{ref.book}" / filename
+    return root / ref.book / f"ch-{ref.chapter}"
 
 
 def resolve_media_path(path_str: str) -> str:

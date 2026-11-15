@@ -45,7 +45,18 @@ def test_graduated_chapters_vocabulary_sha256() -> None:
         digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         assert digest == golden["chapter_vocabulary_sha256"][ref.status_key]
 
-        stripped_items = [{k: val for k, val in item.items() if k != "book"} for item in ch_items]
+        stripped_items = [
+            {
+                k: (
+                    re.sub(r"^class-notes/my-writing/[^/]+/ch-(\d+)/", r"class-notes/my-writing/chapter-\1/", str(val))
+                    if k == "jpg_path" and val
+                    else val
+                )
+                for k, val in item.items()
+                if k != "book"
+            }
+            for item in ch_items
+        ]
         stripped_payload = json.dumps(stripped_items, ensure_ascii=False, indent=2)
         stripped_digest = hashlib.sha256(stripped_payload.encode("utf-8")).hexdigest()
         assert stripped_digest == golden["legacy_chapter_vocabulary_10field_sha256"][f"chapter_{ref.chapter}"]
@@ -91,11 +102,11 @@ def test_cross_chapter_duplicate_merge_preserves_earliest_origin_and_unions_sens
     merged_map = group_and_merge_vocabulary(vocab_raw)
 
     expected_origins = {
-        "坐": ("1-1", 2, "2026-09-16", "class-notes/my-writing/chapter-2/坐.jpg"),
-        "可以": ("1-1", 3, "2026-10-01", "class-notes/my-writing/chapter-3/可以.jpg"),
-        "點": ("1-1", 5, "2026-10-14", "class-notes/my-writing/chapter-5/點.jpg"),
-        "得": ("1-1", 5, "2026-10-16", "class-notes/my-writing/chapter-5/得.jpg"),
-        "在": ("1-2", 6, "2026-10-21", "class-notes/my-writing/chapter-6/在.jpg"),
+        "坐": ("1-1", 2, "2026-09-16", "class-notes/my-writing/1-1/ch-2/坐.jpg"),
+        "可以": ("1-1", 3, "2026-10-01", "class-notes/my-writing/1-1/ch-3/可以.jpg"),
+        "點": ("1-1", 5, "2026-10-14", "class-notes/my-writing/1-1/ch-5/點.jpg"),
+        "得": ("1-1", 5, "2026-10-16", "class-notes/my-writing/1-1/ch-5/得.jpg"),
+        "在": ("1-2", 6, "2026-10-21", "class-notes/my-writing/1-2/ch-6/在.jpg"),
     }
     for char, (exp_book, exp_chap, exp_ts, exp_jpg) in expected_origins.items():
         entry = merged_map[char]
@@ -115,7 +126,7 @@ def test_cross_chapter_duplicate_merge_preserves_earliest_origin_and_unions_sens
             "part_of_speech": "V",
             "stroke_url": "https://example.com/8",
             "timestamp": "2026-11-05",
-            "jpg_path": "class-notes/my-writing/chapter-8/坐.jpg",
+            "jpg_path": "class-notes/my-writing/1-2/ch-8/坐.jpg",
             "components": ["土"],
         },
         {
@@ -128,7 +139,7 @@ def test_cross_chapter_duplicate_merge_preserves_earliest_origin_and_unions_sens
             "part_of_speech": "Vi",
             "stroke_url": "https://example.com/2",
             "timestamp": "2026-09-16",
-            "jpg_path": "class-notes/my-writing/chapter-2/坐.jpg",
+            "jpg_path": "class-notes/my-writing/1-1/ch-2/坐.jpg",
             "components": ["人", "土"],
         },
     ]
@@ -137,7 +148,7 @@ def test_cross_chapter_duplicate_merge_preserves_earliest_origin_and_unions_sens
     assert merged["chapter"] == 2
     assert merged["chapter_refs"] == ["1-1:2", "1-2:8"]
     assert merged["timestamp"] == "2026-09-16"
-    assert merged["jpg_path"] == "class-notes/my-writing/chapter-2/坐.jpg"
+    assert merged["jpg_path"] == "class-notes/my-writing/1-1/ch-2/坐.jpg"
     assert merged["english"] == "to sit / to take (transportation)"
     assert merged["pinyin"] == "zuò"
     assert merged["part_of_speech"] == "Vi / V"

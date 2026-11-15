@@ -22,7 +22,8 @@ def _make_synthetic_chapter(
     chapter: int = 8,
     chars: list[tuple[str, int, int]] | None = None,
 ) -> tuple[Path, Path]:
-    chapter_dir = tmp_path / "class-notes" / "my-writing" / f"chapter-{chapter}"
+    book = "1-1" if chapter <= 5 else "1-2"
+    chapter_dir = tmp_path / "class-notes" / "my-writing" / book / f"ch-{chapter}"
     chapter_dir.mkdir(parents=True, exist_ok=True)
     specs = chars or [("學", 295, 380), ("甜點", 550, 380), ("我_1", 295, 380)]
     manifest: dict[str, Any] = {}
@@ -418,7 +419,7 @@ def test_verify_cli_fail_paths(
 
 def test_check_status_has_contact_sheet_and_workflow_syntax(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     writing_root = tmp_path / "class-notes" / "my-writing"
-    ch_dir = writing_root / "chapter-8"
+    ch_dir = writing_root / "1-2" / "ch-8"
     ch_dir.mkdir(parents=True)
     monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(writing_root))
     assert check_status.has_chapter_contact_sheet(8) is False

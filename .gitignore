@@ -22,9 +22,6 @@ __pycache__/
 # Temporary & Legacy Scratch Directories
 scratch/
 archive/
-vocabulary/extracted/01_vocab_base.json
-vocabulary/extracted/find_mistakes.py
-vocabulary/extracted/test_*.py
 
 # Binary Media (Stored externally in Cloud Storage / Drive)
 *.pdf

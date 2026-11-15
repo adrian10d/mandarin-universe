@@ -5,8 +5,8 @@ description: Extracts, crops, and standardizes handwritten Mandarin practice box
 
 # Handwriting Practice Box Cropping & QA (`handwriting-crop`, Track B)
 
-**Inputs:** `class-notes/chapter-{N}/*.pdf` (legacy `1-1`/`1-2`) or `class-notes/book-{BOOK}/chapter-{N}/*.pdf` (future volumes; 16 rows x 9 columns grid worksheets)
-**Outputs:** `class-notes/my-writing/chapter-{N}/*.jpg` or `class-notes/my-writing/book-{BOOK}/chapter-{N}/*.jpg` (`380px` height), `manifest.json`, `contact_sheet.png`
+**Inputs:** `class-notes/{BOOK}/ch-{N}/*.pdf` (16 rows x 9 columns grid worksheets)
+**Outputs:** `class-notes/my-writing/{BOOK}/ch-{N}/*.jpg` (`380px` height), `manifest.json`, `contact_sheet.png`
 **Scripts:** `src/extract_handwriting.py`, `src/render_contact_sheet.py`
 
 Use `./venv/bin/python` for all commands.
@@ -37,17 +37,17 @@ Run `src/extract_handwriting.py` for each PDF in sequence. By default it detects
 
 ```bash
 ./venv/bin/python -m src.extract_handwriting \
-  --pdf "class-notes/chapter-{N}/Mandarin 261015 Note.pdf" \
+  --pdf "class-notes/{BOOK}/ch-{N}/Mandarin 261015 Note.pdf" \
   --words-json scratch/ch{N}_note1_words.json \
-  --out-dir "class-notes/my-writing/chapter-{N}"
+  --out-dir "class-notes/my-writing/{BOOK}/ch-{N}"
 ```
-*(For volumes after `1-2`, pass `class-notes/book-{BOOK}/chapter-{N}/...` and `class-notes/my-writing/book-{BOOK}/chapter-{N}`. Pass `--no-contact-sheet` on intermediate PDFs if processing multiple PDFs back-to-back, then run `./venv/bin/python -m src.render_contact_sheet --book {BOOK} --chapter {N}` after the final PDF so `contact_sheet.png` renders all chapter crops together.)*
+*(Pass `--no-contact-sheet` on intermediate PDFs if processing multiple PDFs back-to-back, then run `./venv/bin/python -m src.render_contact_sheet --book {BOOK} --chapter {N}` after the final PDF so `contact_sheet.png` renders all chapter crops together.)*
 
 ---
 
 ## Step 3: Contact-Sheet Visual QA & Escalation (`TASK_B3`)
 
-1. Inspect `class-notes/my-writing/chapter-{N}/contact_sheet.png` visually to verify:
+1. Inspect `class-notes/my-writing/{BOOK}/ch-{N}/contact_sheet.png` visually to verify:
    * Zero truncated radical edges or adjacent character bleed into boxes.
    * Every crop label matches the handwritten strokes in its thumbnail.
    * Any character mismatch (e.g. off-by-one `row`/`col`) is corrected in `words.json` and re-extracted immediately.

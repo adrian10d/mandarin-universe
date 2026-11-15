@@ -12,7 +12,7 @@ from src.models import VocabCategory, VocabEntry
 from src.shared import (
     TONE_MAP,
     ZHUYIN_TONES,
-    infer_legacy_book,
+    infer_known_book,
     remove_accents,
     resolve_cli_chapter_ref,
     split_pinyin_syllables,
@@ -159,9 +159,9 @@ def format_vocab_item(
             print(f"[Zhuyin Cross-Check] {character}: {warning}")
         verified_pinyin = corrected_pinyin
 
-    resolved_book = book if book is not None else infer_legacy_book(chapter)
+    resolved_book = book if book is not None else infer_known_book(chapter)
     if resolved_book is None:
-        msg = f"Explicit book is required for non-legacy chapter {chapter}."
+        msg = f"Explicit book is required for chapter {chapter}."
         raise ValueError(msg)
 
     cat_val = cast("VocabCategory", category if category in ("Vocabulary", "Proper Noun", "Phrases") else "Vocabulary")

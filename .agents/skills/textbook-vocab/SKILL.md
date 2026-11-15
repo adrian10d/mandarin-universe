@@ -5,7 +5,7 @@ description: Parses and extracts Mandarin vocabulary tables from textbook scan P
 
 # Textbook Vocabulary Extraction & 1-Level Decomposition (`textbook-vocab`, Track A)
 
-**Inputs:** `vocabulary/book-scans/vocabulary-chapter-{N}.pdf` (legacy `1-1`/`1-2`) or `vocabulary/book-scans/book-{BOOK}/vocabulary-chapter-{N}.pdf` (future volumes), `data/static/dictionary.jsonl`
+**Inputs:** `book-scans/{BOOK}/ch-{N}.pdf`, `data/static/dictionary.jsonl`
 **Outputs:** Sorted `data/vocabulary.json`, `data/components.json`, and auto-synced `data/anki.tsv`
 **Scripts & Helpers:** `src/extract_book_vocab.py`, `src/shared.py` (`save_vocabulary`, `save_components`)
 

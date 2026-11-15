@@ -5,7 +5,7 @@ description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter re
 
 # Pipeline Status & Orchestration (`pipeline-status`)
 
-**Inputs:** `vocabulary/book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
+**Inputs:** `book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
 **Outputs:** `ingestion_status.json`, synced root `README.md` dashboard & badges
 **Script:** `./venv/bin/python -m src.check_status` (add `--check` for read-only CI validation)
 
@@ -19,7 +19,7 @@ Always run `./venv/bin/python -m src.check_status` first before routing chapter 
 * `--check` — Read-only schema & synced-chapter validation (required for CI / unmounted media).
 * `--mark-notion-synced {BOOK}:{N}` (or `--book {BOOK} --mark-notion-synced {N}`) — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
 
-*(Legacy Book `1-1` Ch 1–5 and Book `1-2` Ch 6–10 live in flat `chapter-{N}` / `vocabulary-chapter-{N}.pdf` paths; new volumes use `book-{BOOK}/...` subdirectories and require explicit `--book` or `<book>:<ch>` whenever chapter numbers collide.)*
+*(All volumes live under `<root>/{BOOK}/ch-{N}` — e.g. `book-scans/1-2/ch-10.pdf`, `class-notes/1-2/ch-10/`, `class-notes/my-writing/1-2/ch-10/` — and `--book` or `<book>:<ch>` is required whenever a chapter number appears in multiple books.)*
 
 ---
 

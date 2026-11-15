@@ -1,12 +1,12 @@
 ---
 name: quiz-prep
-description: Generates 100% vector Mandarin handwriting quiz practice sheets (book-aware paths such as quizes/chapter {N} quiz {M}.pdf for legacy Books 1-1/1-2 and quizes/book-{BOOK}/chapter {N} quiz {M}.pdf for newer volumes) optimized for Notability progressive-disclosure swipe-left practice on iPad. Strictly filters to marked characters on whiteboard photos, looks up Pinyin/English/crops and stroke/etymology metadata, delegates semantic grouping and 1–3 word hook drafting to quiz-hook-drafter (Track F: TASK_F2), presents an inline HTML editor widget, and renders a multi-page Type 42 vector PDF.
+description: Generates 100% vector Mandarin handwriting quiz practice sheets under quizes/ optimized for Notability progressive-disclosure swipe-left practice on iPad. Strictly filters to marked characters on whiteboard photos, looks up Pinyin/English/crops and stroke/etymology metadata, delegates semantic grouping and 1–3 word hook drafting to quiz-hook-drafter (Track F: TASK_F2), presents an inline HTML editor widget, and renders a multi-page Type 42 vector PDF.
 ---
 
 # Mandarin Quiz Practice Sheet Generator (`quiz-prep`, Track F)
 
-**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `class-notes/my-writing/` (or `class-notes/book-{BOOK}/my-writing/`)
-**Outputs:** `--out "quizes/chapter {N} quiz {M}.pdf"` (legacy `1-1`/`1-2`) or `--out "quizes/book-{BOOK}/chapter {N} quiz {M}.pdf"` (newer volumes), plus temporary `scratch/quiz_spec.json`
+**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `class-notes/my-writing/{BOOK}/ch-{N}/`
+**Outputs:** `--out "quizes/chapter {N} quiz {M}.pdf"` (or any path under `quizes/`), plus temporary `scratch/quiz_spec.json`
 **Scripts:** `src/lookup_quiz_words.py`, `src/generate_quiz_pdf.py` | **Subagent (`TASK_F2`):** `.agents/agents/quiz-hook-drafter.md`
 
 ---
@@ -57,6 +57,5 @@ MPLCONFIGDIR=/tmp/matplotlib ./venv/bin/python -m src.generate_quiz_pdf \
   --out "quizes/chapter {N} quiz {M}.pdf" \
   [--hooks-file scratch/hooks.txt]
 ```
-*(For non-legacy volumes `book-{BOOK}`, pass `--out "quizes/book-{BOOK}/chapter {N} quiz {M}.pdf"` — `_resolve_quiz_output_path` automatically resolves under `MANDARIN_MEDIA_DIR/quizes/book-{BOOK}/`.)*
 * **Optional PNG QA Preview:** Pass `--png scratch/quiz_preview_page1.png` to visually verify layout (`Pinyin`, `Hook`, `Eng`, `3-col Handwriting Grids`, dashed swipe divider at ~56% width, and embedded crop strip on the right) before delivering the PDF link to the user.
 * Remove temporary `scratch/` JSON/widget intermediates once the user confirms the generated quiz PDF.

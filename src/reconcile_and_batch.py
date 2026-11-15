@@ -20,7 +20,7 @@ from src.shared import (
     entry_chapter_ref,
     format_logical_jpg_path,
     group_and_merge_vocabulary,
-    infer_legacy_book,
+    infer_known_book,
     merge_duplicate_entries,
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
@@ -285,7 +285,7 @@ def build_create_page_entry(
         raw_book = item.get("book")
         book_val = str(raw_book).strip() if isinstance(raw_book, str) and raw_book.strip() else None
         if book_val is None and isinstance(raw_ch, int):
-            book_val = infer_legacy_book(raw_ch)
+            book_val = infer_known_book(raw_ch)
     props: dict[str, Any] = {
         "Character": char,
         "Pinyin": pinyin,
@@ -322,7 +322,7 @@ def _resolve_target_book_for_existing(
     item_ref = entry_chapter_ref(item)
     item_book = item_ref.book if item_ref is not None else None
     existing_ch_int = int(existing_chap) if existing_chap and existing_chap.isdigit() else None
-    inferred_existing_book = infer_legacy_book(existing_ch_int) if existing_ch_int is not None else None
+    inferred_existing_book = infer_known_book(existing_ch_int) if existing_ch_int is not None else None
     target_book = existing_book or inferred_existing_book or item_book
     if existing_book is not None:
         return target_book, False

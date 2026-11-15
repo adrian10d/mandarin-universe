@@ -7,7 +7,7 @@
 
 ## Environment & Active Scope
 * **Python Virtualenv:** Always run `./venv/bin/python`, `./venv/bin/pytest`, `./venv/bin/ruff`, and `./venv/bin/mypy`. Dependencies live in `pyproject.toml` (`pip install -e ".[dev]"`).
-* **Active Textbook:** Composite `(book, chapter)` indexing (`ChapterRef`) supports Practical Audio-Visual Chinese `1-1` (Chapters `1–5` complete), `1-2` (Chapters `6–10` active), and future `book-<id>` volumes (`1-3`, `2-1`, etc.; CLI flags accept `--book <id> --chapter <N>` or `<book>:<N>`).
+* **Active Textbook:** Composite `(book, chapter)` indexing (`ChapterRef`) supports Practical Audio-Visual Chinese `1-1` (Chapters `1–5` complete), `1-2` (Chapters `6–10` active), and future volumes (`1-3`, `2-1`, etc.) under `<book>/ch-<N>` paths; CLI flags accept `--book <id> --chapter <N>` or `<book>:<N>`.
 
 ## Hard Stops (Always Enforce)
 1. **Quiz Selection Marks (`quiz-prep` / Track F):** When classroom whiteboard photos show visual selection marks (checkmarks, stars, circles), extract **ONLY** marked/checked items and exclude all unmarked characters on the same board.

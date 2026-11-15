@@ -191,7 +191,7 @@ def test_property_merge_duplicate_entries_order_invariant(ch1: int, ch2: int, en
         "part_of_speech": "Vi",
         "stroke_url": "https://s1",
         "timestamp": "2026-09-01",
-        "jpg_path": "class-notes/my-writing/chapter-2/坐.jpg",
+        "jpg_path": f"class-notes/my-writing/1-1/ch-{ch1}/坐.jpg",
         "components": ["人"],
     }
     e2 = {
@@ -203,7 +203,7 @@ def test_property_merge_duplicate_entries_order_invariant(ch1: int, ch2: int, en
         "part_of_speech": "V",
         "stroke_url": "https://s2",
         "timestamp": "2026-11-01",
-        "jpg_path": "class-notes/my-writing/chapter-8/坐.jpg",
+        "jpg_path": f"class-notes/my-writing/1-2/ch-{ch2}/坐.jpg",
         "components": ["土"],
     }
     m_forward = merge_duplicate_entries([e1, e2])
@@ -222,11 +222,8 @@ def test_shared_helpers_and_save_roundtrip(tmp_path: Path, monkeypatch: pytest.M
     assert os.environ.get("TEST_MANDARIN_KEY") == "hello_world"
     load_dotenv(str(tmp_path / "nonexistent.env"))
 
-    assert format_logical_jpg_path(ChapterRef(book="1-1", chapter=3), "好") == "class-notes/my-writing/chapter-3/好.jpg"
-    assert (
-        format_logical_jpg_path(ChapterRef(book="2-1", chapter=3), "新")
-        == "class-notes/my-writing/book-2-1/chapter-3/新.jpg"
-    )
+    assert format_logical_jpg_path(ChapterRef(book="1-1", chapter=3), "好") == "class-notes/my-writing/1-1/ch-3/好.jpg"
+    assert format_logical_jpg_path(ChapterRef(book="2-1", chapter=3), "新") == "class-notes/my-writing/2-1/ch-3/新.jpg"
     assert resolve_media_path("") == ""
     assert resolve_media_path(str(env_file)) == str(env_file)
     assert resolve_media_path("data/vocabulary.json").endswith("data/vocabulary.json")
@@ -411,15 +408,16 @@ def _setup_synthetic_media_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     book_scans = tmp_path / "book-scans"
     class_notes = tmp_path / "class-notes"
     my_writing = class_notes / "my-writing"
-    book_scans.mkdir(parents=True)
-    (book_scans / "vocabulary-chapter-1.pdf").write_bytes(b"pdf1")
-    (book_scans / "vocabulary-chapter-10.pdf").write_bytes(b"pdf10")
+    (book_scans / "1-1").mkdir(parents=True)
+    (book_scans / "1-2").mkdir(parents=True)
+    (book_scans / "1-1" / "ch-1.pdf").write_bytes(b"pdf1")
+    (book_scans / "1-2" / "ch-10.pdf").write_bytes(b"pdf10")
 
-    ch1_notes = class_notes / "chapter-1"
+    ch1_notes = class_notes / "1-1" / "ch-1"
     ch1_notes.mkdir(parents=True)
     (ch1_notes / "Note1.pdf").write_bytes(b"note1")
 
-    ch1_writing = my_writing / "chapter-1"
+    ch1_writing = my_writing / "1-1" / "ch-1"
     ch1_writing.mkdir(parents=True)
     vocab, _, _ = _load_data()
     ch1_manifest: dict[str, dict[str, Any]] = {}
@@ -662,7 +660,7 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
     v_path = tmp_path / "vocabulary.json"
     c_path = tmp_path / "components.json"
     hw_dir = tmp_path / "my-writing"
-    ch_hw = hw_dir / "chapter-1"
+    ch_hw = hw_dir / "1-1" / "ch-1"
     ch_hw.mkdir(parents=True)
     (ch_hw / "好.jpg").write_bytes(b"fake_jpg")
     (ch_hw / "manifest.json").write_text(
@@ -920,7 +918,7 @@ def test_check_status_mark_notion_synced_and_update_notion_status_page(
 ) -> None:
     tmp_status_json = tmp_path / "ingestion_status.json"
     tmp_status_json.write_text(
-        json.dumps({"summary": {"notion_synced_chapters": [1, 2]}, "chapters": {}}),
+        json.dumps({"summary": {"notion_synced_chapters": ["1-1:1", {"book": "1-1", "chapter": 2}]}, "chapters": {}}),
         encoding="utf-8",
     )
     tmp_readme = tmp_path / "README.md"

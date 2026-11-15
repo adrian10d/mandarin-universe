@@ -62,7 +62,7 @@ Mandarin NTNU/
 └── .github/                   # CI workflow, PR template, and Issue templates
 ```
 
-*(Media directories `vocabulary/book-scans/`, `class-notes/`, `class-notes/my-writing/`, `quizes/`, and per-volume `book-<id>/` subdirectories live locally/under `MANDARIN_MEDIA_DIR` and are `.gitignore`d.)*
+*(Media directories `book-scans/`, `class-notes/`, `class-notes/my-writing/`, and `quizes/` organize volumes uniformly as `<book>/ch-<N>` locally/under `MANDARIN_MEDIA_DIR` and are `.gitignore`d.)*
 
 ---
 
@@ -79,7 +79,7 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 ./venv/bin/python -m src.sync_vocabulary_and_anki
 
 # Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
-./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "class-notes/my-writing/chapter-10"
+./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "class-notes/my-writing/1-2/ch-10"
 
 # Reconcile chapter timestamps & build deterministic Notion batch payloads
 ./venv/bin/python -m src.reconcile_and_batch --book 1-2 --chapter 10
@@ -87,7 +87,7 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 # Audit live Notion database dump against local stores & strict handwriting coverage
 ./venv/bin/python -m src.audit_database scratch/existing_db.json --strict-handwriting --filtered-view-json scratch/by_chapter.json --book 1-2 --chapter 10
 
-# Render a 100% vector Notability handwriting quiz PDF (use quizes/book-<id>/... for newer books)
+# Render a 100% vector Notability handwriting quiz PDF
 ./venv/bin/python -m src.generate_quiz_pdf --spec scratch/quiz_spec.json --out "quizes/chapter 10 quiz 1.pdf"
 
 # Run full test suite & code quality checks

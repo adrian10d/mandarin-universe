@@ -22,8 +22,7 @@ from src.shared import (
     discover_chapter_refs,
     entry_chapter_ref,
     group_and_merge_vocabulary,
-    infer_legacy_book,
-    is_legacy_ref,
+    infer_known_book,
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
 )
@@ -207,7 +206,7 @@ def _row_matches_target_ref(
         return False
     if book_val is not None:
         return book_val == target_ref.book and chap_int == target_ref.chapter
-    if not is_legacy_ref(target_ref) or chap_int != target_ref.chapter:
+    if infer_known_book(chap_int) != target_ref.book or chap_int != target_ref.chapter:
         return False
     local_entry = local_vocab.get(char)
     expected_ref = entry_chapter_ref(local_entry) if local_entry is not None else None
@@ -280,7 +279,7 @@ def _compile_failed_reasons(
         (deriv_chap, f"{len(deriv_chap)} unlearned derivatives with chapter: {deriv_chap}"),
         (deriv_ts, f"{len(deriv_ts)} unlearned derivatives with timestamp: {deriv_ts}"),
         (deriv_hw, f"{len(deriv_hw)} unlearned derivatives with handwriting: {deriv_hw}"),
-        (syl_no_book, f"{len(syl_no_book)} non-legacy syllabus cards missing Book: {syl_no_book}"),
+        (syl_no_book, f"{len(syl_no_book)} syllabus cards missing Book: {syl_no_book}"),
         (book_mismatch, f"{len(book_mismatch)} syllabus cards with invalid/mismatched Book: {book_mismatch}"),
         (syl_no_chap, f"{len(syl_no_chap)} syllabus cards missing chapter: {syl_no_chap}"),
         (syl_no_ts, f"{len(syl_no_ts)} syllabus cards with handwriting missing timestamp: {syl_no_ts}"),
@@ -307,15 +306,15 @@ def _validate_syllabus_book(
     expected_ref: ChapterRef | None,
     state: dict[str, Any],
 ) -> ChapterRef | None:
-    """Validates Book property on a syllabus row with zero-backfill legacy exemption."""
+    """Validates Book property on a syllabus row with un-backfilled Ch 1..10 tolerance."""
     if book_val is None:
-        is_exempt_legacy = (
+        is_exempt_unbackfilled = (
             expected_ref is not None
-            and is_legacy_ref(expected_ref)
             and chap_int is not None
             and chap_int == expected_ref.chapter
+            and infer_known_book(chap_int) == expected_ref.book
         )
-        if not is_exempt_legacy:
+        if not is_exempt_unbackfilled:
             state["syllabus_missing_book"].append(char)
         return expected_ref
 
@@ -363,7 +362,7 @@ def _audit_syllabus_row(
         if row_ref is not None:
             ch_key = row_ref.status_key
         elif chap_str:
-            inferred = infer_legacy_book(chap_int) if chap_int is not None else None
+            inferred = infer_known_book(chap_int) if chap_int is not None else None
             ch_key = f"{inferred}:chapter_{chap_str}" if inferred else chap_str
         else:
             ch_key = "Unassigned"
@@ -465,7 +464,7 @@ def _resolve_audit_target_ref(
         book_val, chap_int, _ = _extract_row_book_and_chapter(row)
         if chap_int is None:
             continue
-        eff_book = book_val or infer_legacy_book(chap_int)
+        eff_book = book_val or infer_known_book(chap_int)
         if eff_book:
             known_refs.add(ChapterRef(book=eff_book, chapter=chap_int))
     return resolve_chapter_ref(target_chapter, target_book, known_refs=known_refs)

@@ -60,10 +60,10 @@ def _create_dummy_crop(path: Path, size: tuple[int, int] = (120, 380)) -> None:
 
 
 def test_chapter_ref_ordering_parsing_and_bounds() -> None:
-    """ChapterRef sorts naturally by numeric book/chapter segments and validates legacy bounds."""
+    """ChapterRef sorts naturally by numeric book/chapter segments and validates known book ranges."""
     refs = [
         ChapterRef.parse("2-1:1"),
-        ChapterRef.parse("1-10:chapter_1"),
+        ChapterRef.parse("1-10:1"),
         ChapterRef(book="1-2", chapter=10),
         ChapterRef(book="1-1", chapter=5),
         ChapterRef(book="1-1", chapter=1),
@@ -78,7 +78,7 @@ def test_chapter_ref_ordering_parsing_and_bounds() -> None:
     assert ChapterRef.parse({"book": "2-1", "chapter": 3}).anki_tag == "Book_2-1::Chapter_03"
     assert ChapterRef(book="1-2", chapter=10).status_key == "1-2:chapter_10"
 
-    for bad_ref in ("no_colon", "1-1:abc", "1_1:1", "-1:1", "1-1:6", "1-2:1", "1-2:11"):
+    for bad_ref in ("no_colon", "1-1:abc", "1-10:chapter_1", "1_1:1", "-1:1", "1-1:6", "1-2:1", "1-2:11"):
         with pytest.raises(ValueError, match=r".+"):
             ChapterRef.parse(bad_ref)
 
@@ -96,47 +96,41 @@ def test_chapter_ref_ordering_parsing_and_bounds() -> None:
     )
     assert verdict.book == "2-1"
     with pytest.raises(ValidationError):
-        VisualAuditVerdict(status="PASS", book="1-2", chapter=1, checked_count=0, summary="bad legacy range")
+        VisualAuditVerdict(status="PASS", book="1-2", chapter=1, checked_count=0, summary="bad book range")
 
 
-def test_non_legacy_media_isolation_zero_fallback(tmp_path: Path) -> None:
-    """Book 2-1 resolves exclusively to book-2-1/ subdirs and never falls back to legacy flat dirs."""
-    scans_dir = tmp_path / "scans"
-    notes_dir = tmp_path / "notes"
-    writing_dir = tmp_path / "writing"
-    quizes_dir = tmp_path / "quizes"
+def test_uniform_book_media_resolution_and_isolation(tmp_path: Path) -> None:
+    """All volumes resolve uniformly to <root>/<book>/ch-<n> with strict cross-book isolation."""
+    scans_dir = tmp_path / "book-scans"
+    notes_dir = tmp_path / "class-notes"
+    writing_dir = notes_dir / "my-writing"
 
-    # Populate legacy Chapter 1 artifacts that MUST NOT satisfy Book 2-1 Chapter 1.
-    (scans_dir / "vocabulary-chapter-1.pdf").parent.mkdir(parents=True, exist_ok=True)
-    (scans_dir / "vocabulary-chapter-1.pdf").write_bytes(b"%PDF-1.4")
-    (notes_dir / "chapter-1").mkdir(parents=True, exist_ok=True)
-    _create_dummy_crop(writing_dir / "chapter-1" / "你.jpg")
+    # Populate Book 1-1 Chapter 1 artifacts that MUST NOT satisfy Book 2-1 Chapter 1.
+    (scans_dir / "1-1").mkdir(parents=True, exist_ok=True)
+    (scans_dir / "1-1" / "ch-1.pdf").write_bytes(b"%PDF-1.4")
+    (notes_dir / "1-1" / "ch-1").mkdir(parents=True, exist_ok=True)
+    _create_dummy_crop(writing_dir / "1-1" / "ch-1" / "你.jpg")
 
-    legacy_ref = ChapterRef(book="1-1", chapter=1)
-    future_ref = ChapterRef(book="2-1", chapter=1)
+    ref_1_1 = ChapterRef(book="1-1", chapter=1)
+    ref_2_1 = ChapterRef(book="2-1", chapter=1)
 
-    assert shared.resolve_book_scan_path(legacy_ref, base_dir=str(scans_dir)) == scans_dir / "vocabulary-chapter-1.pdf"
-    assert (
-        shared.resolve_book_scan_path(future_ref, base_dir=str(scans_dir))
-        == scans_dir / "book-2-1" / "vocabulary-chapter-1.pdf"
-    )
-    assert not shared.resolve_book_scan_path(future_ref, base_dir=str(scans_dir)).exists()
+    assert shared.resolve_book_scan_path(ref_1_1, base_dir=str(scans_dir)) == scans_dir / "1-1" / "ch-1.pdf"
+    assert shared.resolve_book_scan_path(ref_2_1, base_dir=str(scans_dir)) == scans_dir / "2-1" / "ch-1.pdf"
+    assert not shared.resolve_book_scan_path(ref_2_1, base_dir=str(scans_dir)).exists()
 
-    assert shared.resolve_class_notes_dir(legacy_ref, base_dir=str(notes_dir)) == notes_dir / "chapter-1"
-    assert shared.resolve_class_notes_dir(future_ref, base_dir=str(notes_dir)) == notes_dir / "book-2-1" / "chapter-1"
-    assert not shared.resolve_class_notes_dir(future_ref, base_dir=str(notes_dir)).exists()
+    assert shared.resolve_class_notes_dir(ref_1_1, base_dir=str(notes_dir)) == notes_dir / "1-1" / "ch-1"
+    assert shared.resolve_class_notes_dir(ref_2_1, base_dir=str(notes_dir)) == notes_dir / "2-1" / "ch-1"
+    assert not shared.resolve_class_notes_dir(ref_2_1, base_dir=str(notes_dir)).exists()
 
-    assert shared.resolve_writing_dir(legacy_ref, base_dir=str(writing_dir)) == writing_dir / "chapter-1"
-    assert shared.resolve_writing_dir(future_ref, base_dir=str(writing_dir)) == writing_dir / "book-2-1" / "chapter-1"
-    assert not shared.resolve_writing_dir(future_ref, base_dir=str(writing_dir)).exists()
+    assert shared.resolve_writing_dir(ref_1_1, base_dir=str(writing_dir)) == writing_dir / "1-1" / "ch-1"
+    assert shared.resolve_writing_dir(ref_2_1, base_dir=str(writing_dir)) == writing_dir / "2-1" / "ch-1"
+    assert not shared.resolve_writing_dir(ref_2_1, base_dir=str(writing_dir)).exists()
 
-    assert shared.format_logical_jpg_path(legacy_ref, "你") == "class-notes/my-writing/chapter-1/你.jpg"
-    assert shared.format_logical_jpg_path(future_ref, "新") == "class-notes/my-writing/book-2-1/chapter-1/新.jpg"
-    assert shared.resolve_quiz_output_path(legacy_ref, "chapter 1 quiz 1.pdf", base_dir=str(quizes_dir)) == (
-        quizes_dir / "chapter 1 quiz 1.pdf"
-    )
-    assert shared.resolve_quiz_output_path(future_ref, "chapter 1 quiz 1.pdf", base_dir=str(quizes_dir)) == (
-        quizes_dir / "book-2-1" / "chapter 1 quiz 1.pdf"
+    assert shared.format_logical_jpg_path(ref_1_1, "你") == "class-notes/my-writing/1-1/ch-1/你.jpg"
+    assert shared.format_logical_jpg_path(ref_2_1, "新") == "class-notes/my-writing/2-1/ch-1/新.jpg"
+    assert shared.parse_chapter_ref_from_path("book-scans/1-2/ch-8.pdf") == ChapterRef(book="1-2", chapter=8)
+    assert shared.parse_chapter_ref_from_path("class-notes/my-writing/2-1/ch-3/字.jpg") == ChapterRef(
+        book="2-1", chapter=3
     )
 
 
@@ -146,10 +140,10 @@ def test_discover_and_ambiguity_resolution(tmp_path: Path) -> None:
     scans_dir = tmp_path / "scans"
     notes_dir = tmp_path / "notes"
     writing_dir = tmp_path / "writing"
-    (scans_dir / "book-2-1").mkdir(parents=True)
-    (scans_dir / "book-2-1" / "vocabulary-chapter-1.pdf").write_bytes(b"%PDF")
-    (notes_dir / "chapter-6").mkdir(parents=True)
-    _create_dummy_crop(writing_dir / "book-2-1" / "chapter-2" / "字.jpg")
+    (scans_dir / "2-1").mkdir(parents=True)
+    (scans_dir / "2-1" / "ch-1.pdf").write_bytes(b"%PDF")
+    (notes_dir / "1-2" / "ch-6").mkdir(parents=True)
+    _create_dummy_crop(writing_dir / "2-1" / "ch-2" / "字.jpg")
     vocab_file.write_text(json.dumps([_make_vocab("你", book="1-1", chapter=1)]), encoding="utf-8")
 
     discovered = shared.discover_chapter_refs(
@@ -210,7 +204,7 @@ def test_cross_book_duplicate_merge_and_hierarchical_anki(tmp_path: Path) -> Non
             pinyin="hǎo",
             english="good",
             timestamp="2026-01-05",
-            jpg_path="class-notes/my-writing/chapter-1/好.jpg",
+            jpg_path="class-notes/my-writing/1-1/ch-1/好.jpg",
             components=["女"],
         ),
     ]
@@ -251,19 +245,19 @@ def test_check_status_isolates_books_sharing_chapter_1(
     status_file = tmp_path / "ingestion_status.json"
     readme_file = tmp_path / "README.md"
 
-    (scans_dir / "vocabulary-chapter-1.pdf").parent.mkdir(parents=True)
-    (scans_dir / "vocabulary-chapter-1.pdf").write_bytes(b"%PDF")
-    (notes_dir / "chapter-1").mkdir(parents=True)
-    (notes_dir / "chapter-1" / "ch1.pdf").write_bytes(b"%PDF")
-    _create_dummy_crop(writing_dir / "chapter-1" / "你.jpg")
-    (writing_dir / "chapter-1" / "manifest.json").write_text(
+    (scans_dir / "1-1").mkdir(parents=True)
+    (scans_dir / "1-1" / "ch-1.pdf").write_bytes(b"%PDF")
+    (notes_dir / "1-1" / "ch-1").mkdir(parents=True)
+    (notes_dir / "1-1" / "ch-1" / "ch1.pdf").write_bytes(b"%PDF")
+    _create_dummy_crop(writing_dir / "1-1" / "ch-1" / "你.jpg")
+    (writing_dir / "1-1" / "ch-1" / "manifest.json").write_text(
         json.dumps({"你": {"file": "你.jpg", "date": "2026-01-05", "source_pdf": "ch1.pdf"}}),
         encoding="utf-8",
     )
-    (writing_dir / "chapter-1" / "contact_sheet.png").write_bytes(b"PNG")
+    (writing_dir / "1-1" / "ch-1" / "contact_sheet.png").write_bytes(b"PNG")
 
-    (scans_dir / "book-2-1").mkdir(parents=True)
-    (scans_dir / "book-2-1" / "vocabulary-chapter-1.pdf").write_bytes(b"%PDF")
+    (scans_dir / "2-1").mkdir(parents=True)
+    (scans_dir / "2-1" / "ch-1.pdf").write_bytes(b"%PDF")
     vocab_file.write_text(
         json.dumps(
             [
@@ -272,7 +266,7 @@ def test_check_status_isolates_books_sharing_chapter_1(
                     book="1-1",
                     chapter=1,
                     timestamp="2026-01-05",
-                    jpg_path="class-notes/my-writing/chapter-1/你.jpg",
+                    jpg_path="class-notes/my-writing/1-1/ch-1/你.jpg",
                 ),
                 _make_vocab("新", book="2-1", chapter=1),
             ]
@@ -322,20 +316,20 @@ def test_reconcile_and_batch_book_scoping_and_zero_backfill(tmp_path: Path, monk
     writing_dir = tmp_path / "writing"
     existing_db = tmp_path / "existing_db.json"
 
-    _create_dummy_crop(writing_dir / "chapter-1" / "你.jpg")
-    (writing_dir / "chapter-1" / "manifest.json").write_text(
+    _create_dummy_crop(writing_dir / "1-1" / "ch-1" / "你.jpg")
+    (writing_dir / "1-1" / "ch-1" / "manifest.json").write_text(
         json.dumps({"你": {"file": "你.jpg", "date": "2026-01-05", "source_pdf": "ch1.pdf"}}),
         encoding="utf-8",
     )
-    _create_dummy_crop(writing_dir / "book-2-1" / "chapter-1" / "新.jpg")
-    (writing_dir / "book-2-1" / "chapter-1" / "manifest.json").write_text(
+    _create_dummy_crop(writing_dir / "2-1" / "ch-1" / "新.jpg")
+    (writing_dir / "2-1" / "ch-1" / "manifest.json").write_text(
         json.dumps({"新": {"file": "新.jpg", "date": "2026-10-12", "source_pdf": "b2ch1.pdf"}}),
         encoding="utf-8",
     )
 
     vocab_data = [
         _make_vocab(
-            "你", book="1-1", chapter=1, timestamp="2026-01-05", jpg_path="class-notes/my-writing/chapter-1/你.jpg"
+            "你", book="1-1", chapter=1, timestamp="2026-01-05", jpg_path="class-notes/my-writing/1-1/ch-1/你.jpg"
         ),
         _make_vocab("新", book="2-1", chapter=1, components=["立"]),
     ]
@@ -399,7 +393,7 @@ def test_reconcile_and_batch_book_scoping_and_zero_backfill(tmp_path: Path, monk
     updated_vocab = json.loads(vocab_file.read_text(encoding="utf-8"))
     new_entry = next(x for x in updated_vocab if x["character"] == "新")
     assert new_entry["timestamp"] == "2026-10-12"
-    assert new_entry["jpg_path"] == "class-notes/my-writing/book-2-1/chapter-1/新.jpg"
+    assert new_entry["jpg_path"] == "class-notes/my-writing/2-1/ch-1/新.jpg"
 
     # Zero-backfill check: legacy Notion row without Book emits 0 updates when already clean.
     existing_row = json.loads(existing_db.read_text(encoding="utf-8"))[0]
@@ -420,7 +414,7 @@ def test_audit_database_book_hygiene_and_filtered_views(tmp_path: Path, monkeypa
     vocab_file = tmp_path / "vocabulary.json"
     comp_file = tmp_path / "components.json"
     writing_dir = tmp_path / "writing"
-    _create_dummy_crop(writing_dir / "book-2-1" / "chapter-1" / "新.jpg")
+    _create_dummy_crop(writing_dir / "2-1" / "ch-1" / "新.jpg")
 
     vocab_file.write_text(
         json.dumps(
@@ -525,9 +519,9 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
     dict_file = tmp_path / "dictionary.jsonl"
     quizes_dir = tmp_path / "quizes"
 
-    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "chapter-1" / "好.jpg")
-    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "book-2-1" / "chapter-1" / "好.jpg")
-    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "book-2-1" / "chapter-2" / "新.jpg")
+    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "1-1" / "ch-1" / "好.jpg")
+    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "2-1" / "ch-1" / "好.jpg")
+    _create_dummy_crop(tmp_path / "class-notes" / "my-writing" / "2-1" / "ch-2" / "新.jpg")
     writing_dir = tmp_path / "class-notes" / "my-writing"
 
     vocab_data = [
@@ -538,7 +532,7 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
             pinyin="hǎo",
             english="good",
             timestamp="2026-01-05",
-            jpg_path="class-notes/my-writing/chapter-1/好.jpg",
+            jpg_path="class-notes/my-writing/1-1/ch-1/好.jpg",
         ),
         _make_vocab(
             "好",
@@ -547,7 +541,7 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
             pinyin="hào",
             english="to like",
             timestamp="2026-10-01",
-            jpg_path="class-notes/my-writing/book-2-1/chapter-1/好.jpg",
+            jpg_path="class-notes/my-writing/2-1/ch-1/好.jpg",
         ),
         _make_vocab(
             "新",
@@ -556,7 +550,7 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
             pinyin="xīn",
             english="new",
             timestamp="2026-10-08",
-            jpg_path="class-notes/my-writing/book-2-1/chapter-2/新.jpg",
+            jpg_path="class-notes/my-writing/2-1/ch-2/新.jpg",
         ),
     ]
     vocab_file.write_text(json.dumps(vocab_data), encoding="utf-8")
@@ -583,7 +577,7 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
     assert spec["book"] == "2-1"
     assert spec["chapter"] == 1
     assert spec["rows"][0]["eng"] == "to like"
-    assert spec["rows"][0]["crop_path"] == "class-notes/my-writing/book-2-1/chapter-1/好.jpg"
+    assert spec["rows"][0]["crop_path"] == "class-notes/my-writing/2-1/ch-1/好.jpg"
     assert spec["rows"][0]["crop_exists"] is True
     assert spec["known_vocab_context"]["total_known_words"] == 2
     assert "好" in spec["known_vocab_context"]["known_characters_in_quiz"]
@@ -599,17 +593,17 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
     monkeypatch.setattr(
         sys,
         "argv",
-        ["generate_quiz_pdf.py", "--spec", str(spec_file), "--out", "quizes/book-2-1/chapter 1 quiz 1.pdf"],
+        ["generate_quiz_pdf.py", "--spec", str(spec_file), "--out", "quizes/2-1 chapter 1 quiz 1.pdf"],
     )
     generate_quiz_pdf.main()
-    assert (quizes_dir / "book-2-1" / "chapter 1 quiz 1.pdf").exists()
+    assert (quizes_dir / "2-1 chapter 1 quiz 1.pdf").exists()
 
     monkeypatch.setattr(render_contact_sheet, "VOCABULARY_JSON", str(vocab_file))
     monkeypatch.setattr(render_contact_sheet, "MY_WRITING_DIR", str(writing_dir))
     sheet = render_contact_sheet.render_chapter_contact_sheet(
         chapter="2-1:1",
-        input_dir=str(writing_dir / "book-2-1" / "chapter-1"),
-        output_path=str(writing_dir / "book-2-1" / "chapter-1" / "contact_sheet.png"),
+        input_dir=str(writing_dir / "2-1" / "ch-1"),
+        output_path=str(writing_dir / "2-1" / "ch-1" / "contact_sheet.png"),
         cols=2,
     )
     assert sheet.exists()
@@ -630,9 +624,9 @@ def test_notion_status_page_and_extract_book_vocab_multi_book(tmp_path: Path, mo
     status_file = tmp_path / "ingestion_status.json"
     anki_file = tmp_path / "anki.tsv"
 
-    _create_dummy_crop(writing_dir / "chapter-1" / "好.jpg")
-    _create_dummy_crop(writing_dir / "book-2-1" / "chapter-1" / "好.jpg")
-    _create_dummy_crop(writing_dir / "book-2-1" / "chapter-2" / "新.jpg")
+    _create_dummy_crop(writing_dir / "1-1" / "ch-1" / "好.jpg")
+    _create_dummy_crop(writing_dir / "2-1" / "ch-1" / "好.jpg")
+    _create_dummy_crop(writing_dir / "2-1" / "ch-2" / "新.jpg")
     vocab_file.write_text(
         json.dumps(
             [
