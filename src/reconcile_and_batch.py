@@ -11,9 +11,10 @@ from typing import Any
 
 from src.models import ChapterRef
 from src.shared import (
+    CROPS_DIR,
+    CROPS_JSON,
     DATA_SOURCE_ID,
     DERIVATIVE_CATEGORIES,
-    MY_WRITING_DIR,
     VOCABULARY_JSON,
     clean_character_name,
     discover_chapter_refs,
@@ -21,11 +22,12 @@ from src.shared import (
     format_logical_jpg_path,
     group_and_merge_vocabulary,
     infer_known_book,
+    load_crops_manifest,
     merge_duplicate_entries,
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
+    resolve_crops_dir,
     resolve_media_path,
-    resolve_writing_dir,
     save_vocabulary,
 )
 
@@ -187,14 +189,15 @@ def load_existing_db(
 CropKey = tuple[ChapterRef | None, str]
 
 
-def _read_manifest_dates(manifest_path: Path, dir_ref: ChapterRef | None, manifest_dates: dict[CropKey, str]) -> None:
-    """Loads non-empty dates from manifest.json into manifest_dates keyed by (dir_ref, char)."""
-    if not manifest_path.exists():
+def _read_manifest_dates(
+    crops_manifest: dict[str, Any],
+    dir_ref: ChapterRef | None,
+    manifest_dates: dict[CropKey, str],
+) -> None:
+    """Loads non-empty dates from unified crops manifest slice into manifest_dates keyed by (dir_ref, char)."""
+    if dir_ref is None:
         return
-    try:
-        mdata = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return
+    mdata = crops_manifest.get(dir_ref.key, {})
     if not isinstance(mdata, dict):
         return
     for key, val in mdata.items():
@@ -208,12 +211,13 @@ def _scan_single_crop_dir(
     available_files: dict[CropKey, str],
     manifest_dates: dict[CropKey, str],
     *,
+    crops_manifest: dict[str, Any],
     explicit_ref: ChapterRef | None = None,
 ) -> None:
     """Scans a single chapter handwriting directory for manifest dates and .jpg crops."""
     dir_path = Path(directory)
     dir_ref = parse_chapter_ref_from_path(dir_path) or explicit_ref
-    _read_manifest_dates(dir_path / "manifest.json", dir_ref, manifest_dates)
+    _read_manifest_dates(crops_manifest, dir_ref, manifest_dates)
 
     for fname in os.listdir(directory):
         if not fname.endswith(".jpg") or fname.startswith(("page_", "test_")):
@@ -223,7 +227,7 @@ def _scan_single_crop_dir(
             rel_path = format_logical_jpg_path(dir_ref, char_key)
         else:
             rel_sub = os.path.relpath(os.path.join(directory, fname), handwriting_dir).replace("\\", "/")
-            rel_path = f"class-notes/my-writing/{rel_sub}"
+            rel_path = f"crops/{rel_sub}"
         available_files[(dir_ref, char_key)] = rel_path
 
 
@@ -243,17 +247,19 @@ def scan_handwriting_crops(
     target_ref: ChapterRef | int | None = None,
     *,
     book: str | None = None,
+    crops_json_path: str | None = None,
 ) -> tuple[dict[CropKey, str], dict[CropKey, str]]:
-    """Returns ((ChapterRef | None, char_key) -> rel_path, manifest_dates) from handwriting_dir."""
+    """Returns ((ChapterRef | None, char_key) -> rel_path, manifest_dates) from handwriting_dir and crops.json."""
     available_files: dict[CropKey, str] = {}
     manifest_dates: dict[CropKey, str] = {}
     if not handwriting_dir or not Path(handwriting_dir).exists():
         return available_files, manifest_dates
 
+    crops_manifest = load_crops_manifest(crops_json_path if crops_json_path is not None else CROPS_JSON)
     resolved_target = resolve_chapter_ref(target_ref, book=book) if target_ref is not None else None
     search_dirs: list[tuple[str, ChapterRef | None]] = []
     if resolved_target is not None:
-        ch_dir = resolve_writing_dir(resolved_target, base_dir=handwriting_dir)
+        ch_dir = resolve_crops_dir(resolved_target, base_dir=handwriting_dir)
         if ch_dir.exists():
             search_dirs.append((str(ch_dir), resolved_target))
         elif any(f.endswith(".jpg") for f in os.listdir(handwriting_dir)):
@@ -262,7 +268,14 @@ def scan_handwriting_crops(
         search_dirs = [(root, None) for root, _, _ in os.walk(handwriting_dir)]
 
     for directory, exp_ref in search_dirs:
-        _scan_single_crop_dir(directory, handwriting_dir, available_files, manifest_dates, explicit_ref=exp_ref)
+        _scan_single_crop_dir(
+            directory,
+            handwriting_dir,
+            available_files,
+            manifest_dates,
+            crops_manifest=crops_manifest,
+            explicit_ref=exp_ref,
+        )
     return available_files, manifest_dates
 
 
@@ -714,6 +727,7 @@ def reconcile(
     created_pages_paths: list[str] | None = None,
     *,
     book: str | None = None,
+    crops_json_path: str | None = None,
     sync_master: bool = True,
     include_unwritten: bool = False,
     force_reupload_handwriting: bool = False,
@@ -727,12 +741,21 @@ def reconcile(
     )
 
     target_ref: ChapterRef | None = None
+    manifest_path = crops_json_path if crops_json_path is not None else CROPS_JSON
     if chapter is not None:
-        known = discover_chapter_refs(writing_dir=handwriting_dir, vocab_path=master_list_path)
+        known = discover_chapter_refs(
+            crops_dir=handwriting_dir,
+            vocab_path=master_list_path,
+            crops_json_path=manifest_path,
+        )
         target_ref = resolve_chapter_ref(chapter, book=book, known_refs=known)
 
     existing_map = load_existing_db(existing_db_path, created_pages_paths)
-    available_files, manifest_dates = scan_handwriting_crops(handwriting_dir, target_ref)
+    available_files, manifest_dates = scan_handwriting_crops(
+        handwriting_dir,
+        target_ref,
+        crops_json_path=manifest_path,
+    )
 
     if _sync_timestamps_and_paths(master_list, available_files, manifest_dates, target_ref) and sync_master:
         save_vocabulary(master_list, auto_export_anki=True, path=master_list_path)
@@ -791,7 +814,8 @@ def main() -> None:
     """CLI entry point for Notion reconciliation and payload generation."""
     parser = argparse.ArgumentParser(description="Deterministic state & MCP payload builder for Notion sync")
     parser.add_argument("--master-list", default=VOCABULARY_JSON, help="Vocabulary JSON (data/vocabulary.json)")
-    parser.add_argument("--handwriting-dir", default=MY_WRITING_DIR, help="Handwriting crops directory")
+    parser.add_argument("--handwriting-dir", default=CROPS_DIR, help="Handwriting crops directory")
+    parser.add_argument("--crops-manifest", default=None, help="Unified crops manifest JSON (default: data/crops.json)")
     parser.add_argument("--book", default=None, help="Target book ID (e.g. '1-2', '2-1')")
     parser.add_argument("--chapter", default=None, help="Target chapter number or '<book>:<chapter>'")
     parser.add_argument("--existing-db", default="scratch/existing_db.json", help="Path to rows JSON")
@@ -829,6 +853,7 @@ def main() -> None:
             handwriting_dir=args.handwriting_dir,
             chapter=args.chapter,
             book=args.book,
+            crops_json_path=args.crops_manifest,
             output_prefix=args.output_prefix,
             existing_db_path=args.existing_db,
             created_pages_paths=args.created_pages,

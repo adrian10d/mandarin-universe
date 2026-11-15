@@ -31,12 +31,13 @@ __all__ = [
     "CHAR_ALIASES",
     "CLASS_NOTES_DIR",
     "COMPONENTS_JSON",
+    "CROPS_DIR",
+    "CROPS_JSON",
     "DATA_DIR",
     "DATA_SOURCE_ID",
     "DERIVATIVE_CATEGORIES",
     "DICTIONARY_JSONL",
     "MEDIA_ROOT",
-    "MY_WRITING_DIR",
     "PINYIN_ACCENTS",
     "QUIZES_DIR",
     "STATIC_DIR",
@@ -57,6 +58,7 @@ __all__ = [
     "format_logical_jpg_path",
     "group_and_merge_vocabulary",
     "infer_known_book",
+    "load_crops_manifest",
     "load_dictionary_stroke_counts",
     "load_dotenv",
     "merge_duplicate_entries",
@@ -66,9 +68,10 @@ __all__ = [
     "resolve_chapter_ref",
     "resolve_class_notes_dir",
     "resolve_cli_chapter_ref",
+    "resolve_crops_dir",
     "resolve_media_path",
-    "resolve_writing_dir",
     "save_components",
+    "save_crops_manifest",
     "save_vocabulary",
     "sort_components",
     "sort_vocabulary",
@@ -123,7 +126,7 @@ MEDIA_ROOT = _resolve_media_root()
 
 BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "book-scans")
 CLASS_NOTES_DIR = os.path.join(MEDIA_ROOT, "class-notes")
-MY_WRITING_DIR = os.path.join(MEDIA_ROOT, "class-notes", "my-writing")
+CROPS_DIR = os.path.join(MEDIA_ROOT, "crops")
 QUIZES_DIR = os.path.join(MEDIA_ROOT, "quizes")
 
 DATA_DIR = os.path.join(WORKSPACE_ROOT, "data")
@@ -131,6 +134,7 @@ STATIC_DIR = os.path.join(DATA_DIR, "static")
 
 VOCABULARY_JSON = os.path.join(DATA_DIR, "vocabulary.json")
 COMPONENTS_JSON = os.path.join(DATA_DIR, "components.json")
+CROPS_JSON = os.path.join(DATA_DIR, "crops.json")
 ANKI_TSV = os.path.join(DATA_DIR, "anki.tsv")
 DICTIONARY_JSONL = os.path.join(STATIC_DIR, "dictionary.jsonl")
 
@@ -156,7 +160,7 @@ _MAX_SORT_KEY: tuple[tuple[tuple[int, int, str], ...], str, int] = (((999999, 99
 _BOOK_DIR_RE = re.compile(BOOK_ID_PATTERN)
 _CH_DIR_RE = re.compile(r"^ch-(\d+)$")
 _SCAN_PDF_RE = re.compile(r"^ch-(\d+)\.pdf$")
-_NON_BOOK_DIRS = frozenset({"book-scans", "class-notes", "my-writing", "quizes"})
+_NON_BOOK_DIRS = frozenset({"book-scans", "class-notes", "crops", "quizes"})
 
 
 def infer_known_book(chapter: int) -> str | None:
@@ -209,15 +213,14 @@ def _scan_scans_dir_refs(scans_dir: str) -> set[ChapterRef]:
     return refs
 
 
-def _scan_chapter_tree_refs(base_dir: str, exclude_names: set[str] | None = None) -> set[ChapterRef]:
+def _scan_chapter_tree_refs(base_dir: str) -> set[ChapterRef]:
     """Discovers ChapterRefs from <base_dir>/<book>/ch-<n>/ directories."""
     root = Path(base_dir)
     if not root.exists():
         return set()
-    excluded = exclude_names or set()
     refs: set[ChapterRef] = set()
     for book_dir in root.iterdir():
-        if not book_dir.is_dir() or book_dir.name in excluded or not _BOOK_DIR_RE.fullmatch(book_dir.name):
+        if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
             continue
         for child in book_dir.iterdir():
             m_ch = _CH_DIR_RE.match(child.name) if child.is_dir() else None
@@ -246,20 +249,35 @@ def _scan_vocab_file_refs(vocab_path: str) -> set[ChapterRef]:
     return refs
 
 
+def _scan_crops_json_refs(crops_json_path: str) -> set[ChapterRef]:
+    """Extracts unique ChapterRefs present in data/crops.json."""
+    refs: set[ChapterRef] = set()
+    for key in load_crops_manifest(crops_json_path):
+        try:
+            refs.add(ChapterRef.parse(key))
+        except ValueError:
+            continue
+    return refs
+
+
 def discover_chapter_refs(
     *,
     scans_dir: str | None = None,
     notes_dir: str | None = None,
-    writing_dir: str | None = None,
+    crops_dir: str | None = None,
     vocab_path: str | None = None,
+    crops_json_path: str | None = None,
 ) -> list[ChapterRef]:
-    """Discovers sorted unique (book, chapter) references across local media dirs and vocabulary.json."""
+    """Discovers sorted unique (book, chapter) references across media dirs, crops.json, and vocabulary.json."""
     refs: set[ChapterRef] = set()
     refs |= _scan_scans_dir_refs(scans_dir if scans_dir is not None else BOOK_SCANS_DIR)
-    notes_root = notes_dir if notes_dir is not None else CLASS_NOTES_DIR
-    refs |= _scan_chapter_tree_refs(notes_root, exclude_names={"my-writing"})
-    refs |= _scan_chapter_tree_refs(writing_dir if writing_dir is not None else MY_WRITING_DIR)
+    refs |= _scan_chapter_tree_refs(notes_dir if notes_dir is not None else CLASS_NOTES_DIR)
+    refs |= _scan_chapter_tree_refs(crops_dir if crops_dir is not None else CROPS_DIR)
     refs |= _scan_vocab_file_refs(vocab_path if vocab_path is not None else VOCABULARY_JSON)
+    any_override = any(arg is not None for arg in (scans_dir, notes_dir, crops_dir, vocab_path))
+    effective_crops_json = crops_json_path if crops_json_path is not None else (None if any_override else CROPS_JSON)
+    if effective_crops_json is not None:
+        refs |= _scan_crops_json_refs(effective_crops_json)
     return sorted(refs)
 
 
@@ -318,22 +336,24 @@ def resolve_cli_chapter_ref(
     *,
     scans_dir: str | None = None,
     notes_dir: str | None = None,
-    writing_dir: str | None = None,
+    crops_dir: str | None = None,
     vocab_path: str | None = None,
+    crops_json_path: str | None = None,
 ) -> ChapterRef:
     """Resolves a CLI --chapter/--book pair against discovered workspace references."""
     known = discover_chapter_refs(
         scans_dir=scans_dir,
         notes_dir=notes_dir,
-        writing_dir=writing_dir,
+        crops_dir=crops_dir,
         vocab_path=vocab_path,
+        crops_json_path=crops_json_path,
     )
     return resolve_chapter_ref(chapter, book=book, known_refs=known)
 
 
 def format_logical_jpg_path(ref: ChapterRef, char_key: str) -> str:
     """Returns a portable POSIX relative path for a chapter handwriting crop."""
-    return f"class-notes/my-writing/{ref.book}/ch-{ref.chapter}/{char_key}.jpg"
+    return f"crops/{ref.book}/ch-{ref.chapter}/{char_key}.jpg"
 
 
 def resolve_book_scan_path(ref: ChapterRef, base_dir: str | None = None) -> Path:
@@ -348,9 +368,9 @@ def resolve_class_notes_dir(ref: ChapterRef, base_dir: str | None = None) -> Pat
     return root / ref.book / f"ch-{ref.chapter}"
 
 
-def resolve_writing_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
-    """Resolves my-writing directory (<base_dir>/<book>/ch-<n>)."""
-    root = Path(base_dir if base_dir is not None else MY_WRITING_DIR)
+def resolve_crops_dir(ref: ChapterRef, base_dir: str | None = None) -> Path:
+    """Resolves crops directory (<base_dir>/<book>/ch-<n>)."""
+    root = Path(base_dir if base_dir is not None else CROPS_DIR)
     return root / ref.book / f"ch-{ref.chapter}"
 
 
@@ -601,6 +621,29 @@ def save_vocabulary(
     if auto_export_anki:
         anki_out = str(target_path.parent / "anki.tsv") if path else None
         export_anki_tsv(sorted_items, output_path=anki_out)
+
+
+def load_crops_manifest(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
+    """Loads unified handwriting crop manifest from data/crops.json keyed by '<book>:<chapter>'."""
+    target = Path(path if path is not None else CROPS_JSON)
+    if not target.exists():
+        return {}
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k): v for k, v in data.items() if isinstance(v, dict)}
+
+
+def save_crops_manifest(manifest: dict[str, dict[str, Any]], path: str | Path | None = None) -> None:
+    """Sorts chapters in data/crops.json by ChapterRef and writes canonical JSON."""
+    target = Path(path if path is not None else CROPS_JSON)
+    normalized = {ChapterRef.parse(k).key: v for k, v in manifest.items()}
+    sorted_manifest = {k: normalized[k] for k in sorted(normalized, key=ChapterRef.parse)}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(sorted_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def save_components(

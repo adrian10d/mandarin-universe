@@ -10,11 +10,11 @@ Canonical task definitions and dependencies for the Mandarin NTNU ingestion and 
 
 ## Track B — Handwriting Cropper (`handwriting-crop` -> `handwriting-cropper`)
 * **`TASK_B1_CLASS_NOTES_DEPOSIT`:** Class note worksheet PDF(s) deposited in `class-notes/{BOOK}/ch-{N}/`.
-* **`TASK_B2_HANDWRITING_GRID_EXTRACTION`:** Inspect handwritten `16x9` grids sequentially per PDF, transcribe 0-based `row`/`col` + 1-based `page` JSON (`words.json`), run `./venv/bin/python -m src.extract_handwriting` to render 380px JPGs, update `manifest.json`, and emit `contact_sheet.png`.
+* **`TASK_B2_HANDWRITING_GRID_EXTRACTION`:** Inspect handwritten `16x9` grids sequentially per PDF, transcribe 0-based `row`/`col` + 1-based `page` JSON (`words.json`), run `./venv/bin/python -m src.extract_handwriting` to render 380px JPGs, update `data/crops.json`, and emit `contact_sheet.png`.
 * **`TASK_B3` (Contact-Sheet QA):** Visually inspect `contact_sheet.png` to confirm zero clipped strokes or shifted labels; escalate to `Model: "pro"` on dense/ambiguous sheets.
 
 ## Track C — Local Reconciliation & Anki TSV Export (`notion-sync` -> `notion-syncer`)
-* **`TASK_C1_VOCAB_HANDWRITING_RECONCILIATION`:** Match crops in `manifest.json` against `data/vocabulary.json` by `(book, chapter)`, populate `jpg_path` and `timestamp` (`YYYY-MM-DD`), auto-export 4-column `data/anki.tsv` (deduplicated Hanzi + numbered Pinyin + hierarchical `Book_{book}::Chapter_{NN}` / date tags), and generate Notion batch JSONs via `./venv/bin/python -m src.reconcile_and_batch --book {BOOK} --chapter {N}`.
+* **`TASK_C1_VOCAB_HANDWRITING_RECONCILIATION`:** Match crops in `data/crops.json` against `data/vocabulary.json` by `(book, chapter)`, populate `jpg_path` and `timestamp` (`YYYY-MM-DD`), auto-export 4-column `data/anki.tsv` (deduplicated Hanzi + numbered Pinyin + hierarchical `Book_{book}::Chapter_{NN}` / date tags), and generate Notion batch JSONs via `./venv/bin/python -m src.reconcile_and_batch --book {BOOK} --chapter {N}`.
 * **`TASK_C2_ANKI_TSV_EXPORT`:** Standalone `./venv/bin/python -m src.sync_vocabulary_and_anki` re-sort of JSON stores and `data/anki.tsv` regeneration when vocabulary edits occur without new PDFs.
 
 ## Track D — Notion Cloud Sync & Audit (`notion-sync` -> `notion-syncer`)

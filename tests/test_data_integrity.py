@@ -19,8 +19,9 @@ from src.models import (
 )
 from src.shared import (
     COMPONENTS_JSON,
+    CROPS_DIR,
+    CROPS_JSON,
     DICTIONARY_JSONL,
-    MY_WRITING_DIR,
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
@@ -149,16 +150,23 @@ def test_status_and_manifests_pydantic_integrity() -> None:
     assert len(report.summary.notion_synced_chapters) >= 9
     assert all(isinstance(ref, ChapterRef) for ref in report.summary.notion_synced_chapters)
 
-    manifest_adapter = TypeAdapter(dict[str, ManifestEntry])
+    manifest_adapter = TypeAdapter(dict[str, dict[str, ManifestEntry]])
     sample_manifest = manifest_adapter.validate_python(
-        {"好": {"source_pdf": "Note.pdf", "date": "2026-09-09", "page": 1, "row": 1}}
+        {"1-1:1": {"好": {"source_pdf": "Note.pdf", "date": "2026-09-09", "page": 1, "row": 1}}}
     )
-    assert sample_manifest["好"].source_pdf == "Note.pdf"
-    my_writing = Path(MY_WRITING_DIR)
-    if my_writing.exists():
-        for mpath in sorted(my_writing.rglob("manifest.json")):
-            manifest = manifest_adapter.validate_json(mpath.read_text(encoding="utf-8"))
-            assert len(manifest) >= 1
+    assert sample_manifest["1-1:1"]["好"].source_pdf == "Note.pdf"
+
+    crops_json_path = Path(CROPS_JSON)
+    assert crops_json_path.is_file(), "Missing unified data/crops.json"
+    unified_manifest = manifest_adapter.validate_json(crops_json_path.read_text(encoding="utf-8"))
+    assert len(unified_manifest) >= 5
+    for key, entries in unified_manifest.items():
+        assert ChapterRef.parse(key).key == key
+        assert len(entries) >= 1
+
+    crops_dir = Path(CROPS_DIR)
+    if crops_dir.exists():
+        assert list(crops_dir.rglob("manifest.json")) == []
 
 
 def test_pydantic_strict_rejection_of_extra_fields_and_wrong_types() -> None:

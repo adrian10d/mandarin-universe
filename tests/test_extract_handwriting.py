@@ -217,9 +217,10 @@ def test_process_pdf_multipage_subcrops_clamping_and_cli(tmp_path: Path, monkeyp
     pdf_path = tmp_path / "Note Nov 15, 2026 10_00_00.pdf"
     p1_img.save(pdf_path, save_all=True, append_images=[p2_img], resolution=150.0)
 
-    out_dir = tmp_path / "crops"
-    out_dir.mkdir()
-    (out_dir / "manifest.json").write_text("{corrupt", encoding="utf-8")
+    out_dir = tmp_path / "crops" / "1-2" / "ch-10"
+    out_dir.mkdir(parents=True)
+    crops_manifest_path = tmp_path / "crops.json"
+    crops_manifest_path.write_text("{corrupt", encoding="utf-8")
 
     words_file = tmp_path / "words.json"
     words_spec = [
@@ -244,6 +245,8 @@ def test_process_pdf_multipage_subcrops_clamping_and_cli(tmp_path: Path, monkeyp
             str(words_file),
             "--out-dir",
             str(out_dir),
+            "--manifest",
+            str(crops_manifest_path),
         ],
     )
     extract_handwriting.main()
@@ -288,13 +291,25 @@ def test_process_pdf_multipage_subcrops_clamping_and_cli(tmp_path: Path, monkeyp
         assert len(top_dark) > 0
         assert abs(float(top_dark.mean()) - compute_inner_inset(380)) <= 3.0
 
-    # Verify manifest entries validate against strict ManifestEntry model.
-    manifest_data = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    # Verify manifest entries validate against strict ManifestEntry model under unified data/crops.json schema.
+    manifest_root = json.loads(crops_manifest_path.read_text(encoding="utf-8"))
+    assert list(manifest_root.keys()) == ["1-2:10"]
+    manifest_data = manifest_root["1-2:10"]
     assert "臺南" in manifest_data
     assert manifest_data["臺南"]["row"] == 2
     assert manifest_data["上課"]["page"] == 2
     for val in manifest_data.values():
         ManifestEntry.model_validate(val)
+
+    _assert_process_pdf_error_bounds(pdf_path, out_dir, tmp_path, crops_manifest_path)
+
+
+def _assert_process_pdf_error_bounds(pdf_path: Path, out_dir: Path, tmp_path: Path, crops_manifest_path: Path) -> None:
+    # Rejects write_manifest=True when chapter ref cannot be inferred and no --chapter is supplied.
+    with pytest.raises(ValueError, match="Cannot infer '<book>:<chapter>'"):
+        extract_handwriting.process_pdf(
+            str(pdf_path), [["錯", 1]], str(tmp_path / "flat_out"), manifest_path=crops_manifest_path
+        )
 
     # Error bounds: invalid page and invalid row.
     with pytest.raises(ValueError, match="out of range"):

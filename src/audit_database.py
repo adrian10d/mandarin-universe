@@ -15,8 +15,8 @@ from src.models import BOOK_ID_PATTERN, ChapterRef, validate_book_chapter_bounds
 from src.shared import (
     CHAR_ALIASES,
     COMPONENTS_JSON,
+    CROPS_DIR,
     DERIVATIVE_CATEGORIES,
-    MY_WRITING_DIR,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     discover_chapter_refs,
@@ -610,7 +610,7 @@ def main() -> None:
     """CLI entry point for Notion database integrity auditing."""
     parser = argparse.ArgumentParser(description="Audit Notion Mandarin Vocabulary Database")
     parser.add_argument("rows_json_file", help="Path to unfiltered rows JSON file from notion-query-data-sources")
-    parser.add_argument("--handwriting-dir", default=MY_WRITING_DIR, help="Path to local handwriting crops directory")
+    parser.add_argument("--handwriting-dir", default=CROPS_DIR, help="Path to local handwriting crops directory")
     parser.add_argument(
         "--allow-missing-handwriting", action="store_true", help="Do not fail if cards lack handwriting"
     )

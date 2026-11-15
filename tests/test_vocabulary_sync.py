@@ -191,7 +191,7 @@ def test_property_merge_duplicate_entries_order_invariant(ch1: int, ch2: int, en
         "part_of_speech": "Vi",
         "stroke_url": "https://s1",
         "timestamp": "2026-09-01",
-        "jpg_path": f"class-notes/my-writing/1-1/ch-{ch1}/坐.jpg",
+        "jpg_path": f"crops/1-1/ch-{ch1}/坐.jpg",
         "components": ["人"],
     }
     e2 = {
@@ -203,7 +203,7 @@ def test_property_merge_duplicate_entries_order_invariant(ch1: int, ch2: int, en
         "part_of_speech": "V",
         "stroke_url": "https://s2",
         "timestamp": "2026-11-01",
-        "jpg_path": f"class-notes/my-writing/1-2/ch-{ch2}/坐.jpg",
+        "jpg_path": f"crops/1-2/ch-{ch2}/坐.jpg",
         "components": ["土"],
     }
     m_forward = merge_duplicate_entries([e1, e2])
@@ -222,8 +222,8 @@ def test_shared_helpers_and_save_roundtrip(tmp_path: Path, monkeypatch: pytest.M
     assert os.environ.get("TEST_MANDARIN_KEY") == "hello_world"
     load_dotenv(str(tmp_path / "nonexistent.env"))
 
-    assert format_logical_jpg_path(ChapterRef(book="1-1", chapter=3), "好") == "class-notes/my-writing/1-1/ch-3/好.jpg"
-    assert format_logical_jpg_path(ChapterRef(book="2-1", chapter=3), "新") == "class-notes/my-writing/2-1/ch-3/新.jpg"
+    assert format_logical_jpg_path(ChapterRef(book="1-1", chapter=3), "好") == "crops/1-1/ch-3/好.jpg"
+    assert format_logical_jpg_path(ChapterRef(book="2-1", chapter=3), "新") == "crops/2-1/ch-3/新.jpg"
     assert resolve_media_path("") == ""
     assert resolve_media_path(str(env_file)) == str(env_file)
     assert resolve_media_path("data/vocabulary.json").endswith("data/vocabulary.json")
@@ -407,7 +407,8 @@ def test_extract_book_vocab_functions_and_cli(
 def _setup_synthetic_media_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     book_scans = tmp_path / "book-scans"
     class_notes = tmp_path / "class-notes"
-    my_writing = class_notes / "my-writing"
+    crops_dir = tmp_path / "crops"
+    crops_json_file = tmp_path / "crops.json"
     (book_scans / "1-1").mkdir(parents=True)
     (book_scans / "1-2").mkdir(parents=True)
     (book_scans / "1-1" / "ch-1.pdf").write_bytes(b"pdf1")
@@ -417,20 +418,21 @@ def _setup_synthetic_media_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     ch1_notes.mkdir(parents=True)
     (ch1_notes / "Note1.pdf").write_bytes(b"note1")
 
-    ch1_writing = my_writing / "1-1" / "ch-1"
-    ch1_writing.mkdir(parents=True)
+    ch1_crops = crops_dir / "1-1" / "ch-1"
+    ch1_crops.mkdir(parents=True)
     vocab, _, _ = _load_data()
     ch1_manifest: dict[str, dict[str, Any]] = {}
     for item in vocab:
         if item.get("chapter") == 1 and item.get("jpg_path"):
             ch_name = clean_character_name(str(item["character"]))
-            (ch1_writing / f"{ch_name}.jpg").write_bytes(b"jpg")
+            (ch1_crops / f"{ch_name}.jpg").write_bytes(b"jpg")
             ch1_manifest[ch_name] = {"source_pdf": "Note1.pdf", "date": "2026-09-09", "page": 1, "row": 1}
-    (ch1_writing / "manifest.json").write_text(json.dumps(ch1_manifest), encoding="utf-8")
+    crops_json_file.write_text(json.dumps({"1-1:1": ch1_manifest}), encoding="utf-8")
 
     monkeypatch.setattr(check_status, "BOOK_SCANS_DIR", str(book_scans))
     monkeypatch.setattr(check_status, "CLASS_NOTES_DIR", str(class_notes))
-    monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(my_writing))
+    monkeypatch.setattr(check_status, "CROPS_DIR", str(crops_dir))
+    monkeypatch.setattr(check_status, "CROPS_JSON", str(crops_json_file))
 
 
 def test_check_status_synthetic_next_actions() -> None:
@@ -470,7 +472,7 @@ def test_check_status_report_and_cli(
 ) -> None:
     monkeypatch.setattr(check_status, "BOOK_SCANS_DIR", str(tmp_path / "no_scans"))
     monkeypatch.setattr(check_status, "CLASS_NOTES_DIR", str(tmp_path / "no_notes"))
-    monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(tmp_path / "no_writing"))
+    monkeypatch.setattr(check_status, "CROPS_DIR", str(tmp_path / "no_crops"))
     no_media_report = check_status.generate_status_report()
     assert check_status.verify_check_mode(no_media_report) is True
 
@@ -583,14 +585,13 @@ def test_check_status_sync_readme_matrix_states(tmp_path: Path, monkeypatch: pyt
     assert "⏳ (2/5 dates)" in readme_out
 
 
-def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_reconcile_and_batch_helpers() -> None:
     assert reconcile_and_batch.parse_pos('["N", "V"]') == ["N", "V"]
     assert reconcile_and_batch.parse_pos("N / V") == ["N", "V"]
     assert reconcile_and_batch.parse_pos(["N", "V"]) == ["N", "V"]
     assert reconcile_and_batch.parse_pos(None) == []
 
     uid = "3e9ce150ad8780a9830f000b635afc70"
-    uid2 = "402ce150ad8780a1bd15f371ad9a974a"
     dashed = "3e9ce150-ad87-80a9-830f-000b635afc70"
     dashed2 = "402ce150-ad87-80a1-bd15-f371ad9a974a"
     assert reconcile_and_batch.format_dashed_uuid(f"https://notion.so/{uid}?v=1") == dashed
@@ -657,14 +658,20 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
     )
     assert no_op_calls == []
 
+
+def test_reconcile_and_batch_workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    uid = "3e9ce150ad8780a9830f000b635afc70"
+    uid2 = "402ce150ad8780a1bd15f371ad9a974a"
+    dashed = "3e9ce150-ad87-80a9-830f-000b635afc70"
     v_path = tmp_path / "vocabulary.json"
     c_path = tmp_path / "components.json"
-    hw_dir = tmp_path / "my-writing"
+    hw_dir = tmp_path / "crops"
+    crops_json_path = tmp_path / "crops.json"
     ch_hw = hw_dir / "1-1" / "ch-1"
     ch_hw.mkdir(parents=True)
     (ch_hw / "好.jpg").write_bytes(b"fake_jpg")
-    (ch_hw / "manifest.json").write_text(
-        json.dumps({"好": {"source_pdf": "Note.pdf", "date": "2026-09-09", "page": 1, "row": 1}}),
+    crops_json_path.write_text(
+        json.dumps({"1-1:1": {"好": {"source_pdf": "Note.pdf", "date": "2026-09-09", "page": 1, "row": 1}}}),
         encoding="utf-8",
     )
     v_path.write_text(
@@ -733,6 +740,7 @@ def test_reconcile_and_batch_helpers_and_workflow(tmp_path: Path, monkeypatch: p
         master_list_path=str(v_path),
         handwriting_dir=str(hw_dir),
         chapter=1,
+        crops_json_path=str(crops_json_path),
         output_prefix=str(tmp_path / "out"),
         existing_db_path=str(db_path),
         sync_master=True,

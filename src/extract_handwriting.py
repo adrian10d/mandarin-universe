@@ -15,9 +15,18 @@ import numpy as np
 import pypdfium2 as pdfium
 from PIL import Image
 
-from src.models import ManifestEntry, WorksheetCropSpec
+from src.models import ChapterRef, ManifestEntry, WorksheetCropSpec
 from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
-from src.shared import WORKSHEET_BOX_HEIGHT_PX, WORKSHEET_PAD_PX, clean_character_name
+from src.shared import (
+    CROPS_JSON,
+    WORKSHEET_BOX_HEIGHT_PX,
+    WORKSHEET_PAD_PX,
+    clean_character_name,
+    load_crops_manifest,
+    parse_chapter_ref_from_path,
+    resolve_chapter_ref,
+    save_crops_manifest,
+)
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -410,16 +419,29 @@ def _rasterize_pdf_page(pdf_path: str, page: int, dpi: int = DEFAULT_RENDER_DPI)
     return rendered
 
 
-def _load_manifest(manifest_path: Path) -> dict[str, Any]:
-    """Loads existing manifest.json if present and valid."""
-    if not manifest_path.exists():
-        return {}
-    try:
-        data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    else:
-        return data if isinstance(data, dict) else {}
+def _resolve_manifest_ref(out_dir: str, chapter: int | str | ChapterRef | None, book: str | None) -> ChapterRef:
+    """Resolves target ChapterRef from explicit args or <book>/ch-<n> in out_dir."""
+    if chapter is not None:
+        return resolve_chapter_ref(chapter, book=book)
+    parsed = parse_chapter_ref_from_path(out_dir)
+    if parsed is not None:
+        return parsed
+    msg = "Cannot infer '<book>:<chapter>' from out_dir; pass --chapter/--book or --no-manifest."
+    raise ValueError(msg)
+
+
+def _update_crops_manifest(
+    manifest_target: Path,
+    target_ref: ChapterRef,
+    new_entries: dict[str, dict[str, Any]],
+) -> None:
+    """Merges chapter crop entries into unified data/crops.json under '<book>:<chapter>'."""
+    manifest = load_crops_manifest(manifest_target)
+    ch_entries = manifest.get(target_ref.key, {})
+    ch_entries.update(new_entries)
+    manifest[target_ref.key] = ch_entries
+    save_crops_manifest(manifest, manifest_target)
+    print(f"  [+] Manifest updated ({target_ref.key}): {manifest_target}")
 
 
 def _extract_page_crops(
@@ -472,18 +494,20 @@ def process_pdf(
     date_str: str | None = None,
     *,
     write_manifest: bool = True,
+    manifest_path: str | Path | None = None,
+    chapter: int | str | ChapterRef | None = None,
+    book: str | None = None,
     page: int = 1,
     render_contact_sheet: bool = True,
 ) -> None:
     """Rasterizes referenced PDF pages, auto-detects 16x9 template squares, and crops boxes."""
+    target_ref = _resolve_manifest_ref(out_dir, chapter, book) if write_manifest else None
     resolved_date = date_str if date_str is not None else extract_date_from_filename(Path(pdf_path).name)
     specs_by_page: dict[int, list[WorksheetCropSpec]] = defaultdict(list)
     for page_num, spec in parse_words_spec(words, default_page=page):
         specs_by_page[page_num].append(spec)
 
-    manifest_path = Path(out_dir) / "manifest.json"
-    manifest = _load_manifest(manifest_path)
-
+    new_entries: dict[str, dict[str, Any]] = {}
     for page_num in sorted(specs_by_page):
         page_entries = _extract_page_crops(
             pdf_path,
@@ -493,12 +517,11 @@ def process_pdf(
             target_height,
             resolved_date,
         )
-        manifest.update(page_entries)
+        new_entries.update(page_entries)
 
-    if write_manifest:
-        manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"  [+] Manifest updated: {manifest_path}")
+    if write_manifest and target_ref is not None:
+        manifest_target = Path(manifest_path) if manifest_path is not None else Path(CROPS_JSON)
+        _update_crops_manifest(manifest_target, target_ref, new_entries)
 
     out_dir_path = Path(out_dir)
     if render_contact_sheet and discover_crop_files(out_dir_path):
@@ -519,7 +542,10 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=380, help="Target height for crops (default: 380)")
     parser.add_argument("--date", default=None, help="Explicit date (YYYY-MM-DD) if not parsed from filename")
     parser.add_argument("--page", type=int, default=1, help="Default 1-indexed PDF page number (default: 1)")
-    parser.add_argument("--no-manifest", action="store_true", help="Do not write/update manifest.json")
+    parser.add_argument("--manifest", default=None, help="Unified crops manifest JSON (default: data/crops.json)")
+    parser.add_argument("--book", default=None, help="Book ID when not inferred from --out-dir")
+    parser.add_argument("--chapter", default=None, help="Chapter ('<book>:<ch>' or N) when not inferred from --out-dir")
+    parser.add_argument("--no-manifest", action="store_true", help="Do not write/update data/crops.json")
     parser.add_argument(
         "--no-contact-sheet",
         action="store_true",
@@ -535,6 +561,9 @@ def main() -> None:
         args.height,
         args.date,
         write_manifest=not args.no_manifest,
+        manifest_path=args.manifest,
+        chapter=args.chapter,
+        book=args.book,
         page=args.page,
         render_contact_sheet=not args.no_contact_sheet,
     )

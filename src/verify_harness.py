@@ -28,7 +28,8 @@ from src.render_contact_sheet import discover_crop_files, render_chapter_contact
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
-    MY_WRITING_DIR,
+    CROPS_DIR,
+    CROPS_JSON,
     STATUS_JSON_PATH,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
@@ -36,7 +37,7 @@ from src.shared import (
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
     resolve_cli_chapter_ref,
-    resolve_writing_dir,
+    resolve_crops_dir,
 )
 
 ALLOWED_REPRODUCER_BINS = frozenset({"pytest", "ruff", "mypy", "vulture", "python", "python3"})
@@ -233,20 +234,34 @@ def verify_golden_oracle(
     return {"ok": len(errors) == 0, "graduated_chapters": graduated, "errors": errors}
 
 
-def _audit_manifest_and_crops(chapter_dir: Path, crop_paths: list[Path]) -> list[str]:
-    errors: list[str] = []
-    manifest_path = chapter_dir / "manifest.json"
-    if not manifest_path.is_file():
-        return [f"Missing manifest.json in {chapter_dir}"]
-
+def _load_chapter_manifest_entries(
+    target_ref: ChapterRef,
+    crops_json_path: Path,
+) -> tuple[dict[str, Any] | None, list[str]]:
+    if not crops_json_path.is_file():
+        return None, [f"Missing {crops_json_path.name} ({crops_json_path})"]
     try:
-        manifest_raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        all_manifests = json.loads(crops_json_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return [f"Invalid JSON in {manifest_path}: {exc}"]
+        return None, [f"Invalid JSON in {crops_json_path}: {exc}"]
+    if not isinstance(all_manifests, dict):
+        return None, [f"{crops_json_path.name} must be a JSON object"]
+    chapter_raw = all_manifests.get(target_ref.key)
+    if not isinstance(chapter_raw, dict):
+        return None, [f"Missing entries for '{target_ref.key}' in {crops_json_path.name}"]
+    return chapter_raw, []
 
-    if not isinstance(manifest_raw, dict):
-        return [f"manifest.json must be a JSON object in {chapter_dir}"]
 
+def _audit_manifest_and_crops(
+    target_ref: ChapterRef,
+    crops_json_path: Path,
+    crop_paths: list[Path],
+) -> list[str]:
+    manifest_raw, load_errors = _load_chapter_manifest_entries(target_ref, crops_json_path)
+    if manifest_raw is None:
+        return load_errors
+
+    errors: list[str] = []
     manifest_files: set[str] = set()
     for key, val in manifest_raw.items():
         try:
@@ -258,7 +273,7 @@ def _audit_manifest_and_crops(chapter_dir: Path, crop_paths: list[Path]) -> list
 
     for crop_path in crop_paths:
         if crop_path.name not in manifest_files and crop_path.stem not in manifest_raw:
-            errors.append(f"Crop missing from manifest.json: {crop_path.name}")
+            errors.append(f"Crop missing from {crops_json_path.name} ({target_ref.key}): {crop_path.name}")
         with Image.open(crop_path) as img:
             if img.height != DEFAULT_TARGET_HEIGHT:
                 errors.append(
@@ -274,7 +289,12 @@ def _resolve_audit_target(
 ) -> ChapterRef:
     """Resolves target ChapterRef for run_pre_notion_audit, honoring path context when overridden."""
     if handwriting_dir is None:
-        return resolve_cli_chapter_ref(chapter, book=book, writing_dir=MY_WRITING_DIR)
+        return resolve_cli_chapter_ref(
+            chapter,
+            book=book,
+            crops_dir=CROPS_DIR,
+            crops_json_path=CROPS_JSON,
+        )
     if isinstance(chapter, ChapterRef):
         return resolve_chapter_ref(chapter, book=book)
     if book is not None or ":" in str(chapter):
@@ -290,6 +310,7 @@ def run_pre_notion_audit(
     *,
     book: str | None = None,
     handwriting_dir: str | Path | None = None,
+    crops_json: str | Path | None = None,
     verify_golden: bool = True,
     generate_contact_sheet: bool = True,
     run_golden_pytest: bool = True,
@@ -304,15 +325,14 @@ def run_pre_notion_audit(
         errors.extend(golden_res["errors"])
 
     chapter_dir = (
-        Path(handwriting_dir)
-        if handwriting_dir is not None
-        else resolve_writing_dir(target_ref, base_dir=MY_WRITING_DIR)
+        Path(handwriting_dir) if handwriting_dir is not None else resolve_crops_dir(target_ref, base_dir=CROPS_DIR)
     )
+    crops_json_path = Path(crops_json) if crops_json is not None else Path(CROPS_JSON)
     crop_paths = discover_crop_files(chapter_dir)
     if not crop_paths:
         errors.append(f"No handwriting crops found in {chapter_dir}")
     else:
-        errors.extend(_audit_manifest_and_crops(chapter_dir, crop_paths))
+        errors.extend(_audit_manifest_and_crops(target_ref, crops_json_path, crop_paths))
 
     contact_sheet = chapter_dir / "contact_sheet.png"
     if not contact_sheet.is_file() and crop_paths and generate_contact_sheet:
@@ -388,6 +408,9 @@ def main() -> None:
     parser.add_argument("--book", default=None, help="Book ID (e.g. '1-2', '2-1'); required when chapter is ambiguous")
     parser.add_argument("--chapter", default=None, help="Run pre-Notion QA audit for chapter N or '<book>:<chapter>'")
     parser.add_argument("--handwriting-dir", default=None, help="Override handwriting directory for --chapter audit")
+    parser.add_argument(
+        "--crops-manifest", default=None, help="Override crops manifest JSON (default: data/crops.json)"
+    )
     parser.add_argument("--skip-golden", action="store_true", help="Skip Chapters 1-9 golden oracle check")
     parser.add_argument("--skip-golden-pytest", action="store_true", help="Skip nested pytest run on golden oracle")
     parser.add_argument("--validate-verdict", default=None, help="Path to BreakerVerdict JSON file")
@@ -415,6 +438,7 @@ def main() -> None:
             args.chapter,
             book=args.book,
             handwriting_dir=args.handwriting_dir,
+            crops_json=args.crops_manifest,
             verify_golden=not args.skip_golden,
             run_golden_pytest=not args.skip_golden_pytest,
         )

@@ -5,7 +5,7 @@ description: Generates 100% vector Mandarin handwriting quiz practice sheets und
 
 # Mandarin Quiz Practice Sheet Generator (`quiz-prep`, Track F)
 
-**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `class-notes/my-writing/{BOOK}/ch-{N}/`
+**Inputs:** Classroom whiteboard photo or explicit word list, `data/vocabulary.json`, `data/static/dictionary.jsonl`, `crops/{BOOK}/ch-{N}/`
 **Outputs:** `--out "quizes/chapter {N} quiz {M}.pdf"` (or any path under `quizes/`), plus temporary `scratch/quiz_spec.json`
 **Scripts:** `src/lookup_quiz_words.py`, `src/generate_quiz_pdf.py` | **Subagent (`TASK_F2`):** `.agents/agents/quiz-hook-drafter.md`
 

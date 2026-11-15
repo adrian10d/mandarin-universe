@@ -5,7 +5,7 @@ description: Inspects Mandarin NTNU ingestion pipeline status, checks chapter re
 
 # Pipeline Status & Orchestration (`pipeline-status`)
 
-**Inputs:** `book-scans/`, `class-notes/`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
+**Inputs:** `book-scans/`, `class-notes/`, `crops/`, `data/crops.json`, `data/vocabulary.json`, `data/anki.tsv`, `ingestion_status.json`
 **Outputs:** `ingestion_status.json`, synced root `README.md` dashboard & badges
 **Script:** `./venv/bin/python -m src.check_status` (add `--check` for read-only CI validation)
 
@@ -19,7 +19,7 @@ Always run `./venv/bin/python -m src.check_status` first before routing chapter 
 * `--check` — Read-only schema & synced-chapter validation (required for CI / unmounted media).
 * `--mark-notion-synced {BOOK}:{N}` (or `--book {BOOK} --mark-notion-synced {N}`) — Record completed Notion sync + audit in `ingestion_status.json` (`summary.notion_synced_chapters`).
 
-*(All volumes live under `<root>/{BOOK}/ch-{N}` — e.g. `book-scans/1-2/ch-10.pdf`, `class-notes/1-2/ch-10/`, `class-notes/my-writing/1-2/ch-10/` — and `--book` or `<book>:<ch>` is required whenever a chapter number appears in multiple books.)*
+*(All volumes live under `<root>/{BOOK}/ch-{N}` — e.g. `book-scans/1-2/ch-10.pdf`, `class-notes/1-2/ch-10/`, `crops/1-2/ch-10/` — and `--book` or `<book>:<ch>` is required whenever a chapter number appears in multiple books.)*
 
 ---
 
@@ -41,7 +41,7 @@ Quiz Photo/List (Track F1) ─▶ Hook Draft (F2) ─▶ HTML Edit (F3) ─▶ V
 
 1. `INPUTS_READY_PENDING_EXTRACTION` — Raw scan/notes PDFs exist, awaiting `TASK_A2` or `TASK_B2`.
 2. `BOOK_SCAN_FIRST_PENDING_HANDWRITING` — `data/vocabulary.json` extracted (`TASK_A2` done); awaiting class notes (`TASK_B1`).
-3. `HANDWRITING_FIRST_PENDING_BOOK_SCAN` — Crops + `manifest.json` normalized (`TASK_B2` done); awaiting textbook scan (`TASK_A1`).
+3. `HANDWRITING_FIRST_PENDING_BOOK_SCAN` — Crops + `data/crops.json` normalized (`TASK_B2` done); awaiting textbook scan (`TASK_A1`).
 4. `READY_FOR_RECONCILIATION` — Both inputs present; awaiting `TASK_C1` date sync and `data/anki.tsv` export.
 5. `PARTIALLY_INGESTED_AWAITING_MORE_NOTES` — Partial crops reconciled; awaiting remaining class sessions.
 6. `READY_FOR_SYNC` — All chapter items reconciled and exported (`TASK_C1` + `TASK_C2` done); awaiting `TASK_D1`–`TASK_D3`.

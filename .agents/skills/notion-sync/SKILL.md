@@ -1,11 +1,11 @@
 ---
 name: notion-sync
-description: Reconciles textbook vocabulary with handwriting crops (data/vocabulary.json + manifest.json), syncs learning dates, auto-exports the 4-column Anki TSV (data/anki.tsv via src/reconcile_and_batch.py or src/sync_vocabulary_and_anki.py), seeds Notion pages bottom-up in 10-item upload batches, audits Notion database integrity (src/audit_database.py), and updates the Notion Status Dashboard & root README.md. Use when reconciling dates, exporting Anki flashcards, syncing Notion cards/images, or auditing Notion.
+description: Reconciles textbook vocabulary with handwriting crops (data/vocabulary.json + data/crops.json), syncs learning dates, auto-exports the 4-column Anki TSV (data/anki.tsv via src/reconcile_and_batch.py or src/sync_vocabulary_and_anki.py), seeds Notion pages bottom-up in 10-item upload batches, audits Notion database integrity (src/audit_database.py), and updates the Notion Status Dashboard & root README.md. Use when reconciling dates, exporting Anki flashcards, syncing Notion cards/images, or auditing Notion.
 ---
 
 # Reconciliation, `data/anki.tsv` Export & Notion Cloud Sync (`notion-sync`, Tracks C & D)
 
-**Inputs:** `data/vocabulary.json`, `data/components.json`, `class-notes/my-writing/{BOOK}/ch-{N}/manifest.json`
+**Inputs:** `data/vocabulary.json`, `data/components.json`, `data/crops.json`
 **Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv` (`Book_{book}::Chapter_{NN}` tags), live Notion pages + attachments, updated `Pipeline Status` DB + Status Dashboard, updated `ingestion_status.json` + root `README.md`
 **Scripts:** `src/reconcile_and_batch.py`, `src/sync_vocabulary_and_anki.py`, `src/verify_harness.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, `src/check_status.py` | **Schema & IDs:** [`references/notion_schema.md`](references/notion_schema.md)
 
@@ -21,7 +21,7 @@ Read [`references/notion_schema.md`](references/notion_schema.md) first for all 
    ```bash
    ./venv/bin/python -m src.reconcile_and_batch --book {BOOK} --chapter {N} --existing-db scratch/existing_db.json
    ```
-   This matches `manifest.json` dates/crops for `(book, chapter)` -> `data/vocabulary.json`, sorts JSON stores, auto-exports `data/anki.tsv` (`4 columns: hanzi, pinyin, english, tags` with `Book_{book}::Chapter_{NN}` hierarchical tags), and emits `scratch/upload_payload_mcp_create_tier3.json`, `..._tier2.json`, `..._tier1.json`, `..._mcp_update_existing.json`, and `..._handwriting_batches.json` (10 items/batch).
+   This matches `data/crops.json` dates/crops for `(book, chapter)` -> `data/vocabulary.json`, sorts JSON stores, auto-exports `data/anki.tsv` (`4 columns: hanzi, pinyin, english, tags` with `Book_{book}::Chapter_{NN}` hierarchical tags), and emits `scratch/upload_payload_mcp_create_tier3.json`, `..._tier2.json`, `..._tier1.json`, `..._mcp_update_existing.json`, and `..._handwriting_batches.json` (10 items/batch).
    *(Standalone Anki/vocab re-sort without Notion batching: `./venv/bin/python -m src.sync_vocabulary_and_anki`, `TASK_C2`.)*
 
 ---
@@ -40,7 +40,7 @@ Execute `notion-create-pages` synchronously (`"allow_async": false`) strictly bo
 Iterate sequentially over each batch slice (`BATCH_SIZE = 10`) in `scratch/upload_payload_handwriting_batches.json`:
 1. Call `notion-create-attachment` (or upload-ticket creation) for each batch item and write a ticket array to `scratch/batch{K}_tickets.json`:
    ```json
-   [{"char": "字", "pinyin": "zì", "page_id": "<dashed-uuid>", "file_path": "class-notes/my-writing/1-2/ch-10/字.jpg", "file_upload_id": "<upload-uuid>", "upload_url": "https://...", "upload_headers": {}}]
+   [{"char": "字", "pinyin": "zì", "page_id": "<dashed-uuid>", "file_path": "crops/1-2/ch-10/字.jpg", "file_upload_id": "<upload-uuid>", "upload_url": "https://...", "upload_headers": {}}]
    ```
    *(Omit `page_id` only if passing `--created-pages` below; `upload_batch.py` sets `"already_uploaded": true` per ticket as it uploads.)*
 2. Stream local JPEGs to Notion CDN:

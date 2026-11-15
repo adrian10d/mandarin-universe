@@ -49,6 +49,7 @@ Mandarin NTNU/
 ├── data/
 │   ├── vocabulary.json        # Sorted syllabus vocabulary & phrases
 │   ├── components.json        # Unlearned building blocks (Radicals, Components, Characters)
+│   ├── crops.json             # Unified handwriting crop manifest keyed by <book>:<chapter>
 │   ├── anki.tsv               # Auto-generated 4-column Anki flashcard export
 │   └── static/dictionary.jsonl# Offline MakeMeAHanzi stroke-count & etymology lookup
 ├── ingestion_status.json      # Machine-readable pipeline state & synced-chapters snapshot
@@ -62,7 +63,7 @@ Mandarin NTNU/
 └── .github/                   # CI workflow, PR template, and Issue templates
 ```
 
-*(Media directories `book-scans/`, `class-notes/`, `class-notes/my-writing/`, and `quizes/` organize volumes uniformly as `<book>/ch-<N>` locally/under `MANDARIN_MEDIA_DIR` and are `.gitignore`d.)*
+*(Media directories `book-scans/`, `class-notes/`, `crops/`, and `quizes/` organize volumes uniformly as `<book>/ch-<N>` locally/under `MANDARIN_MEDIA_DIR` and are 100% `.gitignore`d.)*
 
 ---
 
@@ -79,7 +80,7 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 ./venv/bin/python -m src.sync_vocabulary_and_anki
 
 # Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
-./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "class-notes/my-writing/1-2/ch-10"
+./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "crops/1-2/ch-10"
 
 # Reconcile chapter timestamps & build deterministic Notion batch payloads
 ./venv/bin/python -m src.reconcile_and_batch --book 1-2 --chapter 10

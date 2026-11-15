@@ -11,15 +11,15 @@
     "1-2:9"
   ],
   "chapter_vocabulary_sha256": {
-    "1-1:chapter_1": "84e2ad5b036ffc334a2ab56ed6d4fcabbf11a38d0839642e24f33ba0e117f475",
-    "1-1:chapter_2": "93e9d3f638cd1cbc014fb86b0747654f0730e0e99a5d160f4b852f612f6e7b64",
-    "1-1:chapter_3": "23b77cb68927afbf2a3d4814bbfa399476037dd00fe0cb341fddd349214281a7",
-    "1-1:chapter_4": "e461af253c13f8bc6a3d51aec9c7dda5e86d462dfe1e1dd9f48318eed02904c2",
-    "1-1:chapter_5": "aa572dccb5d457bc933bfef65901e26b7f158df19adeee69086af8b5c9973782",
-    "1-2:chapter_6": "d6491d459e3000c02eaee6495dad467b993b0231ffb8fb0a180f25c44c37fc30",
-    "1-2:chapter_7": "cb15d3f8364b59f88d605c66457d15171c61baace066accfb286d15e61a5272d",
-    "1-2:chapter_8": "6862d61e723a48ac32882b5aea3860f8a6377125fdda892861a6bc9a78443c6a",
-    "1-2:chapter_9": "ebb07e46c8b551e5358c930ee339f308822da16c8151ab0f4be353605cee5b05"
+    "1-1:chapter_1": "47f4104fffa6ffe5283ad32d8ff16c32a85492300a8c370749e263c44c9ca3f9",
+    "1-1:chapter_2": "90f7a375f7058ca8b305d7db78512628535f2476bc4ee68cc005c8deeae53523",
+    "1-1:chapter_3": "88d300634a7ef33b584c5e34579de4d14d9efeef3e16ee418d4bd4ccc42c82a3",
+    "1-1:chapter_4": "d59b8ab0c5aad2973d067f8cd16c22c546ae5fd57ad19055dd976f1a7d70613c",
+    "1-1:chapter_5": "4d911b13853919c8f32877a4aab0d14ad6701b65e62c070abc50094e67aa068c",
+    "1-2:chapter_6": "118d99a0ae6dc969e5c11f0010794accab9e88041befc97b2630980bf7b255cd",
+    "1-2:chapter_7": "30aadc8c2071989fde298c5ee3cae4d4d119d52791ae93a3bc01caaffb624c69",
+    "1-2:chapter_8": "e30f354e52d1ec100413b3aaf5ef7a4a386ab64601221895b068cec0ffe68a74",
+    "1-2:chapter_9": "f72ce358e35e5f7662ab3606498ffd53b64a69bacad11f3893706a48efca64a7"
   },
   "chapter_vocabulary_counts": {
     "1-1:chapter_1": 42,

@@ -127,7 +127,7 @@ class ComponentEntry(BaseModel):
 
 
 class ManifestEntry(BaseModel):
-    """Handwriting crop manifest entry stored in class-notes/my-writing/<book>/ch-<n>/manifest.json."""
+    """Handwriting crop manifest entry stored under '<book>:<chapter>' in data/crops.json."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 

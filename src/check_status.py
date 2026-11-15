@@ -17,7 +17,8 @@ from src.shared import (
     BOOK_SCANS_DIR,
     CLASS_NOTES_DIR,
     COMPONENTS_JSON,
-    MY_WRITING_DIR,
+    CROPS_DIR,
+    CROPS_JSON,
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
@@ -26,10 +27,11 @@ from src.shared import (
     discover_chapter_refs,
     entry_chapter_ref,
     infer_known_book,
+    load_crops_manifest,
     resolve_book_scan_path,
     resolve_chapter_ref,
     resolve_class_notes_dir,
-    resolve_writing_dir,
+    resolve_crops_dir,
 )
 
 README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
@@ -40,12 +42,13 @@ _ANKI_HIERARCHICAL_TAG_RE = re.compile(r"^Book_([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*):
 
 
 def discover_chapters() -> list[ChapterRef]:
-    """Discovers all composite (book, chapter) refs in scans, class notes, crops, or vocabulary.json."""
+    """Discovers all composite (book, chapter) refs in scans, class notes, crops, or JSON stores."""
     return discover_chapter_refs(
         scans_dir=BOOK_SCANS_DIR,
         notes_dir=CLASS_NOTES_DIR,
-        writing_dir=MY_WRITING_DIR,
+        crops_dir=CROPS_DIR,
         vocab_path=VOCABULARY_JSON,
+        crops_json_path=CROPS_JSON,
     )
 
 
@@ -129,28 +132,28 @@ def load_anki_info() -> tuple[set[ChapterRef], set[str]]:
     return tagged_refs, chars
 
 
-def _inspect_writing_dir(ch_writing_dir: Path, note_files: list[str]) -> tuple[list[str], bool, list[str]]:
-    """Inspects a chapter handwriting directory for crops, manifest, and unprocessed PDFs."""
+def _inspect_writing_dir(
+    ref: ChapterRef,
+    ch_writing_dir: Path,
+    note_files: list[str],
+    crops_manifest: dict[str, Any] | None = None,
+) -> tuple[list[str], bool, list[str]]:
+    """Inspects a chapter crops directory and data/crops.json slice for unprocessed note PDFs."""
     writing_files: list[str] = []
-    has_manifest = False
-    manifest_data: dict[str, Any] = {}
     if ch_writing_dir.exists():
         writing_files = sorted(
             f for f in os.listdir(ch_writing_dir) if f.endswith(".jpg") and not f.startswith(("page_", "test_"))
         )
-        manifest_path = ch_writing_dir / "manifest.json"
-        has_manifest = manifest_path.exists()
-        if has_manifest:
-            try:
-                manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                manifest_data = {}
+
+    manifest_source = crops_manifest if crops_manifest is not None else load_crops_manifest(CROPS_JSON)
+    manifest_data = manifest_source.get(ref.key, {})
+    has_manifest = isinstance(manifest_data, dict) and bool(manifest_data)
 
     unprocessed_pdfs: list[str] = []
     if note_files:
         if not writing_files:
             unprocessed_pdfs = list(note_files)
-        elif has_manifest and manifest_data:
+        elif has_manifest:
             manifest_sources = [
                 str(v.get("source_pdf", ""))
                 for v in manifest_data.values()
@@ -161,17 +164,17 @@ def _inspect_writing_dir(ch_writing_dir: Path, note_files: list[str]) -> tuple[l
 
 
 def has_chapter_contact_sheet(ref: int | ChapterRef, *, book: str | None = None) -> bool:
-    """Returns True if contact_sheet.png exists in the resolved chapter writing directory."""
+    """Returns True if contact_sheet.png exists in the resolved chapter crops directory."""
     target = resolve_chapter_ref(ref, book=book)
-    return (resolve_writing_dir(target, base_dir=MY_WRITING_DIR) / "contact_sheet.png").is_file()
+    return (resolve_crops_dir(target, base_dir=CROPS_DIR) / "contact_sheet.png").is_file()
 
 
 def _media_display_paths(ref: ChapterRef) -> tuple[str, str, str]:
-    """Returns portable display strings (scan_pdf, notes_dir, writing_dir) for a ChapterRef."""
+    """Returns portable display strings (scan_pdf, notes_dir, crops_dir) for a ChapterRef."""
     return (
         f"book-scans/{ref.book}/ch-{ref.chapter}.pdf",
         f"class-notes/{ref.book}/ch-{ref.chapter}/",
-        f"class-notes/my-writing/{ref.book}/ch-{ref.chapter}/",
+        f"crops/{ref.book}/ch-{ref.chapter}/",
     )
 
 
@@ -319,6 +322,7 @@ def inspect_chapter(
     prev_chapters: dict[str, Any] | None = None,
     synced_chapters: set[ChapterRef] | None = None,
     mark_notion_synced: ChapterRef | None = None,
+    crops_manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluates all 7 pipeline tasks and overall lifecycle state for a (book, chapter) ref."""
     prev_chapters = prev_chapters or {}
@@ -334,8 +338,10 @@ def inspect_chapter(
     note_files = sorted(f for f in os.listdir(ch_notes_dir) if f.endswith(".pdf")) if ch_notes_dir.exists() else []
     has_class_notes = len(note_files) > 0
 
-    ch_writing_dir = resolve_writing_dir(ref, base_dir=MY_WRITING_DIR)
-    writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(ch_writing_dir, note_files)
+    ch_writing_dir = resolve_crops_dir(ref, base_dir=CROPS_DIR)
+    writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(
+        ref, ch_writing_dir, note_files, crops_manifest
+    )
     has_contact_sheet = has_chapter_contact_sheet(ref)
     has_writing_crops = len(writing_files) > 0
     all_deposited_pdfs_cropped = has_writing_crops and not unprocessed_pdfs
@@ -482,6 +488,7 @@ def generate_status_report(
     synced_chapters = _resolve_synced_chapters(prev_status, mark_ref)
     prev_chapters = prev_status.get("chapters", {})
     master_list = load_master_list()
+    crops_manifest = load_crops_manifest(CROPS_JSON)
     anki_refs, anki_chars = load_anki_info()
 
     derivatives = [it for it in master_list if it.get("chapter") is None]
@@ -495,6 +502,7 @@ def generate_status_report(
             prev_chapters=prev_chapters,
             synced_chapters=synced_chapters,
             mark_notion_synced=mark_ref,
+            crops_manifest=crops_manifest,
         )
 
     return {

@@ -13,7 +13,7 @@ from src.models import ChapterRef
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
-    MY_WRITING_DIR,
+    CROPS_DIR,
     STATUS_JSON_PATH,
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
@@ -68,9 +68,9 @@ def _load_notion_live_counts() -> tuple[int, int, int, int]:
     return 755, 343, 412, 332
 
 
-def _collect_writing_crops(writing_dir: str) -> list[Path]:
-    """Walks my-writing recursively to collect genuine handwriting crop jpgs across all books."""
-    root = Path(writing_dir)
+def _collect_writing_crops(crops_dir: str) -> list[Path]:
+    """Walks crops directory recursively to collect genuine handwriting crop jpgs across all books."""
+    root = Path(crops_dir)
     if not root.exists():
         return []
     crops: list[Path] = []
@@ -98,7 +98,7 @@ def collect_metrics() -> dict[str, Any]:
     derivatives_master = len(comp_data)
     total_master = syllabus_master + derivatives_master
 
-    crops = _collect_writing_crops(MY_WRITING_DIR)
+    crops = _collect_writing_crops(CROPS_DIR)
     total_crops = len(crops)
     unique_crop_chars = len({c.stem for c in crops})
 

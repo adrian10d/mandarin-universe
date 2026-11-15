@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from src.generate_quiz_pdf import resolve_cjk_ttf
 from src.models import ChapterRef
 from src.shared import (
-    MY_WRITING_DIR,
+    CROPS_DIR,
     VOCABULARY_JSON,
     WORKSHEET_BOX_HEIGHT_PX,
     WORKSHEET_PAD_PX,
@@ -22,7 +22,7 @@ from src.shared import (
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
     resolve_cli_chapter_ref,
-    resolve_writing_dir,
+    resolve_crops_dir,
 )
 
 TILE_PAD = 14
@@ -221,10 +221,10 @@ def render_chapter_contact_sheet(
         inferred_ref = resolve_cli_chapter_ref(
             chapter,
             book=book,
-            writing_dir=MY_WRITING_DIR,
+            crops_dir=CROPS_DIR,
             vocab_path=str(vocab_file),
         )
-        chapter_dir = resolve_writing_dir(inferred_ref, base_dir=MY_WRITING_DIR)
+        chapter_dir = resolve_crops_dir(inferred_ref, base_dir=CROPS_DIR)
 
     out_path = Path(output_path) if output_path is not None else chapter_dir / "contact_sheet.png"
     if out_path.suffix.lower() != ".png":

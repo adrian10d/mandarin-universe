@@ -23,7 +23,7 @@ def _make_synthetic_chapter(
     chars: list[tuple[str, int, int]] | None = None,
 ) -> tuple[Path, Path]:
     book = "1-1" if chapter <= 5 else "1-2"
-    chapter_dir = tmp_path / "class-notes" / "my-writing" / book / f"ch-{chapter}"
+    chapter_dir = tmp_path / "crops" / book / f"ch-{chapter}"
     chapter_dir.mkdir(parents=True, exist_ok=True)
     specs = chars or [("學", 295, 380), ("甜點", 550, 380), ("我_1", 295, 380)]
     manifest: dict[str, Any] = {}
@@ -38,7 +38,10 @@ def _make_synthetic_chapter(
         }
     (chapter_dir / "page_1.jpg").write_bytes(b"ignored")
     (chapter_dir / "test_scratch.jpg").write_bytes(b"ignored")
-    (chapter_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "crops.json").write_text(
+        json.dumps({f"{book}:{chapter}": manifest}, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
     vocab_path = tmp_path / "vocabulary.json"
     vocab_path.write_text(
@@ -321,6 +324,8 @@ def test_pre_notion_audit_and_cli_schemas(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     chapter_dir, _ = _make_synthetic_chapter(tmp_path, chapter=8)
+    crops_json = tmp_path / "crops.json"
+    monkeypatch.setattr(verify_harness, "CROPS_JSON", str(crops_json))
     audit_res = verify_harness.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
     assert audit_res["ok"] is True
     assert audit_res["crop_count"] == 3
@@ -331,7 +336,7 @@ def test_pre_notion_audit_and_cli_schemas(
     bad_audit = verify_harness.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
     assert bad_audit["ok"] is False
     assert any("height 300px != expected 380px" in err for err in bad_audit["errors"])
-    assert any("missing from manifest.json" in err for err in bad_audit["errors"])
+    assert any("missing from crops.json" in err for err in bad_audit["errors"])
 
     (chapter_dir / "bad_height.jpg").unlink()
     monkeypatch.setattr(sys, "argv", ["verify_harness", "--print-breaker-schema"])
@@ -418,10 +423,10 @@ def test_verify_cli_fail_paths(
 
 
 def test_check_status_has_contact_sheet_and_workflow_syntax(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    writing_root = tmp_path / "class-notes" / "my-writing"
-    ch_dir = writing_root / "1-2" / "ch-8"
+    crops_root = tmp_path / "crops"
+    ch_dir = crops_root / "1-2" / "ch-8"
     ch_dir.mkdir(parents=True)
-    monkeypatch.setattr(check_status, "MY_WRITING_DIR", str(writing_root))
+    monkeypatch.setattr(check_status, "CROPS_DIR", str(crops_root))
     assert check_status.has_chapter_contact_sheet(8) is False
 
     (ch_dir / "contact_sheet.png").write_bytes(b"png")
