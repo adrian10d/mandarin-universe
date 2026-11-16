@@ -23,7 +23,8 @@ SKIP_XFAIL_NAMES = frozenset({"skip", "skipif", "skipunless", "xfail"})
 def _all_python_sources() -> list[Path]:
     src_files = sorted((ROOT / "src").glob("*.py"))
     test_files = sorted((ROOT / "tests").glob("*.py"))
-    return [*src_files, *test_files]
+    tooling_files = sorted((ROOT / "tooling").glob("*.py"))
+    return [*src_files, *test_files, *tooling_files]
 
 
 def test_zero_suppression_comments_in_src_and_tests() -> None:

@@ -121,13 +121,25 @@ def test_docs_referenced_agents_status_and_data_paths_exist() -> None:
 
 
 def test_no_stale_verification_harness_references_in_docs_or_src() -> None:
-    stale_tokens = ("verify_harness", "builder_breaker", "BreakerVerdict", "VisualAuditVerdict")
-    hits = [
-        f"{md_path.relative_to(ROOT)} -> {token}"
-        for md_path in _tracked_markdown_files()
-        for token in stale_tokens
-        if token in md_path.read_text(encoding="utf-8")
-    ]
+    stale_tokens = (
+        "verify_harness",
+        "VisualAuditVerdict",
+        "workflows/builder_breaker",
+        "workflows.builder_breaker",
+        "src.models.BreakerVerdict",
+    )
+    tooling_path_pattern = re.compile(r"\btooling/([a-zA-Z0-9_]+\.py)\b")
+    tooling_mod_pattern = re.compile(r"\bpython3?\s+-m\s+tooling\.([a-zA-Z0-9_]+)\b")
+    hits: list[str] = []
+    for md_path in _tracked_markdown_files():
+        text = md_path.read_text(encoding="utf-8")
+        hits.extend(f"{md_path.relative_to(ROOT)} -> {token}" for token in stale_tokens if token in text)
+        for match in tooling_path_pattern.findall(text):
+            assert (ROOT / "tooling" / match).is_file(), f"Broken doc reference tooling/{match} in {md_path}"
+        for mod_name in tooling_mod_pattern.findall(text):
+            assert (ROOT / "tooling" / f"{mod_name}.py").is_file(), (
+                f"Broken module reference tooling.{mod_name} in {md_path}"
+            )
     assert hits == [], f"Stale meta-QA references in tracked docs: {hits}"
     assert not (ROOT / "src" / "verify_harness.py").exists()
     assert not (ROOT / "workflows").exists()

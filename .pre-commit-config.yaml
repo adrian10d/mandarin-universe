@@ -3,22 +3,22 @@ repos:
     hooks:
       - id: ruff-check
         name: ruff check
-        entry: ./venv/bin/ruff check src tests
+        entry: ./venv/bin/ruff check src tests tooling
         language: system
         pass_filenames: false
       - id: ruff-format
         name: ruff format --check
-        entry: ./venv/bin/ruff format --check src tests
+        entry: ./venv/bin/ruff format --check src tests tooling
         language: system
         pass_filenames: false
       - id: mypy
         name: mypy
-        entry: ./venv/bin/mypy src tests
+        entry: ./venv/bin/mypy src tests tooling
         language: system
         pass_filenames: false
       - id: vulture
         name: vulture
-        entry: ./venv/bin/vulture src/ --min-confidence 60
+        entry: ./venv/bin/vulture src tooling --min-confidence 60
         language: system
         pass_filenames: false
       - id: pytest
