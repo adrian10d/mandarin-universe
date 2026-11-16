@@ -128,6 +128,46 @@ def _find_vertical_bounds(
     return best_left, best_right
 
 
+def _find_line_pair(
+    lines: list[tuple[int, int, int]],
+    min_span: int,
+    max_span: int,
+) -> tuple[tuple[int, int, int], tuple[int, int, int]] | None:
+    """Returns the first line pair whose center-to-center span falls within [min_span, max_span]."""
+    for i, line_i in enumerate(lines):
+        for line_j in lines[i + 1 :]:
+            if min_span <= (line_j[2] - line_i[2]) <= max_span:
+                return line_i, line_j
+    return None
+
+
+def _find_horizontal_bounds(h_lines: list[tuple[int, int, int]], height: int) -> tuple[int, int]:
+    """Finds (best_top, best_bot) pixel bounds from horizontal grid lines."""
+    box_range = (310, 370) if height > 450 else (205, 248)
+    if box_pair := _find_line_pair(h_lines, *box_range):
+        return max(0, box_pair[0][0] - 1), min(height, box_pair[1][1] + 2)
+
+    if combined_pair := _find_line_pair(h_lines, 270, 298):
+        return max(0, combined_pair[0][0] - 1), min(height, combined_pair[1][1] - 58)
+
+    if strip_pair := _find_line_pair(h_lines, 45, 75):
+        if strip_pair[0][2] >= height * 0.40:
+            return 0, min(height, strip_pair[0][1] + 2)
+        if strip_pair[1][2] <= height * 0.40:
+            return max(0, strip_pair[1][0] - 1), min(height, strip_pair[1][2] + 226)
+
+    single_bounds: tuple[int, int] | None = None
+    for line in h_lines:
+        if 140 <= line[2] <= int(height * 0.72):
+            single_bounds = (0, min(height, line[1] + 2))
+            break
+        if line[2] <= int(height * 0.35):
+            single_bounds = (max(0, line[0] - 1), min(height, line[2] + 226))
+            break
+
+    return single_bounds or (int(height * 0.12), int(height * 0.88))
+
+
 def trim_handwriting_crop(jpg_path: str, char_count: int) -> Image.Image:
     """Detects the black outer box borders of a handwriting crop and trims border bleed."""
     img = Image.open(jpg_path).convert("RGB")
@@ -136,13 +176,7 @@ def trim_handwriting_crop(jpg_path: str, char_count: int) -> Image.Image:
 
     row_proj = (gray < 140).astype(np.float32).mean(axis=1)
     h_lines = _group_peak_lines(np.where(row_proj > 0.45)[0])
-    best_top, best_bot = int(height * 0.12), int(height * 0.88)
-    for i, line_i in enumerate(h_lines):
-        for line_j in h_lines[i + 1 :]:
-            if 210 <= (line_j[2] - line_i[2]) <= 245:
-                best_top = max(0, line_i[0] - 1)
-                best_bot = min(height, line_j[1] + 2)
-                break
+    best_top, best_bot = _find_horizontal_bounds(h_lines, height)
 
     v_proj = (gray[best_top:best_bot, :] < 140).astype(np.float32).mean(axis=0)
     v_lines = _group_peak_lines(np.where(v_proj > 0.65)[0])
@@ -416,6 +450,40 @@ def _render_mental_hook(ax: Any, hook_str: str, ymid: float, fonts: dict[str, An
         )
 
 
+def _render_english_zone(ax: Any, eng_str: str, ymid: float, fonts: dict[str, Any]) -> None:
+    """Renders right-aligned English gloss with adaptive font sizing so long glosses fit ROW_H."""
+    if not eng_str:
+        return
+    max_eng_w = 200.0
+    max_eng_h = ROW_H - 14.0
+    latin_reg_ttf = fonts["latin_reg_ttf"]
+    chosen_lines: list[str] = []
+    chosen_lh = 30.0
+    chosen_fsize = 26 * PT_SCALE
+
+    for px_sz, lh in [(26, 30.0), (22, 25.0), (19, 21.5), (16, 18.0), (14, 15.5)]:
+        pil_e = ImageFont.truetype(latin_reg_ttf, px_sz)
+        lines = wrap_text_pil(eng_str, pil_e, max_eng_w)
+        if len(lines) * lh <= max_eng_h or px_sz == 14:
+            chosen_lines = lines
+            chosen_lh = lh
+            chosen_fsize = px_sz * PT_SCALE
+            break
+
+    start_ey = ymid - (len(chosen_lines) - 1) * chosen_lh / 2.0
+    for i_line, el in enumerate(chosen_lines):
+        ax.text(
+            LEFT_X1 - 14.0,
+            start_ey + i_line * chosen_lh,
+            el,
+            fontproperties=fonts["fp_eng"],
+            fontsize=chosen_fsize,
+            color=(0.08, 0.08, 0.08),
+            ha="right",
+            va="center",
+        )
+
+
 def _render_practice_grid(ax: Any, y0: float, y1: float, ymid: float) -> None:
     """Renders the right-side Pinyin box and 5 2x2 character practice squares."""
     border_dark = (0.15, 0.15, 0.15)
@@ -526,22 +594,7 @@ def render_continuous_sheet(rows: list[dict[str, Any]], fonts: dict[str, Any]) -
                 fonts["fp_pinyin"],
                 fonts.get("latin_bold_ttf"),
             )
-            eng_str = str(item.get("eng") or "")
-            if eng_str:
-                eng_lines = wrap_text_pil(eng_str, fonts["pil_eng"], 200.0)
-                eng_line_h = 30.0
-                start_ey = ymid - (len(eng_lines) - 1) * eng_line_h / 2.0
-                for i_line, el in enumerate(eng_lines):
-                    ax.text(
-                        LEFT_X1 - 14.0,
-                        start_ey + i_line * eng_line_h,
-                        el,
-                        fontproperties=fonts["fp_eng"],
-                        fontsize=26 * PT_SCALE,
-                        color=(0.08, 0.08, 0.08),
-                        ha="right",
-                        va="center",
-                    )
+            _render_english_zone(ax, str(item.get("eng") or ""), ymid, fonts)
 
         _render_practice_grid(ax, y0, y1, ymid)
         cur_y = y1 + ROW_GAP
@@ -690,6 +743,7 @@ def _load_font_bundle() -> dict[str, Any]:
     latin_italic_ttf = resolve_latin_ttf(bold=False, italic=True)
     return {
         "songti_ttf": songti_ttf,
+        "latin_reg_ttf": latin_reg_ttf,
         "latin_bold_ttf": latin_bold_ttf,
         "latin_italic_ttf": latin_italic_ttf,
         "fp_hanzi": font_manager.FontProperties(fname=songti_ttf),
@@ -700,7 +754,6 @@ def _load_font_bundle() -> dict[str, Any]:
         "fp_header": font_manager.FontProperties(fname=latin_bold_ttf),
         "fp_no": font_manager.FontProperties(fname=latin_reg_ttf),
         "pil_hook": ImageFont.truetype(latin_italic_ttf, 25),
-        "pil_eng": ImageFont.truetype(latin_reg_ttf, 26),
     }
 
 
