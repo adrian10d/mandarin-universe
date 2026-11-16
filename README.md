@@ -53,9 +53,9 @@ Mandarin NTNU/
 │   ├── anki.tsv               # Auto-generated 4-column Anki flashcard export
 │   └── static/dictionary.jsonl# Offline MakeMeAHanzi stroke-count & etymology lookup
 ├── ingestion_status.json      # Machine-readable pipeline state & synced-chapters snapshot
-├── src/                       # Core Python modules (pyproject.toml -> ./venv/bin/)
+├── src/                       # Core Mandarin domain pipeline modules (packaged via pyproject.toml)
+├── tooling/                   # Meta dev-QA Breaker harness & Antigravity Builder/Breaker workflow (non-packaged)
 ├── tests/                     # Pytest suite, AST gatekeeper, and doc parity checks
-├── workflows/                 # Deterministic headless Builder/Breaker verification harness
 ├── .agents/
 │   ├── rules/AGENTS.md        # Single authoritative agent orchestration & Git handbook
 │   ├── agents/                # Specialist subagent definitions
@@ -82,6 +82,9 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 # Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
 ./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "crops/1-2/ch-10"
 
+# Run pre-Notion crop, manifest, contact-sheet & golden regression QA audit
+./venv/bin/python -m src.pre_notion_audit --book 1-2 --chapter 10
+
 # Reconcile chapter timestamps & build deterministic Notion batch payloads
 ./venv/bin/python -m src.reconcile_and_batch --book 1-2 --chapter 10
 
@@ -91,9 +94,12 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 # Render a 100% vector Notability handwriting quiz PDF
 ./venv/bin/python -m src.generate_quiz_pdf --spec scratch/quiz_spec.json --out "quizes/chapter 10 quiz 1.pdf"
 
-# Run full test suite & code quality checks
+# Run full test suite & code quality checks (src, tests & tooling)
 ./venv/bin/pytest
 ./venv/bin/pre-commit run --all-files
+
+# Validate a developer Breaker verdict JSON with allowlisted reproducers (or run via Antigravity run_workflow on tooling/builder_breaker.py)
+./venv/bin/python -m tooling.breaker_harness --validate-verdict scratch/breaker_verdict.json --run-reproducers --json
 ```
 
 ---

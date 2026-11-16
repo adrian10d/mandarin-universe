@@ -1,11 +1,10 @@
-"""Verification harness for Breaker verdicts, visual crop QA, golden checks, and pre-Notion audits."""
+"""Pre-Notion curriculum QA audit verifying crop geometry, manifests, contact sheets, and golden digests."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -15,15 +14,7 @@ from PIL import Image
 from pydantic import ValidationError
 
 from src.extract_handwriting import DEFAULT_TARGET_HEIGHT
-from src.models import (
-    BreakerFinding,
-    BreakerVerdict,
-    ChapterRef,
-    IngestionStatusReport,
-    ManifestEntry,
-    VisualAuditVerdict,
-    VisualCropIssue,
-)
+from src.models import ChapterRef, IngestionStatusReport, ManifestEntry
 from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
 from src.shared import (
     ANKI_TSV,
@@ -39,114 +30,7 @@ from src.shared import (
     resolve_path_hint_chapter_ref,
 )
 
-ALLOWED_REPRODUCER_BINS = frozenset({"pytest", "ruff", "mypy", "vulture", "python", "python3"})
-FORBIDDEN_SHELL_TOKENS = ("&&", "||", ";", "|", ">", "<", "`", "$(", "\n", "\r")
 GOLDEN_ORACLE_REL = Path("tests") / "golden" / "chapters_1_to_9.sha256.json"
-
-
-def _parse_allowlisted_cmd(cmd: str) -> list[str]:
-    """Parses a reproducer command and verifies it invokes an allowlisted Python/gate binary."""
-    if any(tok in cmd for tok in FORBIDDEN_SHELL_TOKENS):
-        msg = f"Disallowed shell metacharacter in reproducer command: {cmd!r}"
-        raise ValueError(msg)
-
-    argv = shlex.split(cmd)
-    if not argv:
-        msg = "Reproducer command must not be empty."
-        raise ValueError(msg)
-
-    raw_exe = argv[0]
-    exe_name = Path(raw_exe).name
-    if exe_name not in ALLOWED_REPRODUCER_BINS:
-        msg = f"Disallowed reproducer executable {raw_exe!r}; allowed: {sorted(ALLOWED_REPRODUCER_BINS)}"
-        raise ValueError(msg)
-
-    venv_bin = Path(sys.executable).resolve().parent
-    if "/" in raw_exe or "\\" in raw_exe:
-        candidate = Path(raw_exe)
-        resolved_candidate = (Path(WORKSPACE_ROOT) / candidate).resolve() if not candidate.is_absolute() else candidate
-        if resolved_candidate != Path(sys.executable).resolve() and resolved_candidate.parent != venv_bin:
-            msg = f"Disallowed executable path outside active Python environment: {raw_exe!r}"
-            raise ValueError(msg)
-        argv[0] = str(resolved_candidate)
-    elif exe_name in {"python", "python3"}:
-        argv[0] = sys.executable
-    else:
-        sibling = venv_bin / exe_name
-        argv[0] = str(sibling) if sibling.exists() else exe_name
-    return argv
-
-
-def _run_reproducer(cmd: str, *, cwd: str | None = None) -> tuple[bool, str]:
-    """Executes an allowlisted reproducer command and returns (failed_as_claimed, summary_output)."""
-    argv = _parse_allowlisted_cmd(cmd)
-    proc = subprocess.run(
-        argv,
-        shell=False,
-        cwd=cwd or WORKSPACE_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=120,
-    )
-    output = (proc.stdout + "\n" + proc.stderr).strip()
-    snippet = output.splitlines()[-1] if output else f"exit={proc.returncode}"
-    return proc.returncode != 0, snippet
-
-
-def format_breaker_finding(finding: BreakerFinding) -> str:
-    """Formats a BreakerFinding into a concise human-readable line."""
-    loc = f"{finding.file_path}:{finding.line_number}" if finding.line_number is not None else finding.file_path
-    return f"[{finding.severity}] {loc} — {finding.description} (repro: `{finding.reproducer_cmd}`)"
-
-
-def format_visual_issue(issue: VisualCropIssue) -> str:
-    """Formats a VisualCropIssue into a concise human-readable line."""
-    return f"[#{issue.index}] {issue.character} ({issue.issue_type}): {issue.details}"
-
-
-def validate_breaker_verdict(
-    verdict_data: dict[str, Any],
-    *,
-    run_reproducers: bool = False,
-    cwd: str | None = None,
-) -> BreakerVerdict:
-    """Validates Breaker verdict JSON and optionally verifies FAIL reproducer commands deterministically."""
-    verdict = BreakerVerdict.model_validate(verdict_data)
-    if verdict.status == "PASS" or not run_reproducers:
-        return verdict
-
-    kept: list[BreakerFinding] = []
-    dismissed_logs: list[str] = []
-    for finding in verdict.findings:
-        failed, snippet = _run_reproducer(finding.reproducer_cmd, cwd=cwd)
-        if failed:
-            kept.append(finding)
-        else:
-            dismissed_logs.append(f"{format_breaker_finding(finding)} -> {snippet}")
-
-    if not kept:
-        return BreakerVerdict(
-            status="PASS",
-            summary=(
-                f"Downgraded FAIL to PASS: 0/{len(verdict.findings)} finding(s) reproduced "
-                f"({verdict.summary}; dismissed={len(dismissed_logs)})"
-            ),
-            findings=[],
-        )
-
-    return BreakerVerdict(
-        status="FAIL",
-        summary=f"Confirmed {len(kept)}/{len(verdict.findings)} finding(s): {verdict.summary}",
-        findings=kept,
-    )
-
-
-def validate_visual_audit_verdict(verdict_data: dict[str, Any]) -> VisualAuditVerdict:
-    """Validates Vision QA contact-sheet audit output against VisualAuditVerdict."""
-    verdict = VisualAuditVerdict.model_validate(verdict_data)
-    _ = [format_visual_issue(issue) for issue in verdict.issues]
-    return verdict
 
 
 def _check_golden_counts_and_anki(
@@ -305,7 +189,7 @@ def run_pre_notion_audit(
     generate_contact_sheet: bool = True,
     run_golden_pytest: bool = True,
 ) -> dict[str, Any]:
-    """Runs pre-Notion visual contact-sheet, crop manifest/height, and golden differential audits."""
+    """Runs pre-Notion contact-sheet, crop manifest/height, and golden differential audits."""
     target_ref = _resolve_audit_target(chapter, book, handwriting_dir, crops_json)
     errors: list[str] = []
     golden_ok = True
@@ -352,49 +236,11 @@ def run_pre_notion_audit(
     }
 
 
-def _handle_schema_flags(args: argparse.Namespace) -> bool:
-    if args.print_breaker_schema:
-        print(json.dumps(BreakerVerdict.model_json_schema(), indent=2))
-        return True
-    if args.print_visual_schema:
-        print(json.dumps(VisualAuditVerdict.model_json_schema(), indent=2))
-        return True
-    return False
-
-
-def _handle_verdict_validation(args: argparse.Namespace) -> int | None:
-    if args.validate_verdict:
-        raw = json.loads(Path(args.validate_verdict).read_text(encoding="utf-8"))
-        verdict = validate_breaker_verdict(raw, run_reproducers=args.run_reproducers)
-        if args.json:
-            print(verdict.model_dump_json(indent=2))
-        else:
-            print(f"BreakerVerdict [{verdict.status}]: {verdict.summary}")
-            for finding in verdict.findings:
-                print(f"  - {format_breaker_finding(finding)}")
-        return 0 if verdict.status == "PASS" else 1
-
-    if args.validate_visual_verdict:
-        raw = json.loads(Path(args.validate_visual_verdict).read_text(encoding="utf-8"))
-        visual = validate_visual_audit_verdict(raw)
-        if args.json:
-            print(visual.model_dump_json(indent=2))
-        else:
-            msg = (
-                f"VisualAuditVerdict [{visual.status}] "
-                f"(Book {visual.book} Ch {visual.chapter}, {visual.checked_count} crops): {visual.summary}"
-            )
-            print(msg)
-            for issue in visual.issues:
-                print(f"  - {format_visual_issue(issue)}")
-        return 0 if visual.status == "PASS" else 1
-
-    return None
-
-
 def main() -> None:
-    """CLI entry point for verification harness audits and Pydantic verdict checks."""
-    parser = argparse.ArgumentParser(description="Verification harness for Breaker verdicts and pre-Notion audits")
+    """CLI entry point for pre-Notion curriculum crop, manifest, and golden regression audits."""
+    parser = argparse.ArgumentParser(
+        description="Pre-Notion curriculum QA audit for handwriting crops and golden oracle"
+    )
     parser.add_argument("--book", default=None, help="Book ID (e.g. '1-2', '2-1'); required when chapter is ambiguous")
     parser.add_argument("--chapter", default=None, help="Run pre-Notion QA audit for chapter N or '<book>:<chapter>'")
     parser.add_argument("--handwriting-dir", default=None, help="Override handwriting directory for --chapter audit")
@@ -403,25 +249,11 @@ def main() -> None:
     )
     parser.add_argument("--skip-golden", action="store_true", help="Skip Chapters 1-9 golden oracle check")
     parser.add_argument("--skip-golden-pytest", action="store_true", help="Skip nested pytest run on golden oracle")
-    parser.add_argument("--validate-verdict", default=None, help="Path to BreakerVerdict JSON file")
-    parser.add_argument("--run-reproducers", action="store_true", help="Run allowlisted reproducer commands on FAIL")
-    parser.add_argument("--validate-visual-verdict", default=None, help="Path to VisualAuditVerdict JSON file")
-    parser.add_argument("--print-breaker-schema", action="store_true", help="Print BreakerVerdict JSON schema")
-    parser.add_argument("--print-visual-schema", action="store_true", help="Print VisualAuditVerdict JSON schema")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
 
-    if _handle_schema_flags(args):
-        return
-
-    exit_code = _handle_verdict_validation(args)
-    if exit_code is not None:
-        if exit_code != 0:
-            sys.exit(exit_code)
-        return
-
     if args.chapter is None:
-        parser.error("Provide --chapter, --validate-verdict, --validate-visual-verdict, or a --print-*-schema flag.")
+        parser.error("Provide --chapter <N> or '<book>:<chapter>'.")
 
     try:
         result = run_pre_notion_audit(
@@ -434,6 +266,7 @@ def main() -> None:
         )
     except ValueError as exc:
         parser.error(str(exc))
+
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

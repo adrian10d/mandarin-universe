@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from src.generate_quiz_pdf import resolve_cjk_ttf
 from src.shared import (
     CROPS_DIR,
     VOCABULARY_JSON,
@@ -19,6 +18,7 @@ from src.shared import (
     clean_character_name,
     entry_chapter_ref,
     parse_chapter_ref_from_path,
+    resolve_cjk_ttf,
     resolve_cli_chapter_ref,
     resolve_crops_dir,
     resolve_path_hint_chapter_ref,

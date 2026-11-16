@@ -29,6 +29,9 @@ dev = [
     "pre-commit>=3.8.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["src*"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"
@@ -79,6 +82,9 @@ ignore = [
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
+[tool.ruff.lint.per-file-ignores]
+"tooling/builder_breaker.py" = ["F704", "PLE1142", "F821"]
+
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "unittest.mock".msg = "Mocking is banned; test with real Pydantic models, in-memory data, or tmp_path fixtures."
 "pytest_mock".msg = "Mocking is banned; test with real Pydantic models, in-memory data, or tmp_path fixtures."
@@ -98,6 +104,10 @@ module = [
     "PIL.*",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tooling.builder_breaker"]
+disable_error_code = ["top-level-await"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -139,5 +149,4 @@ ignore_names = [
     "last_updated",
     "_validate_book_range",
     "_validate_status_findings_consistency",
-    "_validate_status_issues_consistency",
 ]

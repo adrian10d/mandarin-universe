@@ -22,6 +22,7 @@ __pycache__/
 # Temporary & Legacy Scratch Directories
 scratch/
 archive/
+.coverage
 
 # Binary Media (Stored externally in Cloud Storage / Drive)
 *.pdf
