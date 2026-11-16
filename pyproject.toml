@@ -29,6 +29,9 @@ dev = [
     "pre-commit>=3.8.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["src*"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"
@@ -138,6 +141,4 @@ ignore_names = [
     "version",
     "last_updated",
     "_validate_book_range",
-    "_validate_status_findings_consistency",
-    "_validate_status_issues_consistency",
 ]

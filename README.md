@@ -55,7 +55,6 @@ Mandarin NTNU/
 ├── ingestion_status.json      # Machine-readable pipeline state & synced-chapters snapshot
 ├── src/                       # Core Python modules (pyproject.toml -> ./venv/bin/)
 ├── tests/                     # Pytest suite, AST gatekeeper, and doc parity checks
-├── workflows/                 # Deterministic headless Builder/Breaker verification harness
 ├── .agents/
 │   ├── rules/AGENTS.md        # Single authoritative agent orchestration & Git handbook
 │   ├── agents/                # Specialist subagent definitions
@@ -81,6 +80,9 @@ Use the project virtual environment (`./venv/bin/`); install or update dev depen
 
 # Crop a class handwriting worksheet PDF at 600 DPI -> 380px JPGs + contact_sheet.png
 ./venv/bin/python -m src.extract_handwriting --pdf "<pdf>" --words-json scratch/words.json --out-dir "crops/1-2/ch-10"
+
+# Run pre-Notion crop, manifest, contact-sheet & golden regression QA audit
+./venv/bin/python -m src.pre_notion_audit --book 1-2 --chapter 10
 
 # Reconcile chapter timestamps & build deterministic Notion batch payloads
 ./venv/bin/python -m src.reconcile_and_batch --book 1-2 --chapter 10

@@ -21,4 +21,4 @@
 * **Track B (`handwriting-crop`):** `.agents/skills/handwriting-crop/SKILL.md` — 600 DPI auto `16x9` crops & QA -> `handwriting-cropper`
 * **Tracks C & D (`notion-sync`):** `.agents/skills/notion-sync/SKILL.md` — Reconciliation, `data/anki.tsv` export & Notion sync -> `notion-syncer`
 * **Track F (`quiz-prep`):** `.agents/skills/quiz-prep/SKILL.md` — Progressive-disclosure Notability vector quiz PDFs (`TASK_F2` -> `quiz-hook-drafter`)
-* **Headless Verification:** `python -m workflows.builder_breaker` — Deterministic local Builder/Breaker loop (not for Notion MCP or interactive quiz steps)
+* **Quality & Pre-Notion Gates:** Run `./venv/bin/pytest`, `./venv/bin/pre-commit run --all-files` (Ruff, strict Mypy, Vulture), and `./venv/bin/python -m src.check_status --check` locally (CI runs headless with `MANDARIN_MEDIA_DIR` unmounted); pre-Notion chapter QA runs `./venv/bin/python -m src.pre_notion_audit --book <id> --chapter <N>`. Use native subagents or `swarm` when multi-agent review is needed.

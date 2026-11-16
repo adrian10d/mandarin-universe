@@ -43,7 +43,7 @@ jobs:
           --cov=src/audit_database
           --cov=src/lookup_quiz_words
           --cov=src/render_contact_sheet
-          --cov=src/verify_harness
+          --cov=src/pre_notion_audit
           --cov=src/extract_handwriting
           --cov-branch
           --cov-fail-under=85

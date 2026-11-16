@@ -6,13 +6,11 @@ import argparse
 import html
 import json
 import os
-import tempfile
 from pathlib import Path
 from typing import Any, Literal
 
 import matplotlib as mpl
 import numpy as np
-from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 mpl.use("Agg")
@@ -20,7 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import Rectangle
 
-from src.shared import QUIZES_DIR, WORKSPACE_ROOT, resolve_media_path
+from src.shared import QUIZES_DIR, WORKSPACE_ROOT, resolve_cjk_ttf, resolve_media_path
 
 mpl.rcParams["pdf.fonttype"] = 42
 mpl.rcParams["ps.fonttype"] = 42
@@ -50,44 +48,6 @@ NUM_SQUARES = 5
 SQUARE_W = 130.0
 MAX_SINGLE_LINE_CHARS = 3
 MAX_SINGLE_LINE_SYLLABLES = 3
-
-
-def resolve_cjk_ttf() -> str:
-    """Resolves a Traditional Chinese TrueType font across macOS, Windows, and Linux."""
-    env_font = os.environ.get("MANDARIN_CJK_FONT")
-    if env_font and Path(env_font).exists():
-        return env_font
-
-    mac_ttc = "/System/Library/Fonts/Supplemental/Songti.ttc"
-    if Path(mac_ttc).exists():
-        ttf_path = os.path.join(tempfile.gettempdir(), "Songti_TC_Bold.ttf")
-        if not Path(ttf_path).exists():
-            TTFont(mac_ttc, fontNumber=1).save(ttf_path)
-        return ttf_path
-
-    candidates: list[tuple[str, int | None, str | None]] = [
-        ("C:/Windows/Fonts/msjhbd.ttc", 0, "MSJhengHei_Bold.ttf"),
-        ("C:/Windows/Fonts/mingliub.ttc", 0, "MingLiU_TC.ttf"),
-        ("C:/Windows/Fonts/kaiu.ttf", None, None),
-        ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", 0, "NotoSerifCJK_Bold.ttf"),
-        ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 0, "NotoSansCJK_Bold.ttf"),
-    ]
-    for path, font_idx, out_name in candidates:
-        if Path(path).exists():
-            if font_idx is None or out_name is None:
-                return path
-            ttf_path = os.path.join(tempfile.gettempdir(), out_name)
-            if not Path(ttf_path).exists():
-                TTFont(path, fontNumber=font_idx).save(ttf_path)
-            return ttf_path
-
-    return str(
-        font_manager.findfont(
-            font_manager.FontProperties(
-                family=["Songti TC", "PMingLiU", "Microsoft JhengHei", "Noto Serif CJK TC", "sans-serif"]
-            )
-        )
-    )
 
 
 def resolve_latin_ttf(*, bold: bool = False, italic: bool = False) -> str:

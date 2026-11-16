@@ -16,13 +16,13 @@ from src import (
     extract_book_vocab,
     generate_quiz_pdf,
     lookup_quiz_words,
+    pre_notion_audit,
     reconcile_and_batch,
     render_contact_sheet,
     shared,
     update_notion_status_page,
-    verify_harness,
 )
-from src.models import ChapterRef, VisualAuditVerdict, VocabEntry
+from src.models import ChapterRef, ChapterStatusReport, VocabEntry
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -87,16 +87,15 @@ def test_chapter_ref_ordering_parsing_and_bounds() -> None:
     with pytest.raises(ValidationError):
         VocabEntry(**_make_vocab("舊", book="1-1", chapter=6))
 
-    verdict = VisualAuditVerdict(
-        status="PASS",
+    status_report = ChapterStatusReport(
         book="2-1",
         chapter=1,
-        checked_count=1,
-        summary="clean",
+        overall_status="READY_FOR_SYNC",
+        tasks={},
     )
-    assert verdict.book == "2-1"
+    assert status_report.book == "2-1"
     with pytest.raises(ValidationError):
-        VisualAuditVerdict(status="PASS", book="1-2", chapter=1, checked_count=0, summary="bad book range")
+        ChapterStatusReport(book="1-2", chapter=1, overall_status="READY_FOR_SYNC", tasks={})
 
 
 def test_uniform_book_media_resolution_and_isolation(tmp_path: Path) -> None:
@@ -530,8 +529,8 @@ def test_audit_database_book_hygiene_and_filtered_views(tmp_path: Path, monkeypa
     assert bad_report["index_desync_missing_from_filtered_view"] is not None
 
 
-def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Quiz lookup, output PDF rendering, contact sheet resolution, and verify_harness honor composite refs."""
+def test_quiz_lookup_contact_sheet_and_pre_notion_audit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Quiz lookup, output PDF rendering, contact sheet resolution, and pre_notion_audit honor composite refs."""
     vocab_file = tmp_path / "vocabulary.json"
     comp_file = tmp_path / "components.json"
     dict_file = tmp_path / "dictionary.jsonl"
@@ -631,7 +630,7 @@ def test_quiz_lookup_contact_sheet_and_verify_harness(tmp_path: Path, monkeypatc
     monkeypatch.setattr(shared, "BOOK_SCANS_DIR", str(tmp_path / "scans"))
     monkeypatch.setattr(shared, "CLASS_NOTES_DIR", str(tmp_path / "notes"))
     with pytest.raises(ValueError, match="Ambiguous chapter 1"):
-        verify_harness.run_pre_notion_audit(1, verify_golden=False, generate_contact_sheet=False)
+        pre_notion_audit.run_pre_notion_audit(1, verify_golden=False, generate_contact_sheet=False)
 
 
 def test_notion_status_page_and_extract_book_vocab_multi_book(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

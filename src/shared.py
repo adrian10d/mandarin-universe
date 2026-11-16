@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -67,6 +68,7 @@ __all__ = [
     "remove_accents",
     "resolve_book_scan_path",
     "resolve_chapter_ref",
+    "resolve_cjk_ttf",
     "resolve_class_notes_dir",
     "resolve_cli_chapter_ref",
     "resolve_crops_dir",
@@ -712,3 +714,46 @@ def save_components(
     sorted_items = [_canonicalize_component_item(it) for it in sort_components(comp_items)]
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(json.dumps(sorted_items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+_CJK_FONT_CANDIDATES: tuple[tuple[str, int | None, str | None], ...] = (
+    ("/System/Library/Fonts/Supplemental/Songti.ttc", 1, "Songti_TC_Bold.ttf"),
+    ("C:/Windows/Fonts/msjhbd.ttc", 0, "MSJhengHei_Bold.ttf"),
+    ("C:/Windows/Fonts/mingliub.ttc", 0, "MingLiU_TC.ttf"),
+    ("C:/Windows/Fonts/kaiu.ttf", None, None),
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", 0, "NotoSerifCJK_Bold.ttf"),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 0, "NotoSansCJK_Bold.ttf"),
+)
+
+
+def _extract_ttc_font(ttc_path: str, font_idx: int, out_name: str) -> str:
+    """Extracts a single TTF face from a TrueType collection into the system temp directory."""
+    from fontTools.ttLib import TTFont
+
+    ttf_path = os.path.join(tempfile.gettempdir(), out_name)
+    if not Path(ttf_path).exists():
+        TTFont(ttc_path, fontNumber=font_idx).save(ttf_path)
+    return ttf_path
+
+
+def resolve_cjk_ttf() -> str:
+    """Resolves a Traditional Chinese TrueType font across macOS, Windows, and Linux."""
+    env_font = os.environ.get("MANDARIN_CJK_FONT")
+    if env_font and Path(env_font).exists():
+        return env_font
+
+    for path, font_idx, out_name in _CJK_FONT_CANDIDATES:
+        if Path(path).exists():
+            if font_idx is None or out_name is None:
+                return path
+            return _extract_ttc_font(path, font_idx, out_name)
+
+    from matplotlib import font_manager
+
+    return str(
+        font_manager.findfont(
+            font_manager.FontProperties(
+                family=["Songti TC", "PMingLiU", "Microsoft JhengHei", "Noto Serif CJK TC", "sans-serif"]
+            )
+        )
+    )

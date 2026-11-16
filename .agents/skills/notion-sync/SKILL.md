@@ -7,7 +7,7 @@ description: Reconciles textbook vocabulary with handwriting crops (data/vocabul
 
 **Inputs:** `data/vocabulary.json`, `data/components.json`, `data/crops.json`
 **Outputs:** Synced timestamps/`jpg_path` in `data/vocabulary.json`, regenerated `data/anki.tsv` (`Book_{book}::Chapter_{NN}` tags), live Notion pages + attachments, updated `Pipeline Status` DB + Status Dashboard, updated `ingestion_status.json` + root `README.md`
-**Scripts:** `src/reconcile_and_batch.py`, `src/sync_vocabulary_and_anki.py`, `src/verify_harness.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, `src/check_status.py` | **Schema & IDs:** [`references/notion_schema.md`](references/notion_schema.md)
+**Scripts:** `src/reconcile_and_batch.py`, `src/sync_vocabulary_and_anki.py`, `src/pre_notion_audit.py`, `src/upload_batch.py`, `src/audit_database.py`, `src/update_notion_status_page.py`, `src/check_status.py` | **Schema & IDs:** [`references/notion_schema.md`](references/notion_schema.md)
 
 Read [`references/notion_schema.md`](references/notion_schema.md) first for all Notion database/view UUIDs, Option A body format, `allow_async: false`, and batch constraints. Use `./venv/bin/python`.
 
@@ -16,7 +16,7 @@ Read [`references/notion_schema.md`](references/notion_schema.md) first for all 
 ## Step 1: Pre-Notion QA, Reconciliation & `data/anki.tsv` Export (`TASK_C1` / `TASK_C2`)
 
 1. **Snapshot Live Notion Database:** Query the unfiltered view URL (`mode: "view"`, UUID in `references/notion_schema.md`) using `notion-query-data-sources` and save rows JSON to `scratch/existing_db.json`.
-2. **Pre-Notion Visual & Regression Check:** Run `./venv/bin/python -m src.verify_harness --book {BOOK} --chapter {N}` to confirm crop geometry, manifest integrity, and Ch 1–9 golden compatibility before cloud mutations.
+2. **Pre-Notion Visual & Regression Check:** Run `./venv/bin/python -m src.pre_notion_audit --book {BOOK} --chapter {N}` to confirm crop geometry, manifest integrity, and Ch 1–9 golden compatibility before cloud mutations.
 3. **Reconcile & Build Batch Payloads (`TASK_C1`):**
    ```bash
    ./venv/bin/python -m src.reconcile_and_batch --book {BOOK} --chapter {N} --existing-db scratch/existing_db.json

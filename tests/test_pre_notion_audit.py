@@ -1,20 +1,19 @@
-"""Tests for contact-sheet visual QA, Builder/Breaker verdict schemas, and pre-Notion audit."""
+"""Tests for contact-sheet rendering, lazy CJK font lookup, golden oracle checks, and pre-Notion audits."""
 
 from __future__ import annotations
 
-import ast
 import hashlib
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 import pytest
 from PIL import Image
-from pydantic import ValidationError
 
-from src import check_status, extract_handwriting, render_contact_sheet, verify_harness
-from src.models import BreakerVerdict, VisualAuditVerdict
+from src import check_status, extract_handwriting, pre_notion_audit, render_contact_sheet, shared
 
 
 def _make_synthetic_chapter(
@@ -94,7 +93,6 @@ def test_render_contact_sheet_guides_labels_and_errors(tmp_path: Path, monkeypat
         inset = render_contact_sheet.compute_inner_inset(380)
         assert img.getpixel((ox + inset, oy + inset)) == render_contact_sheet.INNER_GUIDE_COLOR
 
-    # Contact sheet PNG never leaks into JPEG crop globs.
     assert len(render_contact_sheet.discover_crop_files(chapter_dir)) == 3
 
     with pytest.raises(ValueError, match="cols"):
@@ -111,7 +109,6 @@ def test_render_contact_sheet_guides_labels_and_errors(tmp_path: Path, monkeypat
     with pytest.raises(FileNotFoundError):
         render_contact_sheet.render_chapter_contact_sheet(input_dir=empty_dir)
 
-    # Headless fallback when FreeType font path is missing.
     monkeypatch.setattr(render_contact_sheet, "resolve_cjk_ttf", lambda: "/nonexistent/missing_font.ttf")
     fallback_sheet = render_contact_sheet.render_chapter_contact_sheet(
         input_dir=chapter_dir,
@@ -143,108 +140,41 @@ def test_render_contact_sheet_cli_and_extract_hook(
     assert hasattr(extract_handwriting, "process_pdf")
 
 
-def test_breaker_and_visual_verdict_schemas_and_reproducers() -> None:
-    with pytest.raises(ValidationError):
-        BreakerVerdict.model_validate({"status": "FAIL", "summary": "missing findings", "findings": []})
-    with pytest.raises(ValidationError):
-        BreakerVerdict.model_validate(
-            {
-                "status": "PASS",
-                "summary": "extra finding",
-                "findings": [
-                    {
-                        "severity": "LOW",
-                        "file_path": "src/a.py",
-                        "description": "bad",
-                        "reproducer_cmd": "pytest",
-                    },
-                ],
-            },
-        )
-    with pytest.raises(ValidationError):
-        VisualAuditVerdict.model_validate(
-            {"status": "FAIL", "chapter": 8, "checked_count": 1, "summary": "bad", "issues": []}
-        )
-    with pytest.raises(ValidationError):
-        VisualAuditVerdict.model_validate(
-            {
-                "status": "PASS",
-                "chapter": 8,
-                "checked_count": 1,
-                "summary": "bad",
-                "issues": [{"index": 1, "character": "學", "issue_type": "other", "details": "x"}],
-            },
-        )
+def test_resolve_cjk_ttf_branches_and_lazy_matplotlib(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    custom_ttf = tmp_path / "custom_cjk.ttf"
+    custom_ttf.write_bytes(b"ttf-bytes")
+    monkeypatch.setenv("MANDARIN_CJK_FONT", str(custom_ttf))
+    assert shared.resolve_cjk_ttf() == str(custom_ttf)
 
-    pass_verdict = verify_harness.validate_breaker_verdict({"status": "PASS", "summary": "clean", "findings": []})
-    assert pass_verdict.status == "PASS"
+    monkeypatch.setenv("MANDARIN_CJK_FONT", str(tmp_path / "missing.ttf"))
+    direct_ttf = tmp_path / "direct.ttf"
+    direct_ttf.write_bytes(b"ttf-bytes")
+    monkeypatch.setattr(shared, "_CJK_FONT_CANDIDATES", ((str(direct_ttf), None, None),))
+    assert shared.resolve_cjk_ttf() == str(direct_ttf)
 
-    false_alarm = {
-        "status": "FAIL",
-        "summary": "claimed failure",
-        "findings": [
-            {
-                "severity": "HIGH",
-                "file_path": "src/models.py",
-                "line_number": 10,
-                "description": "false positive",
-                "reproducer_cmd": 'python3 -c "print(42)"',
-            },
+    ttc_dummy = tmp_path / "dummy.ttc"
+    ttc_dummy.write_bytes(b"dummy")
+    cached_ttf = tmp_path / "cached_out.ttf"
+    cached_ttf.write_bytes(b"cached")
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(shared, "_CJK_FONT_CANDIDATES", ((str(ttc_dummy), 0, "cached_out.ttf"),))
+    assert shared.resolve_cjk_ttf() == str(cached_ttf)
+
+    monkeypatch.setattr(shared, "_CJK_FONT_CANDIDATES", ())
+    fallback_path = shared.resolve_cjk_ttf()
+    assert fallback_path.endswith((".ttf", ".ttc", ".otf"))
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, src.pre_notion_audit, src.render_contact_sheet; assert 'matplotlib' not in sys.modules",
         ],
-    }
-    downgraded = verify_harness.validate_breaker_verdict(false_alarm, run_reproducers=True)
-    assert downgraded.status == "PASS"
-    assert downgraded.findings == []
-
-    real_and_fake = {
-        "status": "FAIL",
-        "summary": "mixed findings",
-        "findings": [
-            false_alarm["findings"][0],
-            {
-                "severity": "CRITICAL",
-                "file_path": "src/verify_harness.py",
-                "description": "reproduces non-zero exit",
-                "reproducer_cmd": 'python3 -c "raise SystemExit(2)"',
-            },
-        ],
-    }
-    confirmed = verify_harness.validate_breaker_verdict(real_and_fake, run_reproducers=True)
-    assert confirmed.status == "FAIL"
-    assert len(confirmed.findings) == 1
-    assert confirmed.findings[0].severity == "CRITICAL"
-
-    for bad_cmd in ["pytest && echo pwned", "/bin/sh -c 'exit 1'", "echo nope"]:
-        with pytest.raises(ValueError, match="Disallowed"):
-            verify_harness.validate_breaker_verdict(
-                {
-                    "status": "FAIL",
-                    "summary": "unsafe",
-                    "findings": [
-                        {
-                            "severity": "CRITICAL",
-                            "file_path": "src/a.py",
-                            "description": "unsafe",
-                            "reproducer_cmd": bad_cmd,
-                        },
-                    ],
-                },
-                run_reproducers=True,
-            )
-
-    vis = verify_harness.validate_visual_audit_verdict(
-        {
-            "status": "FAIL",
-            "book": "1-2",
-            "chapter": 8,
-            "checked_count": 3,
-            "summary": "1 clipped stroke",
-            "issues": [
-                {"index": 2, "character": "學", "issue_type": "clipped_stroke", "details": "top hook touches guide"},
-            ],
-        },
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    assert len(vis.issues) == 1
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
@@ -283,7 +213,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    ok_res = verify_harness.verify_golden_oracle(
+    ok_res = pre_notion_audit.verify_golden_oracle(
         golden_path=golden_path,
         vocab_path=vocab_path,
         components_path=comps_path,
@@ -292,7 +222,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
         run_pytest=False,
     )
     assert ok_res == {"ok": True, "graduated_chapters": ["1-1:1"], "errors": []}
-    assert not verify_harness.verify_golden_oracle(golden_path=tmp_path / "missing.json", run_pytest=False)["ok"]
+    assert not pre_notion_audit.verify_golden_oracle(golden_path=tmp_path / "missing.json", run_pytest=False)["ok"]
 
     vocab_path.write_text(json.dumps([]), encoding="utf-8")
     comps_path.write_text(json.dumps([]), encoding="utf-8")
@@ -308,7 +238,7 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
         ),
         encoding="utf-8",
     )
-    mismatch_res = verify_harness.verify_golden_oracle(
+    mismatch_res = pre_notion_audit.verify_golden_oracle(
         golden_path=golden_path,
         vocab_path=vocab_path,
         components_path=comps_path,
@@ -320,109 +250,127 @@ def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     assert len(mismatch_res["errors"]) >= 4
 
 
-def test_pre_notion_audit_and_cli_schemas(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_pre_notion_audit_manifest_and_crop_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     chapter_dir, _ = _make_synthetic_chapter(tmp_path, chapter=8)
     crops_json = tmp_path / "crops.json"
-    monkeypatch.setattr(verify_harness, "CROPS_JSON", str(crops_json))
-    audit_res = verify_harness.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    monkeypatch.setattr(pre_notion_audit, "CROPS_JSON", str(crops_json))
+
+    # Missing contact sheet when generate_contact_sheet=False.
+    no_sheet_res = pre_notion_audit.run_pre_notion_audit(
+        8,
+        handwriting_dir=chapter_dir,
+        verify_golden=False,
+        generate_contact_sheet=False,
+    )
+    assert no_sheet_res["ok"] is False
+    assert any("Missing visual QA contact sheet" in err for err in no_sheet_res["errors"])
+
+    # Valid generation + clean audit.
+    audit_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
     assert audit_res["ok"] is True
     assert audit_res["crop_count"] == 3
     assert Path(audit_res["contact_sheet"]).is_file()
 
-    # Corrupt height on one crop and remove manifest entry.
+    # Corrupt contact sheet fails Image.verify().
+    (chapter_dir / "contact_sheet.png").write_bytes(b"not-a-valid-png")
+    corrupt_sheet_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert corrupt_sheet_res["ok"] is False
+    assert any("Corrupted contact_sheet.png" in err for err in corrupt_sheet_res["errors"])
+
+    # Restore valid contact sheet, then corrupt crop height and manifest entries.
+    render_contact_sheet.render_chapter_contact_sheet(8, book="1-2", input_dir=chapter_dir)
     Image.new("RGB", (200, 300)).save(chapter_dir / "bad_height.jpg", format="JPEG")
-    bad_audit = verify_harness.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    bad_audit = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
     assert bad_audit["ok"] is False
     assert any("height 300px != expected 380px" in err for err in bad_audit["errors"])
     assert any("missing from crops.json" in err for err in bad_audit["errors"])
-
     (chapter_dir / "bad_height.jpg").unlink()
-    monkeypatch.setattr(sys, "argv", ["verify_harness", "--print-breaker-schema"])
-    verify_harness.main()
-    assert "reproducer_cmd" in capsys.readouterr().out
 
-    monkeypatch.setattr(sys, "argv", ["verify_harness", "--print-visual-schema"])
-    verify_harness.main()
-    assert "checked_count" in capsys.readouterr().out
+    # Manifest loading edge cases: invalid entry, missing chapter key, non-dict JSON, invalid JSON, missing file.
+    crops_json.write_text(json.dumps({"1-2:8": {"學": {"bad": 1}}}), encoding="utf-8")
+    invalid_entry_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert invalid_entry_res["ok"] is False
+    assert any("Invalid manifest entry" in err for err in invalid_entry_res["errors"])
 
-    verdict_json = tmp_path / "verdict.json"
-    verdict_json.write_text(json.dumps({"status": "PASS", "summary": "all green", "findings": []}), encoding="utf-8")
-    monkeypatch.setattr(sys, "argv", ["verify_harness", "--validate-verdict", str(verdict_json), "--json"])
-    verify_harness.main()
-    assert '"status": "PASS"' in capsys.readouterr().out
+    crops_json.write_text(json.dumps({"1-1:1": {}}), encoding="utf-8")
+    missing_ch_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert any("Missing entries for '1-2:8'" in err for err in missing_ch_res["errors"])
+
+    crops_json.write_text(json.dumps(["not", "a", "dict"]), encoding="utf-8")
+    non_dict_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert any("must be a JSON object" in err for err in non_dict_res["errors"])
+
+    crops_json.write_text("{broken-json", encoding="utf-8")
+    bad_json_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert any("Invalid JSON" in err for err in bad_json_res["errors"])
+
+    crops_json.unlink()
+    missing_file_res = pre_notion_audit.run_pre_notion_audit(8, handwriting_dir=chapter_dir, verify_golden=False)
+    assert any("Missing crops.json" in err for err in missing_file_res["errors"])
+
+
+def test_pre_notion_audit_cli_success_and_error_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    chapter_dir, _ = _make_synthetic_chapter(tmp_path, chapter=8)
+    crops_json = tmp_path / "crops.json"
 
     monkeypatch.setattr(
         sys,
         "argv",
-        ["verify_harness", "--chapter", "8", "--handwriting-dir", str(chapter_dir), "--skip-golden"],
+        [
+            "pre_notion_audit",
+            "--chapter",
+            "8",
+            "--handwriting-dir",
+            str(chapter_dir),
+            "--crops-manifest",
+            str(crops_json),
+            "--skip-golden",
+        ],
     )
-    verify_harness.main()
+    pre_notion_audit.main()
     assert "[PASS]" in capsys.readouterr().out
 
-
-def test_verify_cli_fail_paths(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    verdict_fail_json = tmp_path / "verdict_fail.json"
-    verdict_fail_json.write_text(
-        json.dumps(
-            {
-                "status": "FAIL",
-                "summary": "repro failure",
-                "findings": [
-                    {
-                        "severity": "HIGH",
-                        "file_path": "src/verify_harness.py",
-                        "line_number": 5,
-                        "description": "non-zero exit",
-                        "reproducer_cmd": 'python3 -c "raise SystemExit(1)"',
-                    },
-                ],
-            },
-        ),
-        encoding="utf-8",
-    )
     monkeypatch.setattr(
-        sys, "argv", ["verify_harness", "--validate-verdict", str(verdict_fail_json), "--run-reproducers"]
+        sys,
+        "argv",
+        [
+            "pre_notion_audit",
+            "--chapter",
+            "8",
+            "--handwriting-dir",
+            str(chapter_dir),
+            "--crops-manifest",
+            str(crops_json),
+            "--skip-golden",
+            "--json",
+        ],
     )
-    with pytest.raises(SystemExit):
-        verify_harness.main()
-    assert "BreakerVerdict [FAIL]:" in capsys.readouterr().out
+    pre_notion_audit.main()
+    assert '"ok": true' in capsys.readouterr().out
 
-    visual_fail_json = tmp_path / "visual_fail.json"
-    visual_fail_json.write_text(
-        json.dumps(
-            {
-                "status": "FAIL",
-                "book": "1-2",
-                "chapter": 8,
-                "checked_count": 3,
-                "summary": "clipped stroke",
-                "issues": [{"index": 1, "character": "學", "issue_type": "clipped_stroke", "details": "top"}],
-            },
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(sys, "argv", ["verify_harness", "--validate-visual-verdict", str(visual_fail_json)])
+    monkeypatch.setattr(sys, "argv", ["pre_notion_audit"])
     with pytest.raises(SystemExit):
-        verify_harness.main()
-    assert "VisualAuditVerdict [FAIL]" in capsys.readouterr().out
+        pre_notion_audit.main()
+
+    monkeypatch.setattr(sys, "argv", ["pre_notion_audit", "--chapter", "bad_ref"])
+    with pytest.raises(SystemExit):
+        pre_notion_audit.main()
 
     empty_dir = tmp_path / "empty_chapter"
     empty_dir.mkdir()
     monkeypatch.setattr(
         sys,
         "argv",
-        ["verify_harness", "--chapter", "8", "--handwriting-dir", str(empty_dir), "--skip-golden", "--json"],
+        ["pre_notion_audit", "--chapter", "8", "--handwriting-dir", str(empty_dir), "--skip-golden", "--json"],
     )
     with pytest.raises(SystemExit):
-        verify_harness.main()
+        pre_notion_audit.main()
     assert '"ok": false' in capsys.readouterr().out
 
 
-def test_check_status_has_contact_sheet_and_workflow_syntax(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_check_status_has_contact_sheet_and_live_golden_oracle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     crops_root = tmp_path / "crops"
     ch_dir = crops_root / "1-2" / "ch-8"
     ch_dir.mkdir(parents=True)
@@ -432,8 +380,7 @@ def test_check_status_has_contact_sheet_and_workflow_syntax(tmp_path: Path, monk
     (ch_dir / "contact_sheet.png").write_bytes(b"png")
     assert check_status.has_chapter_contact_sheet(8) is True
 
-    wf_path = Path("workflows/builder_breaker.py")
-    wf_src = wf_path.read_text(encoding="utf-8")
-    compiled = compile(wf_src, str(wf_path), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    assert compiled is not None
-    assert "src.verify_harness" in wf_src
+    golden_res = pre_notion_audit.verify_golden_oracle(run_pytest=False)
+    assert golden_res["ok"] is True
+    assert golden_res["errors"] == []
+    assert len(golden_res["graduated_chapters"]) == 9

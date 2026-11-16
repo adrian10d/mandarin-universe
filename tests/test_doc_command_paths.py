@@ -118,3 +118,16 @@ def test_docs_referenced_agents_status_and_data_paths_exist() -> None:
             if not (ROOT / rel_ref).exists():
                 missing.append(f"{md_path.relative_to(ROOT)} -> {rel_ref}")
     assert not missing, f"Dead .agents/data/status doc references found: {missing}"
+
+
+def test_no_stale_verification_harness_references_in_docs_or_src() -> None:
+    stale_tokens = ("verify_harness", "builder_breaker", "BreakerVerdict", "VisualAuditVerdict")
+    hits = [
+        f"{md_path.relative_to(ROOT)} -> {token}"
+        for md_path in _tracked_markdown_files()
+        for token in stale_tokens
+        if token in md_path.read_text(encoding="utf-8")
+    ]
+    assert hits == [], f"Stale meta-QA references in tracked docs: {hits}"
+    assert not (ROOT / "src" / "verify_harness.py").exists()
+    assert not (ROOT / "workflows").exists()
