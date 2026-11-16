@@ -179,11 +179,26 @@ def test_resolve_cjk_ttf_branches_and_lazy_matplotlib(tmp_path: Path, monkeypatc
 
 def test_verify_golden_oracle_counts_and_mismatches(tmp_path: Path) -> None:
     vocab_path = tmp_path / "vocab.json"
-    vocab_path.write_text(json.dumps([{"book": "1-1", "chapter": 1, "character": "你"}]), encoding="utf-8")
+    vocab_path.write_text(
+        json.dumps(
+            [
+                {
+                    "book": "1-1",
+                    "chapter": 1,
+                    "character": "你",
+                    "pinyin": "nǐ",
+                    "english": "you",
+                    "category": "Vocabulary",
+                    "timestamp": "2026-09-10",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
     comps_path = tmp_path / "comps.json"
     comps_path.write_text(json.dumps([{"character": "亻"}]), encoding="utf-8")
     anki_path = tmp_path / "anki.tsv"
-    anki_bytes = b"no\tni3\tyou\tBook_1-1::Chapter_01\n"
+    anki_bytes = "你\tni3\tyou\tBook_1-1::Chapter_01\n".encode()
     anki_path.write_bytes(anki_bytes)
     status_path = tmp_path / "ingestion_status.json"
     summary_base = {

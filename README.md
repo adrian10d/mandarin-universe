@@ -3,8 +3,8 @@
 <!-- STATUS_BADGES_START -->
 [![Chapters Ingested](https://img.shields.io/badge/Chapters-9%20%2F%2010%20Ingested-blue?style=flat-square)](#curriculum-status)
 [![Active Flashcards](https://img.shields.io/badge/Anki_Deck-338%20Cards-green?style=flat-square)](data/anki.tsv)
-[![Vocabulary Master](https://img.shields.io/badge/Vocabulary-343%20Words-orange?style=flat-square)](data/vocabulary.json)
-[![Building Blocks](https://img.shields.io/badge/Building_Blocks-412%20Items-purple?style=flat-square)](data/components.json)
+[![Vocabulary Master](https://img.shields.io/badge/Vocabulary-377%20Words-orange?style=flat-square)](data/vocabulary.json)
+[![Building Blocks](https://img.shields.io/badge/Building_Blocks-430%20Items-purple?style=flat-square)](data/components.json)
 [![Notion Status Dashboard](https://img.shields.io/badge/Notion-Status_Dashboard-000000?style=flat-square&logo=notion&logoColor=white)](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
 <!-- STATUS_BADGES_END -->
 
@@ -20,7 +20,7 @@ A structured learning data pipeline that transforms NTNU *Practical Audio-Visual
 
 <!-- STATUS_DASHBOARD_START -->
 * **Active Textbook:** Practical Audio-Visual Chinese `1-2` (Chapters 6–10; Book `1-1` Ch 1–5 complete).
-* **Verified Totals:** **9 / 10** chapters fully ingested, **343** syllabus vocabulary items (`data/vocabulary.json`), **412** building-block derivatives (`data/components.json`), and **338** unique Anki flashcards (`data/anki.tsv`).
+* **Verified Totals:** **9 / 10** chapters fully ingested, **377** syllabus vocabulary items (`data/vocabulary.json`), **430** building-block derivatives (`data/components.json`), and **338** unique Anki flashcards (`data/anki.tsv`).
 * **Live Notion Knowledge Graph:** [Mandarin NTNU Status Page](https://www.notion.so/402ce150ad8780a1bd15f371ad9a974a)
 
 | Book | Chapter | Overall State | textbook-vocab (Track A): Book Scan | textbook-vocab (Track A): Vocab OCR | handwriting-crop (Track B): Notes PDF | handwriting-crop (Track B): Crops | notion-sync (Track C): Reconciled | notion-sync (Track C): Anki Export | notion-sync (Track D): Notion Sync |
@@ -34,10 +34,10 @@ A structured learning data pipeline that transforms NTNU *Practical Audio-Visual
 | 1-2 | **Chapter 7** | `FULLY_INGESTED` | ✅ | ✅ (39 words) | ✅ (3 notes) | ✅ (36 crops) | ✅ (39/39 dates) | ✅ (39 exported) | ✅ |
 | 1-2 | **Chapter 8** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (5 notes) | ✅ (35 crops) | ✅ (34/34 dates) | ✅ (34 exported) | ✅ |
 | 1-2 | **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ (30 exported) | ✅ |
-| 1-2 | **Chapter 10** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
+| 1-2 | **Chapter 10** | `BOOK_SCAN_FIRST_PENDING_HANDWRITING` | ✅ | ✅ (34 words) | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 
 > [!NOTE]
-> **Data Integrity Notes:** `data/anki.tsv` exports **338** unique Hanzi cards from **343** syllabus items because cross-chapter duplicate words are deduplicated into merged flashcards. Handwriting crop counts on disk can exceed syllabus word counts when extra practice characters/phrases from class worksheets are cropped.
+> **Data Integrity Notes:** `data/anki.tsv` exports **338** unique Hanzi cards from **377** syllabus items because cross-chapter duplicate words are deduplicated into merged flashcards. Handwriting crop counts on disk can exceed syllabus word counts when extra practice characters/phrases from class worksheets are cropped.
 <!-- STATUS_DASHBOARD_END -->
 
 ---

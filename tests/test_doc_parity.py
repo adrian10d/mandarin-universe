@@ -111,13 +111,17 @@ def test_retired_docs_absent_and_status_json_synced() -> None:
     assert "status/ledger.json" not in readme_text
     assert "status/ingestion_status.json" not in readme_text
     assert not re.search(r"components\.json\s+#\s+\d+\s+unlearned building blocks", readme_text)
-    assert re.search(
-        r"^\|\s*1-2\s*\|\s*\*\*Chapter\s+10\*\*\s*\|\s*`INPUTS_READY_PENDING_EXTRACTION`",
-        readme_text,
-        re.MULTILINE,
-    )
 
     status_data = json.loads(Path(STATUS_JSON_PATH).read_text(encoding="utf-8"))
+    for ch_data in status_data["chapters"].values():
+        ch_book = re.escape(str(ch_data["book"]))
+        ch_num = int(ch_data["chapter"])
+        ch_state = re.escape(str(ch_data["overall_status"]))
+        assert re.search(
+            rf"^\|\s*{ch_book}\s*\|\s*\*\*Chapter\s+{ch_num}\*\*\s*\|\s*`{ch_state}`",
+            readme_text,
+            re.MULTILINE,
+        )
     summary = status_data["summary"]
     assert summary["syllabus_vocabulary_items"] == len(vocab)
     assert summary["unlearned_derivatives_items"] == len(comps)

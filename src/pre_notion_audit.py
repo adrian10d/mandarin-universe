@@ -7,6 +7,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -25,12 +26,33 @@ from src.shared import (
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     entry_chapter_ref,
+    export_anki_tsv,
     resolve_cli_chapter_ref,
     resolve_crops_dir,
     resolve_path_hint_chapter_ref,
 )
 
 GOLDEN_ORACLE_REL = Path("tests") / "golden" / "chapters_1_to_9.sha256.json"
+
+
+def _check_graduated_anki_projection(
+    golden: dict[str, Any],
+    graduated_vocab: list[dict[str, Any]],
+) -> list[str]:
+    with tempfile.NamedTemporaryFile(mode="w+", encoding="utf-8", suffix=".tsv") as tmp_tsv:
+        grad_count = export_anki_tsv(graduated_vocab, output_path=tmp_tsv.name)
+        grad_bytes = Path(tmp_tsv.name).read_bytes()
+
+    errors: list[str] = []
+    expected_rows = int(golden.get("anki_tsv_row_count") or 0)
+    if grad_count != expected_rows:
+        errors.append(f"Golden Ch 1-9 Anki projection row count mismatch: expected {expected_rows}, got {grad_count}")
+    grad_sha = hashlib.sha256(grad_bytes).hexdigest()
+    if grad_sha != golden.get("anki_tsv_sha256"):
+        errors.append(
+            f"Golden Ch 1-9 Anki projection SHA-256 mismatch: expected {golden.get('anki_tsv_sha256')}, got {grad_sha}"
+        )
+    return errors
 
 
 def _check_golden_counts_and_anki(
@@ -43,31 +65,31 @@ def _check_golden_counts_and_anki(
 ) -> list[str]:
     errors: list[str] = []
     graduated = [ChapterRef.parse(ref) for ref in golden.get("graduated_chapters", [])]
+    graduated_set = set(graduated)
     expected_counts: dict[str, int] = dict(golden.get("chapter_vocabulary_counts", {}))
 
     vocab_data = json.loads(vocab_path.read_text(encoding="utf-8"))
+    graduated_vocab = [
+        item for item in vocab_data if isinstance(item, dict) and entry_chapter_ref(item) in graduated_set
+    ]
     for ref in graduated:
-        actual_cnt = sum(1 for item in vocab_data if isinstance(item, dict) and entry_chapter_ref(item) == ref)
+        actual_cnt = sum(1 for item in graduated_vocab if entry_chapter_ref(item) == ref)
         exp_cnt = expected_counts.get(ref.status_key)
         if actual_cnt != exp_cnt:
             errors.append(f"Golden {ref.key} vocab count mismatch: expected {exp_cnt}, got {actual_cnt}")
 
     comps_data = json.loads(components_path.read_text(encoding="utf-8"))
-    if len(comps_data) != golden.get("components_count"):
-        errors.append(
-            f"Golden components count mismatch: expected {golden.get('components_count')}, got {len(comps_data)}"
-        )
+    expected_comps = int(golden.get("components_count") or 0)
+    if len(comps_data) < expected_comps:
+        errors.append(f"Golden components floor regression: expected >= {expected_comps}, got {len(comps_data)}")
 
     anki_bytes = anki_path.read_bytes()
     anki_rows = [line for line in anki_bytes.decode("utf-8").splitlines() if line.strip()]
-    if len(anki_rows) != golden.get("anki_tsv_row_count"):
-        errors.append(
-            f"Golden anki.tsv row count mismatch: expected {golden.get('anki_tsv_row_count')}, got {len(anki_rows)}"
-        )
+    expected_anki_rows = int(golden.get("anki_tsv_row_count") or 0)
+    if len(anki_rows) < expected_anki_rows:
+        errors.append(f"Golden anki.tsv row floor regression: expected >= {expected_anki_rows}, got {len(anki_rows)}")
 
-    anki_sha = hashlib.sha256(anki_bytes).hexdigest()
-    if anki_sha != golden.get("anki_tsv_sha256"):
-        errors.append(f"Golden anki.tsv SHA-256 mismatch: expected {golden.get('anki_tsv_sha256')}, got {anki_sha}")
+    errors.extend(_check_graduated_anki_projection(golden, graduated_vocab))
 
     status_report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
     synced_set = set(status_report.summary.notion_synced_chapters)
