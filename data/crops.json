@@ -1052,5 +1052,127 @@
       "source_pdf": "Note Nov 13, 2026 14_23_20.pdf",
       "char_count": 1
     }
+  },
+  "1-2:10": {
+    "芒果": {
+      "file": "芒果.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "西瓜": {
+      "file": "西瓜.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "水果": {
+      "file": "水果.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "紅色": {
+      "file": "紅色.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "黃色": {
+      "file": "黃色.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "塊": {
+      "file": "塊.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 5
+    },
+    "香": {
+      "file": "香.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 6
+    },
+    "甜": {
+      "file": "甜.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 7
+    },
+    "對": {
+      "file": "對.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 8
+    },
+    "吧": {
+      "file": "吧.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 9
+    },
+    "給": {
+      "file": "給.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 10
+    },
+    "以前": {
+      "file": "以前.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 11
+    },
+    "機會": {
+      "file": "機會.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "請": {
+      "file": "請.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 1
+    },
+    "吃吃看": {
+      "file": "吃吃看.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 2
+    }
   }
 }

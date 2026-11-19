@@ -552,6 +552,14 @@
     "components": []
   },
   {
+    "character": "水",
+    "category": "Radical",
+    "pinyin": "shuǐ",
+    "english": "water radical (Kangxi 85)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B0%B4",
+    "components": []
+  },
+  {
     "character": "氏",
     "category": "Radical",
     "pinyin": "shì",
@@ -624,11 +632,27 @@
     "components": []
   },
   {
+    "character": "爫",
+    "category": "Radical",
+    "pinyin": "zhǎo",
+    "english": "claw, nail, talon radical (Kangxi 87)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%88%AB",
+    "components": []
+  },
+  {
     "character": "白",
     "category": "Radical",
     "pinyin": "bái",
     "english": "white radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%99%BD",
+    "components": []
+  },
+  {
+    "character": "瓜",
+    "category": "Radical",
+    "pinyin": "guā",
+    "english": "melon, gourd radical (Kangxi 97)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%93%9C",
     "components": []
   },
   {
@@ -661,6 +685,14 @@
     "pinyin": "mù",
     "english": "eye radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%9B%AE",
+    "components": []
+  },
+  {
+    "character": "皿",
+    "category": "Radical",
+    "pinyin": "mǐn",
+    "english": "dish, vessel radical (Kangxi 108)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%9A%BF",
     "components": []
   },
   {
@@ -744,6 +776,14 @@
     "components": []
   },
   {
+    "character": "臣",
+    "category": "Radical",
+    "pinyin": "chén",
+    "english": "minister, official radical (Kangxi 131)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%87%A3",
+    "components": []
+  },
+  {
     "character": "虫",
     "category": "Radical",
     "pinyin": "chóng",
@@ -789,6 +829,14 @@
     "pinyin": "shé",
     "english": "tongue radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%88%8C",
+    "components": []
+  },
+  {
+    "character": "色",
+    "category": "Radical",
+    "pinyin": "sè",
+    "english": "color, hue radical (Kangxi 139)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%89%B2",
     "components": []
   },
   {
@@ -1096,6 +1144,14 @@
     "pinyin": "má",
     "english": "hemp radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%BA%BB",
+    "components": []
+  },
+  {
+    "character": "黃",
+    "category": "Radical",
+    "pinyin": "huáng",
+    "english": "yellow radical (Kangxi 201)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%BB%83",
     "components": []
   },
   {
@@ -1508,6 +1564,14 @@
     "pinyin": "hài",
     "english": "12th branch component",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BA%A5",
+    "components": []
+  },
+  {
+    "character": "合",
+    "category": "Component",
+    "pinyin": "hé",
+    "english": "to combine, to join, to unite; to gather",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%90%88",
     "components": []
   },
   {
@@ -2503,6 +2567,17 @@
     ]
   },
   {
+    "character": "芒",
+    "category": "Character",
+    "pinyin": "máng",
+    "english": "blade; ray; silvergrass",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8A%92",
+    "components": [
+      "艹",
+      "亡"
+    ]
+  },
+  {
     "character": "名",
     "category": "Character",
     "pinyin": "míng",
@@ -3068,6 +3143,17 @@
       "彳",
       "幺",
       "夂"
+    ]
+  },
+  {
+    "character": "紅",
+    "category": "Character",
+    "pinyin": "hóng",
+    "english": "red, vermillion",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B4%85",
+    "components": [
+      "糹",
+      "工"
     ]
   },
   {

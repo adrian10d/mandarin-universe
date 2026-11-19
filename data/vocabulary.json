@@ -5453,11 +5453,235 @@
     "category": "Vocabulary",
     "part_of_speech": "Ptc",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%90%A7",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/吧.jpg",
     "components": [
       "口",
       "巴"
+    ]
+  },
+  {
+    "character": "對",
+    "pinyin": "duì",
+    "english": "to, toward",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Prep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%8D",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/對.jpg",
+    "components": [
+      "業",
+      "寸"
+    ]
+  },
+  {
+    "character": "給",
+    "pinyin": "gěi",
+    "english": "to give",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B5%A6",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/給.jpg",
+    "components": [
+      "糹",
+      "合"
+    ]
+  },
+  {
+    "character": "黃色",
+    "pinyin": "huángsè",
+    "english": "yellow",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%BB%83%E8%89%B2",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/黃色.jpg",
+    "components": [
+      "黃",
+      "色"
+    ]
+  },
+  {
+    "character": "紅色",
+    "pinyin": "hóngsè",
+    "english": "red",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B4%85%E8%89%B2",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/紅色.jpg",
+    "components": [
+      "紅",
+      "色"
+    ]
+  },
+  {
+    "character": "塊",
+    "pinyin": "kuài",
+    "english": "measure word for pieces of food (cakes, watermelon, meat, etc.)",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "M",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A1%8A",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/塊.jpg",
+    "components": [
+      "土",
+      "鬼"
+    ]
+  },
+  {
+    "character": "芒果",
+    "pinyin": "mángguǒ",
+    "english": "mango",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8A%92%E6%9E%9C",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/芒果.jpg",
+    "components": [
+      "芒",
+      "果"
+    ]
+  },
+  {
+    "character": "水果",
+    "pinyin": "shuǐguǒ",
+    "english": "fruit",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B0%B4%E6%9E%9C",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/水果.jpg",
+    "components": [
+      "水",
+      "果"
+    ]
+  },
+  {
+    "character": "甜",
+    "pinyin": "tián",
+    "english": "sweet",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%9C",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/甜.jpg",
+    "components": [
+      "舌",
+      "甘"
+    ]
+  },
+  {
+    "character": "香",
+    "pinyin": "xiāng",
+    "english": "delicious, pleasant-smelling",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%A6%99",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/香.jpg",
+    "components": [
+      "禾",
+      "日"
+    ]
+  },
+  {
+    "character": "西瓜",
+    "pinyin": "xīguā",
+    "english": "watermelon",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A5%BF%E7%93%9C",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/西瓜.jpg",
+    "components": [
+      "西",
+      "瓜"
+    ]
+  },
+  {
+    "character": "以前",
+    "pinyin": "yǐqián",
+    "english": "ago, before",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BB%A5%E5%89%8D",
+    "timestamp": "2026-11-18",
+    "jpg_path": "crops/1-2/ch-10/以前.jpg",
+    "components": [
+      "以",
+      "前"
+    ]
+  },
+  {
+    "character": "吃吃看",
+    "pinyin": "chīchīkàn",
+    "english": "have a taste, try it, taste it",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Phrases",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%90%83%E5%90%83%E7%9C%8B",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/吃吃看.jpg",
+    "components": [
+      "吃",
+      "看"
+    ]
+  },
+  {
+    "character": "機會",
+    "pinyin": "jīhuì",
+    "english": "opportunity",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%A9%9F%E6%9C%83",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/機會.jpg",
+    "components": [
+      "機",
+      "會"
+    ]
+  },
+  {
+    "character": "請",
+    "pinyin": "qǐng",
+    "english": "to treat (somebody to a meal, etc.)",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%AB%8B",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/請.jpg",
+    "components": [
+      "言",
+      "青"
     ]
   },
   {
@@ -5490,38 +5714,6 @@
     "components": [
       "窗",
       "戶"
-    ]
-  },
-  {
-    "character": "吃吃看",
-    "pinyin": "chīchīkàn",
-    "english": "have a taste, try it, taste it",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Phrases",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%90%83%E5%90%83%E7%9C%8B",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "吃",
-      "看"
-    ]
-  },
-  {
-    "character": "對",
-    "pinyin": "duì",
-    "english": "to, toward",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Prep",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%8D",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "業",
-      "寸"
     ]
   },
   {
@@ -5567,86 +5759,6 @@
     "timestamp": "",
     "jpg_path": "",
     "components": []
-  },
-  {
-    "character": "給",
-    "pinyin": "gěi",
-    "english": "to give",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B5%A6",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "糹",
-      "合"
-    ]
-  },
-  {
-    "character": "黃色",
-    "pinyin": "huángsè",
-    "english": "yellow",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%BB%83%E8%89%B2",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "黃",
-      "色"
-    ]
-  },
-  {
-    "character": "紅色",
-    "pinyin": "hóngsè",
-    "english": "red",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B4%85%E8%89%B2",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "紅",
-      "色"
-    ]
-  },
-  {
-    "character": "機會",
-    "pinyin": "jīhuì",
-    "english": "opportunity",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%A9%9F%E6%9C%83",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "機",
-      "會"
-    ]
-  },
-  {
-    "character": "塊",
-    "pinyin": "kuài",
-    "english": "measure word for pieces of food (cakes, watermelon, meat, etc.)",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "M",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A1%8A",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "土",
-      "鬼"
-    ]
   },
   {
     "character": "開心",
@@ -5697,22 +5809,6 @@
     ]
   },
   {
-    "character": "芒果",
-    "pinyin": "mángguǒ",
-    "english": "mango",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8A%92%E6%9E%9C",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "芒",
-      "果"
-    ]
-  },
-  {
     "character": "男",
     "pinyin": "nán",
     "english": "male",
@@ -5745,38 +5841,6 @@
     ]
   },
   {
-    "character": "請",
-    "pinyin": "qǐng",
-    "english": "to treat (somebody to a meal, etc.)",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%AB%8B",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "言",
-      "青"
-    ]
-  },
-  {
-    "character": "水果",
-    "pinyin": "shuǐguǒ",
-    "english": "fruit",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B0%B4%E6%9E%9C",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "水",
-      "果"
-    ]
-  },
-  {
     "character": "上個月",
     "pinyin": "shàng ge yuè",
     "english": "last month",
@@ -5791,22 +5855,6 @@
       "上",
       "個",
       "月"
-    ]
-  },
-  {
-    "character": "甜",
-    "pinyin": "tián",
-    "english": "sweet",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%9C",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "舌",
-      "甘"
     ]
   },
   {
@@ -5857,38 +5905,6 @@
     ]
   },
   {
-    "character": "香",
-    "pinyin": "xiāng",
-    "english": "delicious, pleasant-smelling",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%A6%99",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "禾",
-      "日"
-    ]
-  },
-  {
-    "character": "西瓜",
-    "pinyin": "xīguā",
-    "english": "watermelon",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A5%BF%E7%93%9C",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "西",
-      "瓜"
-    ]
-  },
-  {
     "character": "衣服",
     "pinyin": "yīfú",
     "english": "clothes",
@@ -5918,22 +5934,6 @@
     "components": [
       "因",
       "為"
-    ]
-  },
-  {
-    "character": "以前",
-    "pinyin": "yǐqián",
-    "english": "ago, before",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BB%A5%E5%89%8D",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "以",
-      "前"
     ]
   },
   {

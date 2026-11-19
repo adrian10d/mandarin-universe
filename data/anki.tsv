@@ -122,7 +122,7 @@
 學	xue2	to learn, to study	Book_1-1::Chapter_03
 中文	zhong1 wen2	Chinese language	Book_1-1::Chapter_03
 啊	a	sentence-final particle	Book_1-1::Chapter_03
-吧	ba	sentence-final particle for suggestion	Book_1-1::Chapter_03
+吧	ba	sentence-final particle for suggestion / approval	Book_1-1::Chapter_03 Book_1-2::Chapter_10
 菜	cai4	cuisine	Book_1-1::Chapter_03
 可以	ke3 yi3	could (possibility) / may (permission)	Book_1-1::Chapter_03 Book_1-2::Chapter_07
 越南	yue4 nan2	Vietnam	Book_1-1::Chapter_03
@@ -141,7 +141,7 @@
 幫	bang1	to help	Book_1-1::Chapter_04
 百	bai3	hundred	Book_1-1::Chapter_04
 大	da4	big, large (also Kangxi radical 37)	Book_1-1::Chapter_04
-塊	kuai4	measure word for money	Book_1-1::Chapter_04
+塊	kuai4	measure word for money / measure word for pieces of food (cakes, watermelon, meat, etc.)	Book_1-1::Chapter_04 Book_1-2::Chapter_10
 內用	nei4 yong4	to eat in (at a restaurant)	Book_1-1::Chapter_04
 外帶	wai4 dai4	takeout, to go	Book_1-1::Chapter_04
 微波	wei2 bo1	to microwave	Book_1-1::Chapter_04
@@ -336,3 +336,16 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 要是	yao4 shi4	if	Book_1-2::Chapter_09
 夜市	ye4 shi4	night market	Book_1-2::Chapter_09
 應該	ying1 gai1	should; ought to	Book_1-2::Chapter_09
+對	dui4	to, toward	Book_1-2::Chapter_10
+給	gei3	to give	Book_1-2::Chapter_10
+黃色	huang2 se4	yellow	Book_1-2::Chapter_10
+紅色	hong2 se4	red	Book_1-2::Chapter_10
+芒果	mang2 guo3	mango	Book_1-2::Chapter_10
+水果	shui3 guo3	fruit	Book_1-2::Chapter_10
+甜	tian2	sweet	Book_1-2::Chapter_10
+香	xiang1	delicious, pleasant-smelling	Book_1-2::Chapter_10
+西瓜	xi1 gua1	watermelon	Book_1-2::Chapter_10
+以前	yi3 qian2	ago, before	Book_1-2::Chapter_10
+吃吃看	chi1 chi1 kan4	have a taste, try it, taste it	Book_1-2::Chapter_10
+機會	ji1 hui4	opportunity	Book_1-2::Chapter_10
+請	qing3	to treat (somebody to a meal, etc.)	Book_1-2::Chapter_10

@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "last_updated": "2026-11-16T13:17:37.101321+00:00",
+  "last_updated": "2026-11-19T07:00:02.509963+00:00",
   "summary": {
     "total_chapters_tracked": 10,
     "chapters": [
@@ -83,9 +83,9 @@
         "chapter": 9
       }
     ],
-    "total_vocabulary_items": 807,
+    "total_vocabulary_items": 817,
     "syllabus_vocabulary_items": 377,
-    "unlearned_derivatives_items": 430,
+    "unlearned_derivatives_items": 440,
     "anki_export_present": true
   },
   "chapters": {
@@ -557,7 +557,7 @@
     "1-2:chapter_10": {
       "book": "1-2",
       "chapter": 10,
-      "overall_status": "BOOK_SCAN_FIRST_PENDING_HANDWRITING",
+      "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -570,34 +570,37 @@
           "details": "34 words in master list"
         },
         "B1_class_notes_deposit": {
-          "status": "PENDING_INPUT",
-          "count": 0,
-          "files": [],
-          "details": "No handwriting note PDFs uploaded"
+          "status": "COMPLETED",
+          "count": 2,
+          "files": [
+            "Note Nov 18, 2026 14_46_42.pdf",
+            "Note Nov 19, 2026 14_22_28.pdf"
+          ],
+          "details": "2 note PDF(s) deposited"
         },
         "B2_handwriting_grid_extraction": {
-          "status": "BLOCKED_BY_NOTES",
-          "crop_count": 0,
-          "has_manifest": false,
-          "has_contact_sheet": false,
+          "status": "COMPLETED",
+          "crop_count": 15,
+          "has_manifest": true,
+          "has_contact_sheet": true,
           "unprocessed_pdfs": [],
-          "details": "Ready for extraction from class notes"
+          "details": "15 cropped images in crops/1-2/ch-10/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "PENDING_PREREQUISITES",
-          "timestamps_populated": 0,
+          "status": "PARTIAL",
+          "timestamps_populated": 15,
           "total_vocab": 34,
           "unreconciled_crops": [],
-          "details": "0/34 items have timestamps populated"
+          "details": "15/34 items reconciled from current PDFs; awaiting remaining class notes"
         },
         "D1_notion_sync": {
-          "status": "PENDING_PREREQUISITES",
-          "details": "Awaiting reconciliation"
+          "status": "PARTIAL",
+          "details": "15/34 cards reconciled (15 crops); awaiting remaining class notes"
         },
         "C2_anki_export": {
-          "status": "PENDING_TIMESTAMPS",
+          "status": "PARTIAL",
           "missing_from_anki": [],
-          "details": "Pending export script execution"
+          "details": "15/34 current timestamped items exported to Anki; awaiting remaining class notes"
         }
       }
     }
