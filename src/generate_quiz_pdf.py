@@ -104,21 +104,36 @@ def _find_vertical_bounds(
     v_lines: list[tuple[int, int, int]],
     width: int,
     char_count: int,
+    box_height: int | None = None,
 ) -> tuple[int, int]:
-    """Finds (best_left, best_right) pixel bounds from vertical grid lines."""
+    """Finds (best_left, best_right) pixel bounds from vertical grid lines via lattice matching."""
     left_candidates = [vl for vl in v_lines if vl[2] < width * 0.35]
     if not left_candidates:
         return int(width * 0.08), int(width * 0.92)
+
+    prior_h = float(box_height) if box_height is not None else 240.0
+    min_bw, max_bw = (300, 450) if prior_h > 300 else (205, 290)
+    fallback_bw = prior_h if min_bw <= prior_h <= max_bw else 240.0
+
+    best_score: tuple[int, float] = (-1, float("-inf"))
     best_left_line = left_candidates[0]
-    if len(left_candidates) >= 2 and 30 <= (left_candidates[1][2] - left_candidates[0][2]) <= 95:
-        best_left_line = left_candidates[1]
+    box_w_est = fallback_bw
+
+    for lc in left_candidates:
+        steps = [float(vl[2] - lc[2]) for vl in v_lines if min_bw <= (vl[2] - lc[2]) <= max_bw]
+        if not steps:
+            steps = [fallback_bw]
+        for step in steps:
+            hits = sum(
+                1 for k in range(1, char_count + 1) if any(abs(vl[2] - (lc[2] + k * step)) <= 10 for vl in v_lines)
+            )
+            score = (hits, -abs(step - prior_h) - 0.01 * lc[2])
+            if score > best_score:
+                best_score = score
+                best_left_line = lc
+                box_w_est = step
+
     best_left = max(0, best_left_line[0] - 1)
-    box_w_est = 240.0
-    for vl in v_lines:
-        dist = vl[2] - best_left_line[2]
-        if 205 <= dist <= 275:
-            box_w_est = float(dist)
-            break
     target_right_x = best_left_line[2] + char_count * box_w_est
     closest_vl = min(v_lines, key=lambda vl: abs(vl[2] - target_right_x))
     if abs(closest_vl[2] - target_right_x) <= 35:
@@ -143,11 +158,12 @@ def _find_line_pair(
 
 def _find_horizontal_bounds(h_lines: list[tuple[int, int, int]], height: int) -> tuple[int, int]:
     """Finds (best_top, best_bot) pixel bounds from horizontal grid lines."""
-    box_range = (310, 370) if height > 450 else (205, 248)
-    if box_pair := _find_line_pair(h_lines, *box_range):
-        return max(0, box_pair[0][0] - 1), min(height, box_pair[1][1] + 2)
+    box_ranges = [(310, 370)] if height > 450 else [(205, 248), (262, 276)]
+    for min_span, max_span in box_ranges:
+        if box_pair := _find_line_pair(h_lines, min_span, max_span):
+            return max(0, box_pair[0][0] - 1), min(height, box_pair[1][1] + 2)
 
-    if combined_pair := _find_line_pair(h_lines, 270, 298):
+    if combined_pair := _find_line_pair(h_lines, 278, 298):
         return max(0, combined_pair[0][0] - 1), min(height, combined_pair[1][1] - 58)
 
     if strip_pair := _find_line_pair(h_lines, 45, 75):
@@ -180,7 +196,7 @@ def trim_handwriting_crop(jpg_path: str, char_count: int) -> Image.Image:
 
     v_proj = (gray[best_top:best_bot, :] < 140).astype(np.float32).mean(axis=0)
     v_lines = _group_peak_lines(np.where(v_proj > 0.65)[0])
-    best_left, best_right = _find_vertical_bounds(v_lines, width, char_count)
+    best_left, best_right = _find_vertical_bounds(v_lines, width, char_count, box_height=best_bot - best_top)
     return img.crop((best_left, best_top, best_right, best_bot))
 
 
