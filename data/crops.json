@@ -1052,5 +1052,271 @@
       "source_pdf": "Note Nov 13, 2026 14_23_20.pdf",
       "char_count": 1
     }
+  },
+  "1-2:10": {
+    "芒果": {
+      "file": "芒果.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "西瓜": {
+      "file": "西瓜.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "水果": {
+      "file": "水果.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "紅色": {
+      "file": "紅色.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "黃色": {
+      "file": "黃色.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "塊": {
+      "file": "塊.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 5
+    },
+    "香": {
+      "file": "香.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 6
+    },
+    "甜": {
+      "file": "甜.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 7
+    },
+    "對": {
+      "file": "對.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 8
+    },
+    "吧": {
+      "file": "吧.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 9
+    },
+    "給": {
+      "file": "給.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 10
+    },
+    "以前": {
+      "file": "以前.jpg",
+      "date": "2026-11-18",
+      "source_pdf": "Note Nov 18, 2026 14_46_42.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 11
+    },
+    "機會": {
+      "file": "機會.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "請": {
+      "file": "請.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 1
+    },
+    "吃吃看": {
+      "file": "吃吃看.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_22_28.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 2
+    },
+    "男": {
+      "file": "男.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 0
+    },
+    "太太": {
+      "file": "太太.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "衣服": {
+      "file": "衣服.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "穿": {
+      "file": "穿.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 3
+    },
+    "藍色": {
+      "file": "藍色.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "旅館": {
+      "file": "旅館.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 5
+    },
+    "窗戶": {
+      "file": "窗戶.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 6
+    },
+    "乾淨": {
+      "file": "乾淨.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 7
+    },
+    "拍": {
+      "file": "拍.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 8
+    },
+    "笑": {
+      "file": "笑.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 9
+    },
+    "開心": {
+      "file": "開心.jpg",
+      "date": "2026-11-19",
+      "source_pdf": "Note Nov 19, 2026 14_56_53.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 10
+    },
+    "矮": {
+      "file": "矮.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 0
+    },
+    "高": {
+      "file": "高.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 1
+    },
+    "往": {
+      "file": "往.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 2
+    },
+    "住": {
+      "file": "住.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 3
+    },
+    "這些": {
+      "file": "這些.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "因為": {
+      "file": "因為.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 5
+    },
+    "上個月": {
+      "file": "上個月.jpg",
+      "date": "2026-11-20",
+      "source_pdf": "Note Nov 20, 2026 14_40_10.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 6
+    }
   }
 }

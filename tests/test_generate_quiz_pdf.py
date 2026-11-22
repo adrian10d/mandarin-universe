@@ -43,10 +43,47 @@ def test_find_horizontal_bounds_handles_standard_and_edge_geometries() -> None:
     lines_legacy = [(68, 71, 70), (410, 414, 412), (500, 504, 502)]
     assert _find_horizontal_bounds(lines_legacy, 580) == (67, 416)
 
+    # Un-footered 16x9 270px square geometry (e.g., Book 1-2 Ch 10) must not match combined_pair (-58px)
+    lines_270 = [(53, 56, 54), (324, 326, 325)]
+    assert _find_horizontal_bounds(lines_270, 380) == (52, 328)
+
     # Single horizontal border variants and empty fallback
     assert _find_horizontal_bounds([(199, 201, 200)], 380) == (0, 203)
     assert _find_horizontal_bounds([(103, 105, 104)], 380) == (102, 330)
     assert _find_horizontal_bounds([], 380) == (45, 334)
+
+
+def test_trim_handwriting_crop_preserves_270px_boxes_with_tall_strokes(tmp_path: Path) -> None:
+    # 1-char 270px box with a tall internal stroke at x=270 (e.g., 甜)
+    one_char = tmp_path / "one_char_270.jpg"
+    im1 = Image.new("RGB", (381, 380), (255, 255, 255))
+    d1 = ImageDraw.Draw(im1)
+    d1.rectangle((55, 53, 329, 55), fill=(20, 20, 20))
+    d1.rectangle((55, 324, 329, 326), fill=(20, 20, 20))
+    d1.rectangle((55, 53, 57, 326), fill=(20, 20, 20))
+    d1.rectangle((326, 53, 329, 326), fill=(20, 20, 20))
+    d1.rectangle((269, 95, 271, 290), fill=(10, 10, 10))
+    d1.rectangle((160, 286, 295, 290), fill=(10, 10, 10))
+    im1.save(one_char, quality=98)
+
+    trimmed1 = trim_handwriting_crop(str(one_char), char_count=1)
+    assert 272 <= trimmed1.height <= 280
+    assert 272 <= trimmed1.width <= 282
+
+    # 2-char 270px box with a tall left-side internal stroke at x=122 (e.g., 機會)
+    two_char = tmp_path / "two_char_270.jpg"
+    im2 = Image.new("RGB", (654, 380), (255, 255, 255))
+    d2 = ImageDraw.Draw(im2)
+    d2.rectangle((55, 53, 602, 55), fill=(20, 20, 20))
+    d2.rectangle((55, 324, 602, 326), fill=(20, 20, 20))
+    for vx in (56, 328, 600):
+        d2.rectangle((vx - 1, 53, vx + 1, 326), fill=(20, 20, 20))
+    d2.rectangle((121, 90, 123, 290), fill=(10, 10, 10))
+    im2.save(two_char, quality=98)
+
+    trimmed2 = trim_handwriting_crop(str(two_char), char_count=2)
+    assert 272 <= trimmed2.height <= 280
+    assert 544 <= trimmed2.width <= 558
 
 
 def test_trim_handwriting_crop_preserves_top_strokes_on_top_clipped_crop(tmp_path: Path) -> None:
