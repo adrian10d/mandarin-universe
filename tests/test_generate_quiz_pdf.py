@@ -12,6 +12,7 @@ from src.generate_quiz_pdf import (
     PT_SCALE,
     ROW_H,
     _find_horizontal_bounds,
+    _group_header_indices,
     _load_font_bundle,
     _render_english_zone,
     render_continuous_sheet,
@@ -20,6 +21,7 @@ from src.generate_quiz_pdf import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import Any
 
 
 def test_find_horizontal_bounds_handles_standard_and_edge_geometries() -> None:
@@ -148,3 +150,48 @@ def test_render_continuous_sheet_with_long_gloss_and_group(tmp_path: Path) -> No
     plt.close(fig)
     assert out_pdf.exists()
     assert out_pdf.stat().st_size > 1000
+
+
+def test_group_header_indices_and_render_emit_header_once_per_contiguous_group() -> None:
+    rows: list[dict[str, Any]] = [
+        {
+            "char": "男",
+            "pinyin": [["nán", 2]],
+            "eng": "male",
+            "hook": "field + muscle",
+            "group": "People",
+            "crop_path": "",
+        },
+        {
+            "char": "太太",
+            "pinyin": [["tài", 4], ["tai", 5]],
+            "eng": "wife",
+            "hook": "double big dot",
+            "group": "People",
+            "crop_path": "",
+        },
+        {
+            "char": "住",
+            "pinyin": [["zhù", 4]],
+            "eng": "live",
+            "hook": "person + king dot",
+            "group": "Places",
+            "crop_path": "",
+        },
+        {
+            "char": "往",
+            "pinyin": [["wǎng", 3]],
+            "eng": "toward",
+            "hook": "step + king dot",
+            "group": None,
+            "crop_path": "",
+        },
+    ]
+    assert _group_header_indices(rows) == {0: "People", 2: "Places"}
+
+    fonts = _load_font_bundle()
+    fig = render_continuous_sheet(rows, fonts)
+    text_values = [t.get_text() for t in fig.axes[0].texts]
+    plt.close(fig)
+    assert text_values.count("People") == 1
+    assert text_values.count("Places") == 1
