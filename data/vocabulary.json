@@ -5637,6 +5637,38 @@
     ]
   },
   {
+    "character": "穿",
+    "pinyin": "chuān",
+    "english": "to wear, to put on",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A9%BF",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/穿.jpg",
+    "components": [
+      "穴",
+      "牙"
+    ]
+  },
+  {
+    "character": "窗戶",
+    "pinyin": "chuānghù",
+    "english": "window",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%AA%97%E6%88%B6",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/窗戶.jpg",
+    "components": [
+      "窗",
+      "戶"
+    ]
+  },
+  {
     "character": "吃吃看",
     "pinyin": "chīchīkàn",
     "english": "have a taste, try it, taste it",
@@ -5650,6 +5682,22 @@
     "components": [
       "吃",
       "看"
+    ]
+  },
+  {
+    "character": "乾淨",
+    "pinyin": "gānjìng",
+    "english": "clean",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B9%BE%E6%B7%A8",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/乾淨.jpg",
+    "components": [
+      "乾",
+      "淨"
     ]
   },
   {
@@ -5669,6 +5717,86 @@
     ]
   },
   {
+    "character": "開心",
+    "pinyin": "kāixīn",
+    "english": "happy, cheerful",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%96%8B%E5%BF%83",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/開心.jpg",
+    "components": [
+      "開",
+      "心"
+    ]
+  },
+  {
+    "character": "藍色",
+    "pinyin": "lánsè",
+    "english": "blue",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%97%8D%E8%89%B2",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/藍色.jpg",
+    "components": [
+      "藍",
+      "色"
+    ]
+  },
+  {
+    "character": "旅館",
+    "pinyin": "lǚguǎn",
+    "english": "hotel",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%97%85%E9%A4%A8",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/旅館.jpg",
+    "components": [
+      "旅",
+      "館"
+    ]
+  },
+  {
+    "character": "男",
+    "pinyin": "nán",
+    "english": "male",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs-attr",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%B7",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/男.jpg",
+    "components": [
+      "田",
+      "力"
+    ]
+  },
+  {
+    "character": "拍",
+    "pinyin": "pāi",
+    "english": "to take (pictures)",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%8B%8D",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/拍.jpg",
+    "components": [
+      "扌",
+      "白"
+    ]
+  },
+  {
     "character": "請",
     "pinyin": "qǐng",
     "english": "to treat (somebody to a meal, etc.)",
@@ -5685,179 +5813,6 @@
     ]
   },
   {
-    "character": "穿",
-    "pinyin": "chuān",
-    "english": "to wear, to put on",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A9%BF",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "穴",
-      "牙"
-    ]
-  },
-  {
-    "character": "窗戶",
-    "pinyin": "chuānghù",
-    "english": "window",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%AA%97%E6%88%B6",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "窗",
-      "戶"
-    ]
-  },
-  {
-    "character": "弟弟",
-    "pinyin": "dìdi",
-    "english": "younger brother",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BC%9F%E5%BC%9F",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "弟"
-    ]
-  },
-  {
-    "character": "乾淨",
-    "pinyin": "gānjìng",
-    "english": "clean",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B9%BE%E6%B7%A8",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "乾",
-      "淨"
-    ]
-  },
-  {
-    "character": "高",
-    "pinyin": "gāo",
-    "english": "tall, high",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%AB%98",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": []
-  },
-  {
-    "character": "開心",
-    "pinyin": "kāixīn",
-    "english": "happy, cheerful",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%96%8B%E5%BF%83",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "開",
-      "心"
-    ]
-  },
-  {
-    "character": "藍色",
-    "pinyin": "lánsè",
-    "english": "blue",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%97%8D%E8%89%B2",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "藍",
-      "色"
-    ]
-  },
-  {
-    "character": "旅館",
-    "pinyin": "lǚguǎn",
-    "english": "hotel",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%97%85%E9%A4%A8",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "旅",
-      "館"
-    ]
-  },
-  {
-    "character": "男",
-    "pinyin": "nán",
-    "english": "male",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs-attr",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%B7",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "田",
-      "力"
-    ]
-  },
-  {
-    "character": "拍",
-    "pinyin": "pāi",
-    "english": "to take (pictures)",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%8B%8D",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "扌",
-      "白"
-    ]
-  },
-  {
-    "character": "上個月",
-    "pinyin": "shàng ge yuè",
-    "english": "last month",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8A%E5%80%8B%E6%9C%88",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "上",
-      "個",
-      "月"
-    ]
-  },
-  {
     "character": "太太",
     "pinyin": "tàitai",
     "english": "wife",
@@ -5866,26 +5821,10 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%AA%E5%A4%AA",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/太太.jpg",
     "components": [
       "太"
-    ]
-  },
-  {
-    "character": "往",
-    "pinyin": "wǎng",
-    "english": "toward, to",
-    "book": "1-2",
-    "chapter": 10,
-    "category": "Vocabulary",
-    "part_of_speech": "Prep",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BE%80",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "彳",
-      "王"
     ]
   },
   {
@@ -5897,8 +5836,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Vi",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%AC%91",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/笑.jpg",
     "components": [
       "⺮",
       "夭"
@@ -5913,11 +5852,72 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A1%A3%E6%9C%8D",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-19",
+    "jpg_path": "crops/1-2/ch-10/衣服.jpg",
     "components": [
       "衣",
       "服"
+    ]
+  },
+  {
+    "character": "弟弟",
+    "pinyin": "dìdi",
+    "english": "younger brother",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BC%9F%E5%BC%9F",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-1/ch-2/弟弟.jpg",
+    "components": [
+      "弟"
+    ]
+  },
+  {
+    "character": "高",
+    "pinyin": "gāo",
+    "english": "tall, high",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%AB%98",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/高.jpg",
+    "components": []
+  },
+  {
+    "character": "上個月",
+    "pinyin": "shàng ge yuè",
+    "english": "last month",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8A%E5%80%8B%E6%9C%88",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/上個月.jpg",
+    "components": [
+      "上",
+      "個",
+      "月"
+    ]
+  },
+  {
+    "character": "往",
+    "pinyin": "wǎng",
+    "english": "toward, to",
+    "book": "1-2",
+    "chapter": 10,
+    "category": "Vocabulary",
+    "part_of_speech": "Prep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BE%80",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/往.jpg",
+    "components": [
+      "彳",
+      "王"
     ]
   },
   {
@@ -5929,8 +5929,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Conj",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%A0%E7%82%BA",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/因為.jpg",
     "components": [
       "因",
       "為"
@@ -5945,8 +5945,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Det",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%80%99%E4%BA%9B",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/這些.jpg",
     "components": [
       "這",
       "些"
@@ -5961,8 +5961,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Vi",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BD%8F",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/住.jpg",
     "components": [
       "亻",
       "主"
@@ -5977,8 +5977,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Vs",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%9F%AE",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-11-20",
+    "jpg_path": "crops/1-2/ch-10/矮.jpg",
     "components": [
       "矢",
       "委"

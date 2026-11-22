@@ -624,6 +624,14 @@
     "components": []
   },
   {
+    "character": "牙",
+    "category": "Radical",
+    "pinyin": "yá",
+    "english": "tooth, fang radical (Kangxi 92)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%89%99",
+    "components": []
+  },
+  {
     "character": "尤",
     "category": "Radical",
     "pinyin": "yóu",
@@ -637,6 +645,14 @@
     "pinyin": "zhǎo",
     "english": "claw, nail, talon radical (Kangxi 87)",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%88%AB",
+    "components": []
+  },
+  {
+    "character": "止",
+    "category": "Radical",
+    "pinyin": "zhǐ",
+    "english": "stop radical (Kangxi 77)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%AD%A2",
     "components": []
   },
   {
@@ -877,6 +893,14 @@
     "pinyin": "yù",
     "english": "brush / writing radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%81%BF",
+    "components": []
+  },
+  {
+    "character": "衣",
+    "category": "Radical",
+    "pinyin": "yī",
+    "english": "clothes radical (Kangxi 145)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A1%A3",
     "components": []
   },
   {
@@ -2122,7 +2146,10 @@
     "pinyin": "yuán",
     "english": "robe / surname component",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A2%81",
-    "components": []
+    "components": [
+      "衣",
+      "口"
+    ]
   },
   {
     "character": "啚",
