@@ -544,10 +544,23 @@ def _render_sheet_headers(ax: Any, fp_header: Any) -> None:
         )
 
 
+def _group_header_indices(rows: list[dict[str, Any]]) -> dict[int, str]:
+    """Maps the starting row index of each contiguous non-empty group to its header label."""
+    headers: dict[int, str] = {}
+    last_group: str | None = None
+    for idx, row in enumerate(rows):
+        group_name = str(row.get("group") or "").strip() if row else ""
+        if group_name and group_name != last_group:
+            headers[idx] = group_name
+            last_group = group_name
+    return headers
+
+
 def render_continuous_sheet(rows: list[dict[str, Any]], fonts: dict[str, Any]) -> Any:
     """Renders a continuous N-row vector practice sheet figure."""
     n_rows = len(rows)
-    extra_group_gaps = sum(1 for idx, r in enumerate(rows) if idx > 0 and r.get("group"))
+    group_headers = _group_header_indices(rows)
+    extra_group_gaps = sum(1 for idx in group_headers if idx > 0)
     page_h = (
         TOP_START_Y + n_rows * ROW_H + max(0, n_rows - 1) * ROW_GAP + extra_group_gaps * GROUP_EXTRA_GAP + BOTTOM_MARGIN
     )
@@ -564,13 +577,13 @@ def render_continuous_sheet(rows: list[dict[str, Any]], fonts: dict[str, Any]) -
     divider_light = (0.90, 0.90, 0.90)
 
     for idx, item in enumerate(rows):
-        if item and item.get("group"):
+        if idx in group_headers:
             if idx > 0:
                 cur_y += GROUP_EXTRA_GAP
             ax.text(
                 LEFT_X0 + 4,
                 cur_y - 10,
-                str(item["group"]),
+                group_headers[idx],
                 fontproperties=fonts["fp_group"],
                 fontsize=18 * PT_SCALE,
                 color=(0.58, 0.58, 0.58),
