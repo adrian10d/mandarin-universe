@@ -181,7 +181,13 @@ def test_discover_and_ambiguity_resolution(tmp_path: Path) -> None:
         )
 
     with pytest.raises(ValueError, match="Cannot infer book for chapter 12"):
-        shared.resolve_cli_chapter_ref("12")
+        shared.resolve_cli_chapter_ref(
+            "12",
+            scans_dir=str(scans_dir),
+            notes_dir=str(notes_dir),
+            crops_dir=str(crops_dir),
+            vocab_path=str(vocab_file),
+        )
 
     # Override isolation: passing only crops_dir must not scan real workspace scans/notes/vocab/crops.json.
     assert shared.discover_chapter_refs(crops_dir=str(crops_dir)) == [ChapterRef(book="2-1", chapter=2)]
