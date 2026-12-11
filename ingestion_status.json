@@ -1,8 +1,8 @@
 {
   "version": "2.0.0",
-  "last_updated": "2026-12-06T15:37:06.817072+00:00",
+  "last_updated": "2026-12-11T12:24:27.867754+00:00",
   "summary": {
-    "total_chapters_tracked": 12,
+    "total_chapters_tracked": 15,
     "chapters": [
       {
         "book": "1-1",
@@ -51,6 +51,18 @@
       {
         "book": "1-3",
         "chapter": 12
+      },
+      {
+        "book": "1-3",
+        "chapter": 13
+      },
+      {
+        "book": "1-3",
+        "chapter": 14
+      },
+      {
+        "book": "1-3",
+        "chapter": 15
       }
     ],
     "notion_synced_chapters": [
@@ -93,6 +105,10 @@
       {
         "book": "1-2",
         "chapter": 10
+      },
+      {
+        "book": "1-3",
+        "chapter": 11
       }
     ],
     "total_vocabulary_items": 898,
@@ -621,7 +637,7 @@
     "1-3:chapter_11": {
       "book": "1-3",
       "chapter": 11,
-      "overall_status": "BOOK_SCAN_FIRST_PENDING_HANDWRITING",
+      "overall_status": "FULLY_INGESTED",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -632,6 +648,57 @@
           "status": "COMPLETED",
           "count": 40,
           "details": "40 words in master list"
+        },
+        "B1_class_notes_deposit": {
+          "status": "COMPLETED",
+          "count": 3,
+          "files": [
+            "Note Dec 3, 2026 11_32_10.pdf",
+            "Note Dec 8, 2026 13_13_02.pdf",
+            "Note Dec 8, 2026 13_23_29.pdf"
+          ],
+          "details": "3 note PDF(s) deposited"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "COMPLETED",
+          "crop_count": 40,
+          "has_manifest": true,
+          "has_contact_sheet": true,
+          "unprocessed_pdfs": [],
+          "details": "40 cropped images in crops/1-3/ch-11/"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "COMPLETED",
+          "timestamps_populated": 40,
+          "total_vocab": 40,
+          "unreconciled_crops": [],
+          "details": "40/40 items have timestamps populated"
+        },
+        "D1_notion_sync": {
+          "status": "COMPLETED",
+          "details": "Cards seeded, images attached & verified"
+        },
+        "C2_anki_export": {
+          "status": "COMPLETED",
+          "missing_from_anki": [],
+          "details": "Found in data/anki.tsv with tag Book_1-3::Chapter_11"
+        }
+      }
+    },
+    "1-3:chapter_12": {
+      "book": "1-3",
+      "chapter": 12,
+      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "COMPLETED",
+          "artifact": "book-scans/1-3/ch-12.pdf",
+          "details": "Found textbook scan PDF"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "READY",
+          "count": 0,
+          "details": "Awaiting extraction from textbook scan"
         },
         "B1_class_notes_deposit": {
           "status": "PENDING_INPUT",
@@ -650,9 +717,9 @@
         "C1_reconciliation_and_timestamps": {
           "status": "PENDING_PREREQUISITES",
           "timestamps_populated": 0,
-          "total_vocab": 40,
+          "total_vocab": 0,
           "unreconciled_crops": [],
-          "details": "0/40 items have timestamps populated"
+          "details": "Requires vocabulary extraction"
         },
         "D1_notion_sync": {
           "status": "PENDING_PREREQUISITES",
@@ -665,18 +732,112 @@
         }
       }
     },
-    "1-3:chapter_12": {
+    "1-3:chapter_13": {
       "book": "1-3",
-      "chapter": 12,
+      "chapter": 13,
       "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
       "tasks": {
         "A1_book_scan_deposit": {
-          "status": "COMPLETED",
-          "artifact": "book-scans/1-3/ch-12.pdf",
-          "details": "Found textbook scan PDF"
+          "status": "PENDING_INPUT",
+          "artifact": null,
+          "details": "No textbook scan uploaded yet"
         },
         "A2_book_vocab_extraction": {
-          "status": "READY",
+          "status": "BLOCKED_BY_SCAN",
+          "count": 0,
+          "details": "Awaiting extraction from textbook scan"
+        },
+        "B1_class_notes_deposit": {
+          "status": "PENDING_INPUT",
+          "count": 0,
+          "files": [],
+          "details": "No handwriting note PDFs uploaded"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "BLOCKED_BY_NOTES",
+          "crop_count": 0,
+          "has_manifest": false,
+          "has_contact_sheet": false,
+          "unprocessed_pdfs": [],
+          "details": "Ready for extraction from class notes"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "PENDING_PREREQUISITES",
+          "timestamps_populated": 0,
+          "total_vocab": 0,
+          "unreconciled_crops": [],
+          "details": "Requires vocabulary extraction"
+        },
+        "D1_notion_sync": {
+          "status": "PENDING_PREREQUISITES",
+          "details": "Awaiting reconciliation"
+        },
+        "C2_anki_export": {
+          "status": "PENDING_TIMESTAMPS",
+          "missing_from_anki": [],
+          "details": "Pending export script execution"
+        }
+      }
+    },
+    "1-3:chapter_14": {
+      "book": "1-3",
+      "chapter": 14,
+      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "PENDING_INPUT",
+          "artifact": null,
+          "details": "No textbook scan uploaded yet"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "BLOCKED_BY_SCAN",
+          "count": 0,
+          "details": "Awaiting extraction from textbook scan"
+        },
+        "B1_class_notes_deposit": {
+          "status": "PENDING_INPUT",
+          "count": 0,
+          "files": [],
+          "details": "No handwriting note PDFs uploaded"
+        },
+        "B2_handwriting_grid_extraction": {
+          "status": "BLOCKED_BY_NOTES",
+          "crop_count": 0,
+          "has_manifest": false,
+          "has_contact_sheet": false,
+          "unprocessed_pdfs": [],
+          "details": "Ready for extraction from class notes"
+        },
+        "C1_reconciliation_and_timestamps": {
+          "status": "PENDING_PREREQUISITES",
+          "timestamps_populated": 0,
+          "total_vocab": 0,
+          "unreconciled_crops": [],
+          "details": "Requires vocabulary extraction"
+        },
+        "D1_notion_sync": {
+          "status": "PENDING_PREREQUISITES",
+          "details": "Awaiting reconciliation"
+        },
+        "C2_anki_export": {
+          "status": "PENDING_TIMESTAMPS",
+          "missing_from_anki": [],
+          "details": "Pending export script execution"
+        }
+      }
+    },
+    "1-3:chapter_15": {
+      "book": "1-3",
+      "chapter": 15,
+      "overall_status": "INPUTS_READY_PENDING_EXTRACTION",
+      "tasks": {
+        "A1_book_scan_deposit": {
+          "status": "PENDING_INPUT",
+          "artifact": null,
+          "details": "No textbook scan uploaded yet"
+        },
+        "A2_book_vocab_extraction": {
+          "status": "BLOCKED_BY_SCAN",
           "count": 0,
           "details": "Awaiting extraction from textbook scan"
         },

@@ -118,7 +118,7 @@
 看	kan4	to see, to watch	Book_1-1::Chapter_03
 妳	ni3	you (female)	Book_1-1::Chapter_03
 晚飯	wan3 fan4	dinner	Book_1-1::Chapter_03
-想	xiang3	to want, to think	Book_1-1::Chapter_03
+想	xiang3	to want, to think / to think	Book_1-1::Chapter_03 Book_1-3::Chapter_11
 學	xue2	to learn, to study	Book_1-1::Chapter_03
 中文	zhong1 wen2	Chinese language	Book_1-1::Chapter_03
 啊	a	sentence-final particle	Book_1-1::Chapter_03
@@ -147,7 +147,7 @@
 微波	wei2 bo1	to microwave	Book_1-1::Chapter_04
 貴	gui4	expensive	Book_1-1::Chapter_04
 舊	jiu4	old	Book_1-1::Chapter_04
-那	na4	that	Book_1-1::Chapter_04
+那	na4	that / then, in that case	Book_1-1::Chapter_04 Book_1-3::Chapter_11
 便宜	pian2 yi2	cheap, inexpensive	Book_1-1::Chapter_04
 千	qian1	thousand	Book_1-1::Chapter_04
 手機	shou3 ji1	cell phone	Book_1-1::Chapter_04
@@ -188,14 +188,14 @@
 最	zui4	most	Book_1-1::Chapter_05
 昨天	zuo2 tian1	yesterday	Book_1-1::Chapter_05
 不好	bu4 hao3	not well	Book_1-1::Chapter_05
-會	hui4	to be able to, can	Book_1-1::Chapter_05
+會	hui4	to be able to, can / will	Book_1-1::Chapter_05 Book_1-3::Chapter_11
 教	jiao1	to teach	Book_1-1::Chapter_05
 怕	pa4	(here) to not like, to fear	Book_1-1::Chapter_05
 做飯	zuo4 fan4	to cook	Book_1-1::Chapter_05
 自己	zi4 ji3	self	Book_1-1::Chapter_05
 不錯	bu2 cuo4	not bad	Book_1-1::Chapter_05
 得	de / dei3	complement marker (de) / to have to, must (děi)	Book_1-1::Chapter_05 Book_1-2::Chapter_07
-到	dao4	to	Book_1-1::Chapter_05
+到	dao4	to / arrive	Book_1-1::Chapter_05 Book_1-3::Chapter_11
 可是	ke3 shi4	but, however	Book_1-1::Chapter_05
 所以	suo3 yi3	therefore, so	Book_1-1::Chapter_05
 有一點	you3 yi4 dian3	a little	Book_1-1::Chapter_05
@@ -327,7 +327,7 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 號	hao4	date, day of a month	Book_1-2::Chapter_09
 還	hai2	still, yet	Book_1-2::Chapter_09
 建議	jian4 yi4	suggestion	Book_1-2::Chapter_09
-就	jiu4	then	Book_1-2::Chapter_09
+就	jiu4	then / only, merely	Book_1-2::Chapter_09 Book_1-3::Chapter_11
 決定	jue2 ding4	to decide	Book_1-2::Chapter_09
 貓空	mao1 kong1	Maokong, name of a must-see place in Taipei to visit for fine tea and scenery	Book_1-2::Chapter_09
 特別	te4 bie2	special	Book_1-2::Chapter_09
@@ -337,7 +337,7 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 夜市	ye4 shi4	night market	Book_1-2::Chapter_09
 應該	ying1 gai1	should; ought to	Book_1-2::Chapter_09
 對	dui4	to, toward	Book_1-2::Chapter_10
-給	gei3	to give	Book_1-2::Chapter_10
+給	gei3	to give / to	Book_1-2::Chapter_10 Book_1-3::Chapter_11
 黃色	huang2 se4	yellow	Book_1-2::Chapter_10
 紅色	hong2 se4	red	Book_1-2::Chapter_10
 芒果	mang2 guo3	mango	Book_1-2::Chapter_10
@@ -367,3 +367,37 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 這些	zhe4 xie1	these	Book_1-2::Chapter_10
 住	zhu4	to stay, to live	Book_1-2::Chapter_10
 矮	ai3	short (in height)	Book_1-2::Chapter_10
+廚房	chu2 fang2	kitchen	Book_1-3::Chapter_11
+超市	chao1 shi4	supermarket	Book_1-3::Chapter_11
+房東	fang2 dong1	landlord	Book_1-3::Chapter_11
+房間	fang2 jian1	room	Book_1-3::Chapter_11
+分鐘	fen1 zhong1	measure word for minutes	Book_1-3::Chapter_11
+間	jian1	measure word for houses, rooms, etc.	Book_1-3::Chapter_11
+客廳	ke4 ting1	living room	Book_1-3::Chapter_11
+空	kong1	vacant, empty	Book_1-3::Chapter_11
+套房	tao4 fang2	suite, studio	Book_1-3::Chapter_11
+右邊	you4 bian1	right (side)	Book_1-3::Chapter_11
+浴室	yu4 shi4	bathroom	Book_1-3::Chapter_11
+左邊	zuo3 bian1	left (side)	Book_1-3::Chapter_11
+租	zu1	to rent	Book_1-3::Chapter_11
+走路	zou3 lu4	to walk	Book_1-3::Chapter_11
+不好意思	bu4 hao3 yi4 si	sorry	Book_1-3::Chapter_11
+不過	bu2 guo4	however, but	Book_1-3::Chapter_11
+電話	dian4 hua4	telephone	Book_1-3::Chapter_11
+等	deng3	to wait for	Book_1-3::Chapter_11
+打電話	da3 dian4 hua4	to make a phone call	Book_1-3::Chapter_11
+房租	fang2 zu1	rent (for a room or a house)	Book_1-3::Chapter_11
+付	fu4	to pay	Book_1-3::Chapter_11
+回去	hui2 qu4	to go back, to return	Book_1-3::Chapter_11
+好像	hao3 xiang4	to seem to be, to appear to be (often used to take the edge off of a comment)	Book_1-3::Chapter_11
+林	lin2	Chinese last name, common in Taiwan	Book_1-3::Chapter_11
+沒關係	mei2 guan1 xi	Not a problem.	Book_1-3::Chapter_11
+熱水器	re4 shui3 qi4	water heater	Book_1-3::Chapter_11
+收到	shou1 dao4	to receive	Book_1-3::Chapter_11
+問題	wen4 ti2	problem, question	Book_1-3::Chapter_11
+喂	wei2	a particle used in addressing people, especially over the phone	Book_1-3::Chapter_11
+習慣	xi2 guan4	to get settled down, to get used to	Book_1-3::Chapter_11
+已經	yi3 jing1	already	Book_1-3::Chapter_11
+有線電視	you3 xian4 dian4 shi4	cable TV	Book_1-3::Chapter_11
+裝	zhuang1	to install	Book_1-3::Chapter_11
+再	zai4	and then	Book_1-3::Chapter_11

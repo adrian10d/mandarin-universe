@@ -1318,5 +1318,327 @@
       "page": 1,
       "row": 6
     }
+  },
+  "1-3:11": {
+    "租": {
+      "file": "租.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 0
+    },
+    "房東": {
+      "file": "房東.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "客廳": {
+      "file": "客廳.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "廚房": {
+      "file": "廚房.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "左邊": {
+      "file": "左邊.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "右邊": {
+      "file": "右邊.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 5
+    },
+    "浴室": {
+      "file": "浴室.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 6
+    },
+    "超市": {
+      "file": "超市.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 7
+    },
+    "走路": {
+      "file": "走路.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 8
+    },
+    "分鐘": {
+      "file": "分鐘.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 9
+    },
+    "就": {
+      "file": "就.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 10
+    },
+    "到": {
+      "file": "到.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 11
+    },
+    "間": {
+      "file": "間.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 12
+    },
+    "空": {
+      "file": "空.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 13
+    },
+    "房間": {
+      "file": "房間.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 14
+    },
+    "套房": {
+      "file": "套房.jpg",
+      "date": "2026-12-03",
+      "source_pdf": "Note Dec 3, 2026 11_32_10.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 15
+    },
+    "回去": {
+      "file": "回去.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "想": {
+      "file": "想.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 1
+    },
+    "再": {
+      "file": "再.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 2
+    },
+    "電話": {
+      "file": "電話.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "給": {
+      "file": "給.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 4
+    },
+    "林": {
+      "file": "林.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 5
+    },
+    "打電話": {
+      "file": "打電話.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_13_02.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 6
+    },
+    "喂": {
+      "file": "喂.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 0
+    },
+    "房租": {
+      "file": "房租.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "已經": {
+      "file": "已經.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "習慣": {
+      "file": "習慣.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "問題": {
+      "file": "問題.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "熱水器": {
+      "file": "熱水器.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 5
+    },
+    "好像": {
+      "file": "好像.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 6
+    },
+    "會": {
+      "file": "會.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 7
+    },
+    "等": {
+      "file": "等.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 8
+    },
+    "那": {
+      "file": "那.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 9
+    },
+    "裝": {
+      "file": "裝.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 10
+    },
+    "不過": {
+      "file": "不過.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 11
+    },
+    "付": {
+      "file": "付.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 12
+    },
+    "收到": {
+      "file": "收到.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 13
+    },
+    "不好意思": {
+      "file": "不好意思.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 4,
+      "page": 1,
+      "row": 14
+    },
+    "沒關係": {
+      "file": "沒關係.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 15
+    },
+    "有線電視": {
+      "file": "有線電視.jpg",
+      "date": "2026-12-08",
+      "source_pdf": "Note Dec 8, 2026 13_23_29.pdf",
+      "char_count": 4,
+      "page": 2,
+      "row": 0
+    }
   }
 }

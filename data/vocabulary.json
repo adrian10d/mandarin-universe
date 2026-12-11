@@ -5985,6 +5985,262 @@
     ]
   },
   {
+    "character": "廚房",
+    "pinyin": "chúfáng",
+    "english": "kitchen",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BB%9A%E6%88%BF",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/廚房.jpg",
+    "components": [
+      "廚",
+      "房"
+    ]
+  },
+  {
+    "character": "超市",
+    "pinyin": "chāoshì",
+    "english": "supermarket",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B6%85%E5%B8%82",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/超市.jpg",
+    "components": [
+      "超",
+      "市"
+    ]
+  },
+  {
+    "character": "到",
+    "pinyin": "dào",
+    "english": "arrive",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "Vp",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%88%B0",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/到.jpg",
+    "components": [
+      "至",
+      "刂"
+    ]
+  },
+  {
+    "character": "房東",
+    "pinyin": "fángdōng",
+    "english": "landlord",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%BF%E6%9D%B1",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/房東.jpg",
+    "components": [
+      "房",
+      "東"
+    ]
+  },
+  {
+    "character": "房間",
+    "pinyin": "fángjiān",
+    "english": "room",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%BF%E9%96%93",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/房間.jpg",
+    "components": [
+      "房",
+      "間"
+    ]
+  },
+  {
+    "character": "分鐘",
+    "pinyin": "fēnzhōng",
+    "english": "measure word for minutes",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "M",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%88%86%E9%90%98",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/分鐘.jpg",
+    "components": [
+      "分",
+      "鐘"
+    ]
+  },
+  {
+    "character": "就",
+    "pinyin": "jiù",
+    "english": "only, merely",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%B1",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/就.jpg",
+    "components": [
+      "京",
+      "尤"
+    ]
+  },
+  {
+    "character": "間",
+    "pinyin": "jiān",
+    "english": "measure word for houses, rooms, etc.",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "M",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%96%93",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/間.jpg",
+    "components": [
+      "門",
+      "日"
+    ]
+  },
+  {
+    "character": "客廳",
+    "pinyin": "kètīng",
+    "english": "living room",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%AE%A2%E5%BB%B3",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/客廳.jpg",
+    "components": [
+      "客",
+      "廳"
+    ]
+  },
+  {
+    "character": "空",
+    "pinyin": "kōng",
+    "english": "vacant, empty",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A9%BA",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/空.jpg",
+    "components": [
+      "穴",
+      "工"
+    ]
+  },
+  {
+    "character": "套房",
+    "pinyin": "tàofáng",
+    "english": "suite, studio",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%97%E6%88%BF",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/套房.jpg",
+    "components": [
+      "套",
+      "房"
+    ]
+  },
+  {
+    "character": "右邊",
+    "pinyin": "yòubiān",
+    "english": "right (side)",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8F%B3%E9%82%8A",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/右邊.jpg",
+    "components": [
+      "右",
+      "邊"
+    ]
+  },
+  {
+    "character": "浴室",
+    "pinyin": "yùshì",
+    "english": "bathroom",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B5%B4%E5%AE%A4",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/浴室.jpg",
+    "components": [
+      "浴",
+      "室"
+    ]
+  },
+  {
+    "character": "左邊",
+    "pinyin": "zuǒbiān",
+    "english": "left (side)",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A6%E9%82%8A",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/左邊.jpg",
+    "components": [
+      "左",
+      "邊"
+    ]
+  },
+  {
+    "character": "租",
+    "pinyin": "zū",
+    "english": "to rent",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A7%9F",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/租.jpg",
+    "components": [
+      "禾",
+      "且"
+    ]
+  },
+  {
+    "character": "走路",
+    "pinyin": "zǒulù",
+    "english": "to walk",
+    "book": "1-3",
+    "chapter": 11,
+    "category": "Vocabulary",
+    "part_of_speech": "V-sep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B5%B0%E8%B7%AF",
+    "timestamp": "2026-12-03",
+    "jpg_path": "crops/1-3/ch-11/走路.jpg",
+    "components": [
+      "走",
+      "路"
+    ]
+  },
+  {
     "character": "不好意思",
     "pinyin": "bù hǎo yì si",
     "english": "sorry",
@@ -5993,8 +6249,8 @@
     "category": "Phrases",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8D%E5%A5%BD%E6%84%8F%E6%80%9D",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/不好意思.jpg",
     "components": [
       "不",
       "好",
@@ -6011,43 +6267,11 @@
     "category": "Vocabulary",
     "part_of_speech": "Conj",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8D%E9%81%8E",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/不過.jpg",
     "components": [
       "不",
       "過"
-    ]
-  },
-  {
-    "character": "廚房",
-    "pinyin": "chúfáng",
-    "english": "kitchen",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BB%9A%E6%88%BF",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "廚",
-      "房"
-    ]
-  },
-  {
-    "character": "超市",
-    "pinyin": "chāoshì",
-    "english": "supermarket",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B6%85%E5%B8%82",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "超",
-      "市"
     ]
   },
   {
@@ -6059,27 +6283,11 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9B%BB%E8%A9%B1",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/電話.jpg",
     "components": [
       "電",
       "話"
-    ]
-  },
-  {
-    "character": "到",
-    "pinyin": "dào",
-    "english": "arrive",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "Vp",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%88%B0",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "至",
-      "刂"
     ]
   },
   {
@@ -6091,8 +6299,8 @@
     "category": "Vocabulary",
     "part_of_speech": "V",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%AD%89",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/等.jpg",
     "components": [
       "⺮",
       "寺"
@@ -6107,44 +6315,12 @@
     "category": "Phrases",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%89%93%E9%9B%BB%E8%A9%B1",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/打電話.jpg",
     "components": [
       "打",
       "電",
       "話"
-    ]
-  },
-  {
-    "character": "房東",
-    "pinyin": "fángdōng",
-    "english": "landlord",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%BF%E6%9D%B1",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "房",
-      "東"
-    ]
-  },
-  {
-    "character": "房間",
-    "pinyin": "fángjiān",
-    "english": "room",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%BF%E9%96%93",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "房",
-      "間"
     ]
   },
   {
@@ -6156,8 +6332,8 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%BF%E7%A7%9F",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/房租.jpg",
     "components": [
       "房",
       "租"
@@ -6172,27 +6348,11 @@
     "category": "Vocabulary",
     "part_of_speech": "V",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BB%98",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/付.jpg",
     "components": [
       "亻",
       "寸"
-    ]
-  },
-  {
-    "character": "分鐘",
-    "pinyin": "fēnzhōng",
-    "english": "measure word for minutes",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "M",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%88%86%E9%90%98",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "分",
-      "鐘"
     ]
   },
   {
@@ -6204,8 +6364,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Prep",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B5%A6",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/給.jpg",
     "components": [
       "糹",
       "合"
@@ -6220,8 +6380,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Vaux",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%83",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/會.jpg",
     "components": [
       "人",
       "日"
@@ -6236,8 +6396,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Vi",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%9E%E5%8E%BB",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/回去.jpg",
     "components": [
       "回",
       "去"
@@ -6252,75 +6412,11 @@
     "category": "Vocabulary",
     "part_of_speech": "Adv",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%BD%E5%83%8F",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/好像.jpg",
     "components": [
       "好",
       "像"
-    ]
-  },
-  {
-    "character": "就",
-    "pinyin": "jiù",
-    "english": "only, merely",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "Adv",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%B1",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "京",
-      "尤"
-    ]
-  },
-  {
-    "character": "間",
-    "pinyin": "jiān",
-    "english": "measure word for houses, rooms, etc.",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "M",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%96%93",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "門",
-      "日"
-    ]
-  },
-  {
-    "character": "客廳",
-    "pinyin": "kètīng",
-    "english": "living room",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%AE%A2%E5%BB%B3",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "客",
-      "廳"
-    ]
-  },
-  {
-    "character": "空",
-    "pinyin": "kōng",
-    "english": "vacant, empty",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "Vs",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A9%BA",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "穴",
-      "工"
     ]
   },
   {
@@ -6332,8 +6428,8 @@
     "category": "Proper Noun",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9E%97",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/林.jpg",
     "components": [
       "木"
     ]
@@ -6347,8 +6443,8 @@
     "category": "Phrases",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B2%92%E9%97%9C%E4%BF%82",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/沒關係.jpg",
     "components": [
       "沒",
       "關",
@@ -6364,8 +6460,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Conj",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%82%A3",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/那.jpg",
     "components": []
   },
   {
@@ -6377,8 +6473,8 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%86%B1%E6%B0%B4%E5%99%A8",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/熱水器.jpg",
     "components": [
       "熱",
       "水",
@@ -6394,27 +6490,11 @@
     "category": "Phrases",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%B6%E5%88%B0",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/收到.jpg",
     "components": [
       "收",
       "到"
-    ]
-  },
-  {
-    "character": "套房",
-    "pinyin": "tàofáng",
-    "english": "suite, studio",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%97%E6%88%BF",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "套",
-      "房"
     ]
   },
   {
@@ -6426,8 +6506,8 @@
     "category": "Vocabulary",
     "part_of_speech": "N",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%95%8F%E9%A1%8C",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/問題.jpg",
     "components": [
       "問",
       "題"
@@ -6442,8 +6522,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Ptc",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%96%82",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/喂.jpg",
     "components": [
       "口",
       "畏"
@@ -6458,8 +6538,8 @@
     "category": "Vocabulary",
     "part_of_speech": "V",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%83%B3",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/想.jpg",
     "components": [
       "相",
       "心"
@@ -6474,43 +6554,11 @@
     "category": "Vocabulary",
     "part_of_speech": "Vs",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%BF%92%E6%85%A3",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/習慣.jpg",
     "components": [
       "習",
       "慣"
-    ]
-  },
-  {
-    "character": "右邊",
-    "pinyin": "yòubiān",
-    "english": "right (side)",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8F%B3%E9%82%8A",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "右",
-      "邊"
-    ]
-  },
-  {
-    "character": "浴室",
-    "pinyin": "yùshì",
-    "english": "bathroom",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B5%B4%E5%AE%A4",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "浴",
-      "室"
     ]
   },
   {
@@ -6522,8 +6570,8 @@
     "category": "Vocabulary",
     "part_of_speech": "Adv",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%B2%E7%B6%93",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/已經.jpg",
     "components": [
       "已",
       "經"
@@ -6538,8 +6586,8 @@
     "category": "Phrases",
     "part_of_speech": "",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9C%89%E7%B7%9A%E9%9B%BB%E8%A6%96",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/有線電視.jpg",
     "components": [
       "有",
       "線",
@@ -6556,27 +6604,11 @@
     "category": "Vocabulary",
     "part_of_speech": "V",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A3%9D",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/裝.jpg",
     "components": [
       "壯",
       "衣"
-    ]
-  },
-  {
-    "character": "左邊",
-    "pinyin": "zuǒbiān",
-    "english": "left (side)",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "N",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A6%E9%82%8A",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "左",
-      "邊"
     ]
   },
   {
@@ -6588,44 +6620,12 @@
     "category": "Vocabulary",
     "part_of_speech": "Adv",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%86%8D",
-    "timestamp": "",
-    "jpg_path": "",
+    "timestamp": "2026-12-08",
+    "jpg_path": "crops/1-3/ch-11/再.jpg",
     "components": [
       "一",
       "冂",
       "冉"
-    ]
-  },
-  {
-    "character": "租",
-    "pinyin": "zū",
-    "english": "to rent",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "V",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A7%9F",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "禾",
-      "且"
-    ]
-  },
-  {
-    "character": "走路",
-    "pinyin": "zǒulù",
-    "english": "to walk",
-    "book": "1-3",
-    "chapter": 11,
-    "category": "Vocabulary",
-    "part_of_speech": "V-sep",
-    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B5%B0%E8%B7%AF",
-    "timestamp": "",
-    "jpg_path": "",
-    "components": [
-      "走",
-      "路"
     ]
   }
 ]
