@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "last_updated": "2026-12-11T16:07:10.171158+00:00",
+  "last_updated": "2026-12-11T16:45:40.966885+00:00",
   "summary": {
     "total_chapters_tracked": 15,
     "chapters": [
@@ -688,7 +688,7 @@
     "1-3:chapter_12": {
       "book": "1-3",
       "chapter": 12,
-      "overall_status": "READY_FOR_RECONCILIATION",
+      "overall_status": "PARTIALLY_INGESTED_AWAITING_MORE_NOTES",
       "tasks": {
         "A1_book_scan_deposit": {
           "status": "COMPLETED",
@@ -717,43 +717,20 @@
           "details": "22 cropped images in crops/1-3/ch-12/"
         },
         "C1_reconciliation_and_timestamps": {
-          "status": "READY",
-          "timestamps_populated": 0,
+          "status": "PARTIAL",
+          "timestamps_populated": 22,
           "total_vocab": 35,
-          "unreconciled_crops": [
-            "成績",
-            "到",
-            "大學",
-            "公司",
-            "花",
-            "加油",
-            "獎學金",
-            "久",
-            "計畫",
-            "累",
-            "念",
-            "念書",
-            "年",
-            "上班",
-            "時間",
-            "替",
-            "先",
-            "學費",
-            "希望",
-            "需要",
-            "以後",
-            "語言中心"
-          ],
-          "details": "0/35 items have timestamps; 22 new crop(s) ready to reconcile"
+          "unreconciled_crops": [],
+          "details": "22/35 items reconciled from current PDFs; awaiting remaining class notes"
         },
         "D1_notion_sync": {
-          "status": "READY",
-          "details": "Awaiting reconciliation & Notion upload for 22 new crop(s)"
+          "status": "PARTIAL",
+          "details": "22/35 cards reconciled (22 crops); awaiting remaining class notes"
         },
         "C2_anki_export": {
-          "status": "PENDING_TIMESTAMPS",
+          "status": "PARTIAL",
           "missing_from_anki": [],
-          "details": "Pending export script execution"
+          "details": "22/35 current timestamped items exported to Anki; awaiting remaining class notes"
         }
       }
     },
