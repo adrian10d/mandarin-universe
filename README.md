@@ -36,7 +36,7 @@ A structured learning data pipeline that transforms NTNU *Practical Audio-Visual
 | 1-2 | **Chapter 9** | `FULLY_INGESTED` | ✅ | ✅ (30 words) | ✅ (4 notes) | ✅ (32 crops) | ✅ (30/30 dates) | ✅ (30 exported) | ✅ |
 | 1-2 | **Chapter 10** | `FULLY_INGESTED` | ✅ | ✅ (34 words) | ✅ (4 notes) | ✅ (33 crops) | ✅ (34/34 dates) | ✅ (34 exported) | ✅ |
 | 1-3 | **Chapter 11** | `FULLY_INGESTED` | ✅ | ✅ (40 words) | ✅ (3 notes) | ✅ (40 crops) | ✅ (40/40 dates) | ✅ (40 exported) | ✅ |
-| 1-3 | **Chapter 12** | `READY_FOR_RECONCILIATION` | ✅ | ✅ (35 words) | ✅ (1 notes) | ✅ (22 crops) | ⏸️ | ⏸️ | ⏸️ |
+| 1-3 | **Chapter 12** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ✅ (35 words) | ✅ (1 notes) | ❌ | ⏸️ | ⏸️ | ⏸️ |
 | 1-3 | **Chapter 13** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 | 1-3 | **Chapter 14** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |
 | 1-3 | **Chapter 15** | `INPUTS_READY_PENDING_EXTRACTION` | ✅ | ⏳ | ❌ | ❌ | ⏸️ | ⏸️ | ⏸️ |

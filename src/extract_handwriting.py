@@ -19,9 +19,11 @@ from src.models import ChapterRef, ManifestEntry, WorksheetCropSpec
 from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
 from src.shared import (
     CROPS_JSON,
+    VOCABULARY_JSON,
     WORKSHEET_BOX_HEIGHT_PX,
     WORKSHEET_PAD_PX,
     clean_character_name,
+    entry_chapter_ref,
     load_crops_manifest,
     parse_chapter_ref_from_path,
     resolve_path_hint_chapter_ref,
@@ -42,6 +44,8 @@ GRID_COL_BOUNDARIES = GRID_NUM_COLS + 1
 
 DARK_PIXEL_THRESHOLD = 110
 LINE_DENSITY_THRESHOLD = 0.20
+CELL_INK_INSET_RATIO = 0.12
+MIN_CELL_INK_RATIO = 0.003
 MIN_CLUSTER_GAP_RATIO = 0.002
 LATTICE_TOLERANCE_RATIO = 0.0025
 
@@ -305,6 +309,22 @@ def compute_scaled_pad(box_height: float) -> float:
     return box_height * WORKSHEET_PAD_PX / float(WORKSHEET_BOX_HEIGHT_PX)
 
 
+def measure_cell_ink_ratio(rgb: NDArray[np.uint8], grid: GridGeometry, row: int, col: int) -> float:
+    """Returns fraction of dark/colored ink pixels (`min(R,G,B) < DARK_PIXEL_THRESHOLD`) inside one square."""
+    y, x, h, w = grid.cell_box(row, col, 1)
+    img_h, img_w = rgb.shape[:2]
+    my = round(h * CELL_INK_INSET_RATIO)
+    mx = round(w * CELL_INK_INSET_RATIO)
+    y1 = max(0, round(y + my))
+    y2 = min(img_h, round(y + h - my))
+    x1 = max(0, round(x + mx))
+    x2 = min(img_w, round(x + w) if col >= GRID_NUM_COLS else round(x + w - mx))
+    if y2 <= y1 or x2 <= x1:
+        return 0.0
+    patch = rgb[y1:y2, x1:x2]
+    return float((patch.min(axis=2) < DARK_PIXEL_THRESHOLD).mean())
+
+
 def crop_and_resize(
     source: Image.Image | str | Path,
     out_path: str | Path,
@@ -438,25 +458,107 @@ def _update_crops_manifest(
     print(f"  [+] Manifest updated ({target_ref.key}): {manifest_target}")
 
 
-def _extract_page_crops(
-    pdf_path: str,
+def _load_chapter_vocab_names(target_ref: ChapterRef | None, vocab_path: str | Path | None) -> set[str]:
+    """Loads cleaned syllabus vocabulary words for `target_ref`, or an empty set if unavailable."""
+    if target_ref is None:
+        return set()
+    target = Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON)
+    if not target.is_file():
+        return set()
+    try:
+        items = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    if not isinstance(items, list):
+        return set()
+    names: set[str] = set()
+    for item in items:
+        if isinstance(item, dict) and entry_chapter_ref(item) == target_ref:
+            raw_char = str(item.get("character") or "").strip()
+            cleaned = clean_character_name(raw_char) if raw_char else ""
+            if cleaned:
+                names.add(cleaned)
+    return names
+
+
+def _validate_partial_vocab_specs(
+    parsed_specs: list[tuple[int, WorksheetCropSpec]],
+    chapter_vocab: set[str],
+    target_ref: ChapterRef | None,
+) -> list[str]:
+    """Rejects truncated substrings of chapter vocabulary unless accompanied by the full word on that row."""
+    if not chapter_vocab or target_ref is None:
+        return []
+    row_names: dict[tuple[int, int | None], set[str]] = defaultdict(set)
+    for page_num, spec in parsed_specs:
+        row_names[(page_num, spec.row)].add(spec.name)
+
+    errors: list[str] = []
+    for page_num, spec in parsed_specs:
+        if spec.name in chapter_vocab:
+            continue
+        superstrings = sorted(word for word in chapter_vocab if spec.name in word and word != spec.name)
+        if not superstrings:
+            continue
+        same_row = row_names[(page_num, spec.row)]
+        if any(word in same_row for word in superstrings):
+            continue
+        matches = ", ".join(f"'{word}'" for word in superstrings)
+        errors.append(
+            f"Incomplete word '{spec.name}' at p{page_num} r{spec.row} c{spec.col}: "
+            f"not in {target_ref.key} vocabulary and matches partial substring of {matches}."
+        )
+    return errors
+
+
+def _validate_page_specs(
+    page_img: Image.Image,
+    grid: GridGeometry,
+    page_num: int,
+    specs: list[WorksheetCropSpec],
+) -> list[str]:
+    """Validates row bounds, character count parity, and per-cell ink presence before writing crops."""
+    rgb = np.asarray(page_img.convert("RGB"), dtype=np.uint8)
+    errors: list[str] = []
+    for spec in specs:
+        if spec.row is None or spec.row >= grid.num_rows:
+            errors.append(f"Row {spec.row} for '{spec.name}' exceeds detected {grid.num_rows}-row grid.")
+            continue
+        if len(spec.name) != spec.char_count:
+            errors.append(
+                f"Character count mismatch for '{spec.name}' (p{page_num} r{spec.row} c{spec.col}): "
+                f"name has {len(spec.name)} character(s) but char_count={spec.char_count}."
+            )
+            continue
+        for offset in range(spec.char_count):
+            col = spec.col + offset
+            ink_ratio = measure_cell_ink_ratio(rgb, grid, spec.row, col)
+            if ink_ratio < MIN_CELL_INK_RATIO:
+                expected_char = spec.name[offset]
+                errors.append(
+                    f"Missing handwritten character '{expected_char}' (slot {offset + 1}/{spec.char_count}) "
+                    f"for '{spec.name}' at p{page_num} r{spec.row} c{col} "
+                    f"(ink density {ink_ratio:.3%} < {MIN_CELL_INK_RATIO:.2%})."
+                )
+    return errors
+
+
+def _write_page_crops(
+    page_img: Image.Image,
+    grid: GridGeometry,
+    source_name: str,
     page_num: int,
     specs: list[WorksheetCropSpec],
     out_dir: str,
     target_height: int,
     resolved_date: str | None,
 ) -> dict[str, dict[str, Any]]:
-    """Rasterizes one PDF page, detects its grid, crops specs, and returns manifest entries."""
-    page_img = _rasterize_pdf_page(pdf_path, page_num)
-    grid = detect_template_grid(page_img)
+    """Crops validated specs from one rendered page and returns manifest entries."""
     pad_px = compute_scaled_pad(grid.box_height)
-    source_name = Path(pdf_path).name
     entries: dict[str, dict[str, Any]] = {}
 
     for spec in specs:
-        if spec.row is None or spec.row >= grid.num_rows:
-            msg = f"Row {spec.row} for '{spec.name}' exceeds detected {grid.num_rows}-row grid."
-            raise ValueError(msg)
+        assert spec.row is not None
         y, x, h, w = grid.cell_box(spec.row, spec.col, spec.char_count)
         out_file = Path(out_dir) / f"{spec.name}.jpg"
         crop_and_resize(page_img, out_file, y, x, h, w, target_height, pad_px=pad_px)
@@ -489,27 +591,48 @@ def process_pdf(
     *,
     write_manifest: bool = True,
     manifest_path: str | Path | None = None,
+    vocab_path: str | Path | None = None,
     chapter: int | str | ChapterRef | None = None,
     book: str | None = None,
     page: int = 1,
     render_contact_sheet: bool = True,
 ) -> None:
-    """Rasterizes referenced PDF pages, auto-detects 16x9 template squares, and crops boxes."""
+    """Rasterizes referenced PDF pages, validates every character box atomically, and crops boxes."""
     if write_manifest or chapter is not None or book is not None:
         target_ref: ChapterRef | None = _resolve_manifest_ref(out_dir, chapter, book)
     else:
         target_ref = parse_chapter_ref_from_path(out_dir)
     resolved_date = date_str if date_str is not None else extract_date_from_filename(Path(pdf_path).name)
+    parsed_specs = parse_words_spec(words, default_page=page)
     specs_by_page: dict[int, list[WorksheetCropSpec]] = defaultdict(list)
-    for page_num, spec in parse_words_spec(words, default_page=page):
+    for page_num, spec in parsed_specs:
         specs_by_page[page_num].append(spec)
 
-    new_entries: dict[str, dict[str, Any]] = {}
+    chapter_vocab = _load_chapter_vocab_names(target_ref, vocab_path)
+    validation_errors = _validate_partial_vocab_specs(parsed_specs, chapter_vocab, target_ref)
+
+    rendered_pages: list[tuple[int, Image.Image, GridGeometry, list[WorksheetCropSpec]]] = []
     for page_num in sorted(specs_by_page):
-        page_entries = _extract_page_crops(
-            pdf_path,
+        page_img = _rasterize_pdf_page(pdf_path, page_num)
+        grid = detect_template_grid(page_img)
+        page_specs = specs_by_page[page_num]
+        validation_errors.extend(_validate_page_specs(page_img, grid, page_num, page_specs))
+        rendered_pages.append((page_num, page_img, grid, page_specs))
+
+    if validation_errors:
+        joined = "\n  - ".join(validation_errors)
+        msg = f"Handwriting extraction aborted ({len(validation_errors)} validation error(s)):\n  - {joined}"
+        raise ValueError(msg)
+
+    source_name = Path(pdf_path).name
+    new_entries: dict[str, dict[str, Any]] = {}
+    for page_num, page_img, grid, page_specs in rendered_pages:
+        page_entries = _write_page_crops(
+            page_img,
+            grid,
+            source_name,
             page_num,
-            specs_by_page[page_num],
+            page_specs,
             out_dir,
             target_height,
             resolved_date,
@@ -540,6 +663,11 @@ def main() -> None:
     parser.add_argument("--date", default=None, help="Explicit date (YYYY-MM-DD) if not parsed from filename")
     parser.add_argument("--page", type=int, default=1, help="Default 1-indexed PDF page number (default: 1)")
     parser.add_argument("--manifest", default=None, help="Unified crops manifest JSON (default: data/crops.json)")
+    parser.add_argument(
+        "--vocab",
+        default=None,
+        help="Master vocabulary JSON for partial-word validation (default: data/vocabulary.json)",
+    )
     parser.add_argument("--book", default=None, help="Book ID when not inferred from --out-dir")
     parser.add_argument("--chapter", default=None, help="Chapter ('<book>:<ch>' or N) when not inferred from --out-dir")
     parser.add_argument("--no-manifest", action="store_true", help="Do not write/update data/crops.json")
@@ -560,6 +688,7 @@ def main() -> None:
             args.date,
             write_manifest=not args.no_manifest,
             manifest_path=args.manifest,
+            vocab_path=args.vocab,
             chapter=args.chapter,
             book=args.book,
             page=args.page,

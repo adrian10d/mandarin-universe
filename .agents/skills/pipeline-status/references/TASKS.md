@@ -10,7 +10,7 @@ Canonical task definitions and dependencies for the Mandarin NTNU ingestion and 
 
 ## Track B — Handwriting Cropper (`handwriting-crop` -> `handwriting-cropper`)
 * **`TASK_B1_CLASS_NOTES_DEPOSIT`:** Class note worksheet PDF(s) deposited in `class-notes/{BOOK}/ch-{N}/`.
-* **`TASK_B2_HANDWRITING_GRID_EXTRACTION`:** Inspect handwritten `16x9` grids sequentially per PDF, transcribe 0-based `row`/`col` + 1-based `page` JSON (`words.json`), run `./venv/bin/python -m src.extract_handwriting` to render 380px JPGs, update `data/crops.json`, and emit `contact_sheet.png`.
+* **`TASK_B2_HANDWRITING_GRID_EXTRACTION`:** Inspect handwritten `16x9` grids sequentially per PDF, abort with a hard error if any character in a word is blank/unwritten, transcribe 0-based `row`/`col` + 1-based `page` JSON (`words.json`), and run `./venv/bin/python -m src.extract_handwriting` (which atomically validates per-cell ink presence, `len(name) == char_count`, and chapter-vocabulary partial-word completeness before writing 380px JPGs, updating `data/crops.json`, and emitting `contact_sheet.png`).
 * **`TASK_B3` (Contact-Sheet QA):** Visually inspect `contact_sheet.png` to confirm zero clipped strokes or shifted labels; escalate to `Model: "pro"` on dense/ambiguous sheets.
 
 ## Track C — Local Reconciliation & Anki TSV Export (`notion-sync` -> `notion-syncer`)
