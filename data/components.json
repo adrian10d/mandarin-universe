@@ -56,6 +56,14 @@
     "components": []
   },
   {
+    "character": "⺈",
+    "category": "Radical",
+    "pinyin": "dāo",
+    "english": "knife-top / wrapping radical (variant of 刀)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E2%BA%88",
+    "components": []
+  },
+  {
     "character": "刀",
     "category": "Radical",
     "pinyin": "dāo",
@@ -173,6 +181,14 @@
     "pinyin": "chuò",
     "english": "walk / movement radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%BE%B6",
+    "components": []
+  },
+  {
+    "character": "巛",
+    "category": "Radical",
+    "pinyin": "chuān",
+    "english": "river, stream radical (Kangxi 47)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%9B",
     "components": []
   },
   {
@@ -520,6 +536,14 @@
     "components": []
   },
   {
+    "character": "爿",
+    "category": "Radical",
+    "pinyin": "qiáng",
+    "english": "split wood / half tree trunk radical (Kangxi 90)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%88%BF",
+    "components": []
+  },
+  {
     "character": "犬",
     "category": "Radical",
     "pinyin": "quǎn",
@@ -824,6 +848,14 @@
     "components": []
   },
   {
+    "character": "糸",
+    "category": "Radical",
+    "pinyin": "mì",
+    "english": "fine silk, thread radical (Kangxi 120)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B3%B8",
+    "components": []
+  },
+  {
     "character": "米",
     "category": "Radical",
     "pinyin": "mǐ",
@@ -904,6 +936,14 @@
     "components": []
   },
   {
+    "character": "羽",
+    "category": "Radical",
+    "pinyin": "yǔ",
+    "english": "feather, plume, wing radical (Kangxi 124)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%BE%BD",
+    "components": []
+  },
+  {
     "character": "至",
     "category": "Radical",
     "pinyin": "zhì",
@@ -936,6 +976,14 @@
     "components": []
   },
   {
+    "character": "镸",
+    "category": "Radical",
+    "pinyin": "cháng",
+    "english": "long hair / long radical (Kangxi 168)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%95%B8",
+    "components": []
+  },
+  {
     "character": "車",
     "category": "Radical",
     "pinyin": "chē",
@@ -949,6 +997,14 @@
     "pinyin": "dòu",
     "english": "bean / pea radical",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B1%86",
+    "components": []
+  },
+  {
+    "character": "谷",
+    "category": "Radical",
+    "pinyin": "gǔ",
+    "english": "valley, gorge, ravine radical (Kangxi 150)",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B0%B7",
     "components": []
   },
   {
@@ -1251,6 +1307,14 @@
     "components": []
   },
   {
+    "character": "已",
+    "category": "Component",
+    "pinyin": "yǐ",
+    "english": "already; finished; to stop",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%B2",
+    "components": []
+  },
+  {
     "character": "巴",
     "category": "Component",
     "pinyin": "bā",
@@ -1282,6 +1346,14 @@
     "pinyin": "guài",
     "english": "decisive / parted component",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%AC",
+    "components": []
+  },
+  {
+    "character": "毌",
+    "category": "Component",
+    "pinyin": "guàn",
+    "english": "pierce / old form of 貫 component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%AF%8C",
     "components": []
   },
   {
@@ -1406,6 +1478,22 @@
       "亻",
       "寸"
     ]
+  },
+  {
+    "character": "丱",
+    "category": "Component",
+    "pinyin": "guàn",
+    "english": "two tufts of hair / ore component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%B1",
+    "components": []
+  },
+  {
+    "character": "冎",
+    "category": "Component",
+    "pinyin": "guǎ",
+    "english": "bone component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%86%8E",
+    "components": []
   },
   {
     "character": "号",
@@ -1534,6 +1622,17 @@
     "components": []
   },
   {
+    "character": "召",
+    "category": "Component",
+    "pinyin": "zhào",
+    "english": "to summon, to call, to beckon",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8F%AC",
+    "components": [
+      "刀",
+      "口"
+    ]
+  },
+  {
     "character": "主",
     "category": "Component",
     "pinyin": "zhǔ",
@@ -1550,7 +1649,10 @@
     "pinyin": "ěr",
     "english": "you / that component",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%94",
-    "components": []
+    "components": [
+      "⺈",
+      "小"
+    ]
   },
   {
     "character": "成",
@@ -1694,6 +1796,18 @@
     ]
   },
   {
+    "character": "巠",
+    "category": "Component",
+    "pinyin": "jīng",
+    "english": "underground river / flowing water component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A0",
+    "components": [
+      "一",
+      "巛",
+      "工"
+    ]
+  },
+  {
     "character": "狂",
     "category": "Component",
     "pinyin": "kuáng",
@@ -1732,6 +1846,17 @@
     "components": [
       "耂",
       "子"
+    ]
+  },
+  {
+    "character": "系",
+    "category": "Component",
+    "pinyin": "xì",
+    "english": "system; line, link, connection",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B3%BB",
+    "components": [
+      "丿",
+      "糸"
     ]
   },
   {
@@ -1994,6 +2119,17 @@
     "components": []
   },
   {
+    "character": "咼",
+    "category": "Component",
+    "pinyin": "guō",
+    "english": "awry / crooked mouth component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%92%BC",
+    "components": [
+      "冎",
+      "口"
+    ]
+  },
+  {
     "character": "曷",
     "category": "Component",
     "pinyin": "hé",
@@ -2034,6 +2170,17 @@
     "components": [
       "冖",
       "車"
+    ]
+  },
+  {
+    "character": "泉",
+    "category": "Component",
+    "pinyin": "quán",
+    "english": "spring, fountain; wealth",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B3%89",
+    "components": [
+      "白",
+      "水"
     ]
   },
   {
@@ -2095,7 +2242,10 @@
     "pinyin": "zhāo",
     "english": "bright / luminous component",
     "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%98%AD",
-    "components": []
+    "components": [
+      "日",
+      "召"
+    ]
   },
   {
     "character": "哉",
@@ -2171,6 +2321,17 @@
     ]
   },
   {
+    "character": "貫",
+    "category": "Component",
+    "pinyin": "guàn",
+    "english": "to pierce, to string up",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B2%AB",
+    "components": [
+      "毌",
+      "貝"
+    ]
+  },
+  {
     "character": "婁",
     "category": "Component",
     "pinyin": "lóu",
@@ -2194,6 +2355,18 @@
     ]
   },
   {
+    "character": "象",
+    "category": "Component",
+    "pinyin": "xiàng",
+    "english": "elephant; figure, image",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B1%A1",
+    "components": [
+      "⺈",
+      "口",
+      "豕"
+    ]
+  },
+  {
     "character": "埶",
     "category": "Component",
     "pinyin": "yì",
@@ -2210,6 +2383,17 @@
     "components": [
       "艹",
       "隹"
+    ]
+  },
+  {
+    "character": "尌",
+    "category": "Component",
+    "pinyin": "shù",
+    "english": "to prop up; to stand something up component",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%8C",
+    "components": [
+      "壴",
+      "寸"
     ]
   },
   {
@@ -2527,6 +2711,26 @@
     ]
   },
   {
+    "character": "右",
+    "category": "Character",
+    "pinyin": "yòu",
+    "english": "right; right-wing",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8F%B3",
+    "components": [
+      "口"
+    ]
+  },
+  {
+    "character": "左",
+    "category": "Character",
+    "pinyin": "zuǒ",
+    "english": "left; unorthodox, improper",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A6",
+    "components": [
+      "工"
+    ]
+  },
+  {
     "character": "池",
     "category": "Character",
     "pinyin": "chí",
@@ -2613,6 +2817,17 @@
     "components": [
       "夕",
       "口"
+    ]
+  },
+  {
+    "character": "收",
+    "category": "Character",
+    "pinyin": "shōu",
+    "english": "to collect, to gather, to receive",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%94%B6",
+    "components": [
+      "丩",
+      "攵"
     ]
   },
   {
@@ -2823,6 +3038,17 @@
     "components": [
       "辶",
       "卬"
+    ]
+  },
+  {
+    "character": "壯",
+    "category": "Character",
+    "pinyin": "zhuàng",
+    "english": "big, large; robust, strong",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A3%AF",
+    "components": [
+      "爿",
+      "士"
     ]
   },
   {
@@ -3275,6 +3501,17 @@
     ]
   },
   {
+    "character": "畏",
+    "category": "Character",
+    "pinyin": "wèi",
+    "english": "to fear, dread, awe",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%95%8F",
+    "components": [
+      "田",
+      "一"
+    ]
+  },
+  {
     "character": "相",
     "category": "Character",
     "pinyin": "xiāng",
@@ -3283,6 +3520,17 @@
     "components": [
       "木",
       "目"
+    ]
+  },
+  {
+    "character": "係",
+    "category": "Character",
+    "pinyin": "xì",
+    "english": "system; connection; to relate to",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BF%82",
+    "components": [
+      "亻",
+      "系"
     ]
   },
   {
@@ -3462,6 +3710,17 @@
     ]
   },
   {
+    "character": "套",
+    "category": "Character",
+    "pinyin": "tào",
+    "english": "case, cover, envelope, wrapper; suite",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%97",
+    "components": [
+      "大",
+      "镸"
+    ]
+  },
+  {
     "character": "特",
     "category": "Character",
     "pinyin": "tè",
@@ -3481,6 +3740,17 @@
     "components": [
       "木",
       "交"
+    ]
+  },
+  {
+    "character": "浴",
+    "category": "Character",
+    "pinyin": "yù",
+    "english": "to bathe, to shower, to wash",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%B5%B4",
+    "components": [
+      "氵",
+      "谷"
     ]
   },
   {
@@ -3662,6 +3932,17 @@
     ]
   },
   {
+    "character": "習",
+    "category": "Character",
+    "pinyin": "xí",
+    "english": "to study, to practice; habit",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%BF%92",
+    "components": [
+      "羽",
+      "白"
+    ]
+  },
+  {
     "character": "做",
     "category": "Character",
     "pinyin": "zuò",
@@ -3706,6 +3987,17 @@
     ]
   },
   {
+    "character": "超",
+    "category": "Character",
+    "pinyin": "chāo",
+    "english": "to exceed, to surpass; super-",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B6%85",
+    "components": [
+      "走",
+      "召"
+    ]
+  },
+  {
     "character": "道",
     "category": "Character",
     "pinyin": "dào",
@@ -3736,6 +4028,17 @@
     "components": [
       "飠",
       "反"
+    ]
+  },
+  {
+    "character": "過",
+    "category": "Character",
+    "pinyin": "guò",
+    "english": "to pass, to cross; to go across",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%81%8E",
+    "components": [
+      "辶",
+      "咼"
     ]
   },
   {
@@ -3893,6 +4196,17 @@
     ]
   },
   {
+    "character": "話",
+    "category": "Character",
+    "pinyin": "huà",
+    "english": "talk, speech; language, dialect",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A9%B1",
+    "components": [
+      "言",
+      "舌"
+    ]
+  },
+  {
     "character": "較",
     "category": "Character",
     "pinyin": "jiào",
@@ -3901,6 +4215,17 @@
     "components": [
       "車",
       "交"
+    ]
+  },
+  {
+    "character": "經",
+    "category": "Character",
+    "pinyin": "jīng",
+    "english": "to pass through; classics; already",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B6%93",
+    "components": [
+      "糹",
+      "巠"
     ]
   },
   {
@@ -3923,6 +4248,17 @@
     "components": [
       "女",
       "馬"
+    ]
+  },
+  {
+    "character": "像",
+    "category": "Character",
+    "pinyin": "xiàng",
+    "english": "picture, image; to resemble",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%83%8F",
+    "components": [
+      "亻",
+      "象"
     ]
   },
   {
@@ -3967,6 +4303,17 @@
     "components": [
       "广",
       "肉"
+    ]
+  },
+  {
+    "character": "慣",
+    "category": "Character",
+    "pinyin": "guàn",
+    "english": "habit, custom; accustomed to",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%85%A3",
+    "components": [
+      "忄",
+      "貫"
     ]
   },
   {
@@ -4070,6 +4417,17 @@
     ]
   },
   {
+    "character": "廚",
+    "category": "Character",
+    "pinyin": "chú",
+    "english": "kitchen; closet, cupboard",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BB%9A",
+    "components": [
+      "广",
+      "尌"
+    ]
+  },
+  {
     "character": "請",
     "category": "Character",
     "pinyin": "qǐng",
@@ -4078,6 +4436,17 @@
     "components": [
       "言",
       "青"
+    ]
+  },
+  {
+    "character": "線",
+    "category": "Character",
+    "pinyin": "xiàn",
+    "english": "line, thread, wire; clue",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B7%9A",
+    "components": [
+      "糹",
+      "泉"
     ]
   },
   {
@@ -4144,6 +4513,17 @@
     "components": [
       "豸",
       "苗"
+    ]
+  },
+  {
+    "character": "器",
+    "category": "Character",
+    "pinyin": "qì",
+    "english": "device, instrument, tool; vessel",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%99%A8",
+    "components": [
+      "口",
+      "犬"
     ]
   },
   {
@@ -4223,6 +4603,18 @@
     "components": [
       "是",
       "頁"
+    ]
+  },
+  {
+    "character": "關",
+    "category": "Character",
+    "pinyin": "guān",
+    "english": "to close, to shut; barrier; relation",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%97%9C",
+    "components": [
+      "門",
+      "幺",
+      "丱"
     ]
   },
   {
