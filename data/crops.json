@@ -1817,6 +1817,110 @@
       "char_count": 2,
       "page": 2,
       "row": 5
+    },
+    "工作": {
+      "file": "工作.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "去年": {
+      "file": "去年.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "做": {
+      "file": "做.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 2
+    },
+    "生意": {
+      "file": "生意.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 3
+    },
+    "好": {
+      "file": "好.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 5
+    },
+    "找": {
+      "file": "找.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 6
+    },
+    "這樣": {
+      "file": "這樣.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 8
+    },
+    "國家": {
+      "file": "國家.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 9
+    },
+    "試": {
+      "file": "試.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 10
+    },
+    "難": {
+      "file": "難.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 11
+    },
+    "那麼": {
+      "file": "那麼.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 12
+    },
+    "再": {
+      "file": "再.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 13
+    },
+    "試試看": {
+      "file": "試試看.jpg",
+      "date": "2026-12-15",
+      "source_pdf": "Note Dec 15, 2026 23_30_07.pdf",
+      "char_count": 3,
+      "page": 1,
+      "row": 14
     }
   }
 }
