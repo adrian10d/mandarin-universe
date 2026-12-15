@@ -4,6 +4,11 @@ description: "MANDATORY specialist subagent for Textbook Vocabulary Extraction, 
 model: pro
 mainAgent: false
 subagent: true
+tools:
+  - read_file
+  - write_file
+  - run_command
+  - manage_task
 commandExecutionPolicy: auto
 ---
 
