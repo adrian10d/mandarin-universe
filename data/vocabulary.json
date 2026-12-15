@@ -6627,5 +6627,568 @@
       "冂",
       "冉"
     ]
+  },
+  {
+    "character": "成績",
+    "pinyin": "chéngjī",
+    "english": "grades",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%90%E7%B8%BE",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/成績.jpg",
+    "components": [
+      "成",
+      "績"
+    ]
+  },
+  {
+    "character": "到",
+    "pinyin": "dào",
+    "english": "to go/come to",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%88%B0",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/到.jpg",
+    "components": [
+      "至",
+      "刂"
+    ]
+  },
+  {
+    "character": "大學",
+    "pinyin": "dàxué",
+    "english": "university",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%A7%E5%AD%B8",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/大學.jpg",
+    "components": [
+      "大",
+      "學"
+    ]
+  },
+  {
+    "character": "公司",
+    "pinyin": "gōngsī",
+    "english": "company",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%85%AC%E5%8F%B8",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/公司.jpg",
+    "components": [
+      "公",
+      "司"
+    ]
+  },
+  {
+    "character": "花",
+    "pinyin": "huā",
+    "english": "to spend (time or money)",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%8A%B1",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/花.jpg",
+    "components": [
+      "艹",
+      "化"
+    ]
+  },
+  {
+    "character": "加油",
+    "pinyin": "jiāyóu",
+    "english": "keep up the good work",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8A%A0%E6%B2%B9",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/加油.jpg",
+    "components": [
+      "加",
+      "油"
+    ]
+  },
+  {
+    "character": "獎學金",
+    "pinyin": "jiǎngxuéjīn",
+    "english": "scholarship",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%8D%8E%E5%AD%B8%E9%87%91",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/獎學金.jpg",
+    "components": [
+      "獎",
+      "學",
+      "金"
+    ]
+  },
+  {
+    "character": "久",
+    "pinyin": "jiǔ",
+    "english": "long (time)",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B9%85",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/久.jpg",
+    "components": [
+      "勹",
+      "丿"
+    ]
+  },
+  {
+    "character": "計畫",
+    "pinyin": "jìhuà",
+    "english": "to plan to",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A8%88%E7%95%AB",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/計畫.jpg",
+    "components": [
+      "計",
+      "畫"
+    ]
+  },
+  {
+    "character": "累",
+    "pinyin": "lèi",
+    "english": "tired",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%B4%AF",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/累.jpg",
+    "components": [
+      "田",
+      "糸"
+    ]
+  },
+  {
+    "character": "念",
+    "pinyin": "niàn",
+    "english": "to study",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BF%B5",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/念.jpg",
+    "components": [
+      "今",
+      "心"
+    ]
+  },
+  {
+    "character": "念書",
+    "pinyin": "niànshū",
+    "english": "to study",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V-sep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BF%B5%E6%9B%B8",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/念書.jpg",
+    "components": [
+      "念",
+      "書"
+    ]
+  },
+  {
+    "character": "年",
+    "pinyin": "nián",
+    "english": "measure word for year",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "M",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B9%B4",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/年.jpg",
+    "components": [
+      "干"
+    ]
+  },
+  {
+    "character": "上班",
+    "pinyin": "shàngbān",
+    "english": "to go to work",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V-sep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8A%E7%8F%AD",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/上班.jpg",
+    "components": [
+      "上",
+      "班"
+    ]
+  },
+  {
+    "character": "時間",
+    "pinyin": "shíjiān",
+    "english": "time",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%99%82%E9%96%93",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/時間.jpg",
+    "components": [
+      "時",
+      "間"
+    ]
+  },
+  {
+    "character": "替",
+    "pinyin": "tì",
+    "english": "for, on behalf of",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Prep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%9B%BF",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/替.jpg",
+    "components": [
+      "夫",
+      "日"
+    ]
+  },
+  {
+    "character": "先",
+    "pinyin": "xiān",
+    "english": "first",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%85%88",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/先.jpg",
+    "components": [
+      "土",
+      "儿"
+    ]
+  },
+  {
+    "character": "學費",
+    "pinyin": "xuéfèi",
+    "english": "tuition",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%AD%B8%E8%B2%BB",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/學費.jpg",
+    "components": [
+      "學",
+      "費"
+    ]
+  },
+  {
+    "character": "希望",
+    "pinyin": "xīwàng",
+    "english": "to hope",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vst",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B8%8C%E6%9C%9B",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/希望.jpg",
+    "components": [
+      "希",
+      "望"
+    ]
+  },
+  {
+    "character": "需要",
+    "pinyin": "xūyào",
+    "english": "to need",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vst",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9C%80%E8%A6%81",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/需要.jpg",
+    "components": [
+      "需",
+      "要"
+    ]
+  },
+  {
+    "character": "以後",
+    "pinyin": "yǐhòu",
+    "english": "in the future / afterwards",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BB%A5%E5%BE%8C",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/以後.jpg",
+    "components": [
+      "以",
+      "後"
+    ]
+  },
+  {
+    "character": "語言中心",
+    "pinyin": "yǔyán zhōngxīn",
+    "english": "language center",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%AA%9E%E8%A8%80%E4%B8%AD%E5%BF%83",
+    "timestamp": "2026-12-11",
+    "jpg_path": "crops/1-3/ch-12/語言中心.jpg",
+    "components": [
+      "語",
+      "言",
+      "中",
+      "心"
+    ]
+  },
+  {
+    "character": "國家",
+    "pinyin": "guójiā",
+    "english": "country",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9C%8B%E5%AE%B6",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/國家.jpg",
+    "components": [
+      "國",
+      "家"
+    ]
+  },
+  {
+    "character": "工作",
+    "pinyin": "gōngzuò",
+    "english": "to work / job, work",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi, N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A5%E4%BD%9C",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/工作.jpg",
+    "components": [
+      "工",
+      "作"
+    ]
+  },
+  {
+    "character": "好",
+    "pinyin": "hǎo",
+    "english": "easy to",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%BD",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/好.jpg",
+    "components": [
+      "女",
+      "子"
+    ]
+  },
+  {
+    "character": "那麼",
+    "pinyin": "nàme",
+    "english": "then",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Ptc",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%82%A3%E9%BA%BC",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/那麼.jpg",
+    "components": [
+      "那",
+      "麼"
+    ]
+  },
+  {
+    "character": "難",
+    "pinyin": "nán",
+    "english": "hard to, difficult to",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%9B%A3",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/難.jpg",
+    "components": [
+      "堇",
+      "隹"
+    ]
+  },
+  {
+    "character": "去年",
+    "pinyin": "qùnián",
+    "english": "last year",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%8E%BB%E5%B9%B4",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/去年.jpg",
+    "components": [
+      "去",
+      "年"
+    ]
+  },
+  {
+    "character": "試",
+    "pinyin": "shì",
+    "english": "to try",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A9%A6",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/試.jpg",
+    "components": [
+      "言",
+      "式"
+    ]
+  },
+  {
+    "character": "試試看",
+    "pinyin": "shìshìkàn",
+    "english": "to give it a try, to try and see what happens",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A9%A6%E8%A9%A6%E7%9C%8B",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/試試看.jpg",
+    "components": [
+      "試",
+      "看"
+    ]
+  },
+  {
+    "character": "生意",
+    "pinyin": "shēngyì",
+    "english": "business",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%9F%E6%84%8F",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/生意.jpg",
+    "components": [
+      "生",
+      "意"
+    ]
+  },
+  {
+    "character": "這樣",
+    "pinyin": "zhèyàng",
+    "english": "this kind (of)",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%80%99%E6%A8%A3",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/這樣.jpg",
+    "components": [
+      "這",
+      "樣"
+    ]
+  },
+  {
+    "character": "找",
+    "pinyin": "zhǎo",
+    "english": "to look for",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%89%BE",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/找.jpg",
+    "components": [
+      "扌",
+      "戈"
+    ]
+  },
+  {
+    "character": "做",
+    "pinyin": "zuò",
+    "english": "to do, to engage in",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%81%9A",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/做.jpg",
+    "components": [
+      "亻",
+      "故"
+    ]
+  },
+  {
+    "character": "再",
+    "pinyin": "zài",
+    "english": "again",
+    "book": "1-3",
+    "chapter": 12,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%86%8D",
+    "timestamp": "2026-12-15",
+    "jpg_path": "crops/1-3/ch-12/再.jpg",
+    "components": [
+      "一",
+      "冂",
+      "冉"
+    ]
   }
 ]

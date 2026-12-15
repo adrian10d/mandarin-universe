@@ -18,8 +18,9 @@ Use `./venv/bin/python` for all commands.
 Process each deposited PDF in the chapter notes folder **sequentially** (never overwrite prior `data/crops.json` entries for `{BOOK}:{N}` from earlier notes):
 1. Inspect every page of a target PDF visually (`page` is **strictly 1-based**, e.g. `1`, `2`, `3`).
 2. Identify handwritten words and their grid positions using **0-based** `row` (`0..15`) and **0-based** `col` (`0..8`, inclusive of columns 0 through 8 on the 9-column template).
+   * **Hard-Error Rule — Missing or Incomplete Characters:** Cross-check every handwritten row against both the worksheet's left-column Pinyin/English prompt and (when available) the chapter's vocabulary in `data/vocabulary.json`. If **any** character of a word is blank or unwritten on the PDF (e.g., prompt `shíjiān` / `時間` with only `時` written and `col: 1` blank), **NEVER** truncate, downgrade, or skip the word (do **NOT** emit `{"name": "時", "char_count": 1}`). Immediately **ABORT** with `STATUS: ERROR — INCOMPLETE HANDWRITING` reporting the exact PDF, page, row, column, expected word, and missing character(s) so the user can fix the source PDF.
    * *10-Column Edge Clamping (`col: 9`):* When writing overflows slightly into a 10th horizontal box on a row (e.g., numbers `一`–`十`), specify `"col": 9`; `src/extract_handwriting.py` clamps the boundary cleanly to the worksheet edge.
-   * For multi-character words, set `"char_count"` to the number of consecutive horizontal boxes spanned (`row, col .. col + char_count - 1`). Pass `null` entries when using flat row-sequential arrays without explicit coordinates.
+   * For multi-character words, set `"char_count"` to the number of consecutive horizontal boxes spanned (`row, col .. col + char_count - 1`), which must strictly equal `len(name)`. Pass `null` entries when using flat row-sequential arrays without explicit coordinates.
 3. Write a per-PDF coordinate file `scratch/ch{N}_note{K}_words.json`:
    ```json
    [
@@ -33,7 +34,12 @@ Process each deposited PDF in the chapter notes folder **sequentially** (never o
 
 ## Step 2: Run Auto Grid Detection & Cropping (`TASK_B2`)
 
-Run `src/extract_handwriting.py` for each PDF in sequence. By default it detects the outer template frame at 600 DPI, applies symmetric proportional padding, resizes to `380px` height, parses dates from the PDF filename (`--date YYYY-MM-DD` optional), **merges** cleanly into `data/crops.json` (keyed by `<book>:<chapter>`), and regenerates `contact_sheet.png`:
+Run `src/extract_handwriting.py` for each PDF in sequence. By default it detects the outer template frame at 600 DPI, applies **atomic pre-write hard-error validation** before writing any files, applies symmetric proportional padding, resizes to `380px` height, parses dates from the PDF filename (`--date YYYY-MM-DD` optional), **merges** cleanly into `data/crops.json` (keyed by `<book>:<chapter>`), and regenerates `contact_sheet.png`:
+
+* **Built-in Hard-Error Validation Gate (`src/extract_handwriting.py`):** Exits non-zero without writing any JPGs, updating `data/crops.json`, or rendering `contact_sheet.png` if any entry fails:
+  1. **Per-cell ink presence:** Every individual character square `col .. col + char_count - 1` must contain ink (`min(R, G, B) < 110` ratio >= `0.30%`); any blank/unwritten character slot aborts extraction with the exact missing character and grid coordinate.
+  2. **Character-count parity:** `len(name)` must equal `char_count`.
+  3. **Partial chapter-vocabulary substring guard:** When the chapter exists in `data/vocabulary.json`, rejects any unlisted proper substring of a chapter vocabulary word (e.g., `時` for `時間`) unless the full word is extracted on the same `(page, row)` as an intentional sub-crop.
 
 ```bash
 ./venv/bin/python -m src.extract_handwriting \

@@ -60,6 +60,16 @@ def _draw_worksheet_image(
                 pad = max(4, box_w // 4)
                 draw.rectangle((cx + pad, ry + pad, cx + box_w - pad, ry + box_h - pad), fill=cell_marks[(row, col)])
 
+    if cell_marks:
+        pad = max(4, box_w // 4)
+        for (row, col), color in cell_marks.items():
+            if col >= 9:
+                ry = y0 + row * row_step
+                cx = x0 + col * col_stride
+                x_hi = min(width - 1, cx + box_w - pad)
+                if cx + pad < x_hi:
+                    draw.rectangle((cx + pad, ry + pad, x_hi, ry + box_h - pad), fill=color)
+
     if erase_row0_top:
         draw.rectangle((x0 - 4, y0 - line_w - 2, x0 + 9 * col_stride + 4, y0 + line_w + 2), fill=(255, 255, 255))
 
@@ -187,9 +197,12 @@ def test_process_pdf_multipage_subcrops_clamping_and_cli(tmp_path: Path, monkeyp
         (0, 0): (220, 30, 30),  # red inside row 0, col 0
         (0, 1): (30, 180, 30),  # green inside row 0, col 1
         (2, 0): (30, 30, 220),  # blue inside row 2, col 0
+        (2, 1): (30, 30, 180),  # dark blue inside row 2, col 1
+        (3, 9): (20, 20, 20),  # black overflow ink inside row 3, col 9
     }
     p2_marks = {
         (0, 0): (230, 140, 20),  # orange inside p2 row 0, col 0
+        (0, 1): (200, 100, 20),  # dark orange inside p2 row 0, col 1
     }
     p1_img = _draw_worksheet_image(
         1275,
@@ -340,3 +353,110 @@ def _assert_process_pdf_error_bounds(pdf_path: Path, out_dir: Path, tmp_path: Pa
             write_manifest=False,
             render_contact_sheet=False,
         )
+
+
+def test_process_pdf_hard_errors_on_missing_character_and_partial_vocab(tmp_path: Path) -> None:
+    p1_img = _draw_worksheet_image(
+        1275,
+        1804,
+        x0=456,
+        y0=42,
+        box_w=86,
+        box_h=86,
+        col_stride=87,
+        row_step=108,
+        cell_marks={
+            (0, 0): (20, 20, 20),  # 計
+            (0, 1): (20, 20, 20),  # 畫
+            (3, 0): (20, 20, 20),  # 時 (col 1 for 間 is intentionally blank!)
+        },
+    )
+    pdf_path = tmp_path / "Note Dec 11, 2026 20_10_56.pdf"
+    p1_img.save(pdf_path, resolution=150.0)
+
+    vocab_file = tmp_path / "vocabulary.json"
+    vocab_file.write_text(
+        json.dumps(
+            [
+                {
+                    "character": "計畫",
+                    "pinyin": "jìhuà",
+                    "english": "plan",
+                    "book": "1-3",
+                    "chapter": 12,
+                    "category": "Vocabulary",
+                },
+                {
+                    "character": "時間",
+                    "pinyin": "shíjiān",
+                    "english": "time",
+                    "book": "1-3",
+                    "chapter": 12,
+                    "category": "Vocabulary",
+                },
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    out_dir = tmp_path / "crops" / "1-3" / "ch-12"
+    manifest_file = tmp_path / "crops.json"
+
+    # 1. Passing the full word '時間' (2 boxes) when col 1 is blank triggers a hard error atomically.
+    with pytest.raises(ValueError, match=r"Missing handwritten character '間'.*slot 2/2.*p1 r3 c1"):
+        extract_handwriting.process_pdf(
+            str(pdf_path),
+            [
+                {"name": "計畫", "char_count": 2, "row": 0, "col": 0, "page": 1},
+                {"name": "時間", "char_count": 2, "row": 3, "col": 0, "page": 1},
+            ],
+            str(out_dir),
+            manifest_path=manifest_file,
+            vocab_path=vocab_file,
+        )
+    # Atomic guarantee: neither '計畫.jpg' nor crops.json was written when validation failed.
+    assert not out_dir.exists()
+    assert not manifest_file.exists()
+
+    # 2. Silently downgrading '時間' to partial substring '時' (1 box) also triggers a hard error.
+    with pytest.raises(ValueError, match=r"Incomplete word '時'.*partial substring of '時間'"):
+        extract_handwriting.process_pdf(
+            str(pdf_path),
+            [
+                {"name": "計畫", "char_count": 2, "row": 0, "col": 0, "page": 1},
+                {"name": "時", "char_count": 1, "row": 3, "col": 0, "page": 1},
+            ],
+            str(out_dir),
+            manifest_path=manifest_file,
+            vocab_path=vocab_file,
+        )
+    assert not out_dir.exists()
+    assert not manifest_file.exists()
+
+    # 3. Mismatched len(name) != char_count triggers a hard error.
+    with pytest.raises(ValueError, match=r"Character count mismatch for '時間'.*2 character\(s\).*char_count=1"):
+        extract_handwriting.process_pdf(
+            str(pdf_path),
+            [{"name": "時間", "char_count": 1, "row": 3, "col": 0, "page": 1}],
+            str(out_dir),
+            manifest_path=manifest_file,
+            vocab_path=vocab_file,
+        )
+
+    # 4. Intentional sub-crop alongside full word on the same row is allowed when all boxes have ink.
+    extract_handwriting.process_pdf(
+        str(pdf_path),
+        [
+            {"name": "計畫", "char_count": 2, "row": 0, "col": 0, "page": 1},
+            {"name": "計", "char_count": 1, "row": 0, "col": 0, "page": 1},
+            {"name": "畫", "char_count": 1, "row": 0, "col": 1, "page": 1},
+        ],
+        str(out_dir),
+        manifest_path=manifest_file,
+        vocab_path=vocab_file,
+        render_contact_sheet=False,
+    )
+    assert (out_dir / "計畫.jpg").is_file()
+    assert (out_dir / "計.jpg").is_file()
+    assert (out_dir / "畫.jpg").is_file()
