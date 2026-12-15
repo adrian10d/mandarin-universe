@@ -5,6 +5,11 @@ model: flash
 mainAgent: false
 subagent: true
 inheritMcp: true
+tools:
+  - read_file
+  - write_file
+  - run_command
+  - manage_task
 commandExecutionPolicy: auto
 ---
 

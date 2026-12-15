@@ -4,6 +4,11 @@ description: "MANDATORY specialist subagent for Handwriting Practice PDF Row Tra
 model: flash
 mainAgent: false
 subagent: true
+tools:
+  - read_file
+  - write_file
+  - run_command
+  - manage_task
 commandExecutionPolicy: auto
 ---
 

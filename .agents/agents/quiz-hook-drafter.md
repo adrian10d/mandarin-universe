@@ -4,7 +4,9 @@ description: "MANDATORY specialist subagent for Handwriting Quiz Mental Hook Dra
 model: flash
 mainAgent: false
 subagent: true
-commandExecutionPolicy: auto
+tools:
+  - read_file
+  - write_file
 ---
 
 # Quiz Hook Drafter — `scratch/quiz_spec.json` (`quiz-prep`, Track F: `TASK_F2`)
