@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
-import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,8 +16,15 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
+    PipelinePaths,
+    count_anki_cards,
+    discover_crop_files,
     entry_chapter_ref,
     infer_known_book,
+    load_components,
+    load_vocabulary,
+    read_json,
+    write_json,
 )
 
 STATUS_PAGE_ID = "402ce150-ad87-80a1-bd15-f371ad9a974a"
@@ -44,20 +49,17 @@ _NOTION_STATE_MAP: dict[str, str] = {
 }
 
 
-def load_json(path: str) -> Any:
-    """Loads a JSON file if it exists on disk, otherwise returns None."""
-    target = Path(path)
-    if target.exists():
-        return json.loads(target.read_text(encoding="utf-8"))
-    return None
-
-
-def _load_notion_live_counts() -> tuple[int, int, int, int]:
+def _load_notion_live_counts(
+    workspace_root: Path,
+    *,
+    fallback: tuple[int, int, int, int],
+) -> tuple[int, int, int, int]:
     """Returns (total_live_cards, syllabus_cards, derivative_cards, cards_with_hw) from scratch audit files."""
-    audit_path = os.path.join(WORKSPACE_ROOT, "scratch", "existing_db.json")
-    if not Path(audit_path).exists():
-        audit_path = os.path.join(WORKSPACE_ROOT, "scratch", "full_db_audit.json")
-    audit_data = load_json(audit_path) or {}
+    scratch_dir = workspace_root / "scratch"
+    audit_path = scratch_dir / "existing_db.json"
+    if not audit_path.exists():
+        audit_path = scratch_dir / "full_db_audit.json"
+    audit_data = read_json(audit_path, {})
     results = audit_data.get("results", []) if isinstance(audit_data, dict) else []
     if results:
         total_live = len(results)
@@ -65,60 +67,45 @@ def _load_notion_live_counts() -> tuple[int, int, int, int]:
         derivatives = total_live - syllabus
         with_hw = len([r for r in results if r.get("Handwriting")])
         return total_live, syllabus, derivatives, with_hw
-    return 755, 343, 412, 332
+    return fallback
 
 
-def _collect_writing_crops(crops_dir: str) -> list[Path]:
-    """Walks crops directory recursively to collect genuine handwriting crop jpgs across all books."""
-    root = Path(crops_dir)
-    if not root.exists():
-        return []
-    crops: list[Path] = []
-    for dirpath, _, filenames in os.walk(root):
-        crops.extend(
-            Path(dirpath) / fname
-            for fname in filenames
-            if fname.endswith(".jpg") and not fname.startswith(("test_", "page_"))
-        )
-    return crops
-
-
-def _status_entry_ref(ch_info: dict[str, Any]) -> ChapterRef | None:
-    """Resolves a ChapterRef from an ingestion_status.json chapter entry."""
-    return entry_chapter_ref(ch_info)
-
-
-def collect_metrics() -> dict[str, Any]:
+def collect_metrics(paths: PipelinePaths | None = None) -> dict[str, Any]:
     """Collects global pipeline metrics from vocabulary, components, crops, Anki TSV, and status files."""
     today = datetime.now(UTC).strftime("%Y-%m-%d")
+    ws_root = paths.workspace_root if paths is not None else Path(WORKSPACE_ROOT)
+    vocab_path = paths.vocabulary_json if paths is not None else Path(VOCABULARY_JSON)
+    comp_path = paths.components_json if paths is not None else Path(COMPONENTS_JSON)
+    crops_path = paths.crops_dir if paths is not None else Path(CROPS_DIR)
+    anki_path = paths.anki_tsv if paths is not None else Path(ANKI_TSV)
+    status_path = paths.status_json if paths is not None else Path(STATUS_JSON_PATH)
 
-    vocab_data: list[dict[str, Any]] = load_json(VOCABULARY_JSON) or []
-    comp_data: list[dict[str, Any]] = load_json(COMPONENTS_JSON) or []
-    syllabus_master = len([x for x in vocab_data if x.get("category") in SYLLABUS_CATEGORIES and x.get("chapter")])
+    vocab_data = load_vocabulary(vocab_path)
+    comp_data = load_components(comp_path)
+    syllabus_entries = [x for x in vocab_data if x.get("category") in SYLLABUS_CATEGORIES and x.get("chapter")]
+    syllabus_master = len(syllabus_entries)
     derivatives_master = len(comp_data)
     total_master = syllabus_master + derivatives_master
+    local_with_hw = sum(1 for x in syllabus_entries if x.get("jpg_path"))
 
-    crops = _collect_writing_crops(CROPS_DIR)
+    crops = discover_crop_files(crops_path, recursive=True)
     total_crops = len(crops)
     unique_crop_chars = len({c.stem for c in crops})
+    anki_count = count_anki_cards(anki_path)
 
-    anki_file = Path(ANKI_TSV)
-    anki_count = (
-        len([line for line in anki_file.read_text(encoding="utf-8").splitlines() if line.strip()])
-        if anki_file.exists()
-        else 0
+    total_live_cards, syllabus_cards, derivative_cards, cards_with_hw = _load_notion_live_counts(
+        ws_root,
+        fallback=(total_master, syllabus_master, derivatives_master, local_with_hw),
     )
 
-    total_live_cards, syllabus_cards, derivative_cards, cards_with_hw = _load_notion_live_counts()
-
-    status_data = load_json(STATUS_JSON_PATH) or {}
+    status_data = read_json(status_path, {})
     chapters_data = status_data.get("chapters", {}) if isinstance(status_data, dict) else {}
     completed_chapters = sorted(
         ref
         for ch_info in chapters_data.values()
         if isinstance(ch_info, dict)
         and ch_info.get("overall_status") == "FULLY_INGESTED"
-        and (ref := _status_entry_ref(ch_info)) is not None
+        and (ref := entry_chapter_ref(ch_info)) is not None
     )
 
     return {
@@ -177,6 +164,17 @@ def _format_next_step(ch_info: dict[str, Any]) -> str:
     return "; ".join(steps) if steps else overall
 
 
+_TASK_STATUS_FIELDS: tuple[tuple[str, str], ...] = (
+    ("A1_Scan", "A1_book_scan_deposit"),
+    ("A2_OCR", "A2_book_vocab_extraction"),
+    ("B1_Notes", "B1_class_notes_deposit"),
+    ("B2_Crops", "B2_handwriting_grid_extraction"),
+    ("C1_Reconcile", "C1_reconciliation_and_timestamps"),
+    ("C2_Anki", "C2_anki_export"),
+    ("D1_Notion", "D1_notion_sync"),
+)
+
+
 def build_chapter_status_properties(
     ch_num: int,
     ch_info: dict[str, Any],
@@ -187,22 +185,16 @@ def build_chapter_status_properties(
     tasks = ch_info.get("tasks", {})
     overall = str(ch_info.get("overall_status", "PENDING_RAW_INPUTS"))
     resolved_book = str(book or ch_info.get("book") or chapter_book_group(ch_num))
+    task_flags = {
+        prop: "__YES__" if tasks.get(task_key, {}).get("status") == "COMPLETED" else "__NO__"
+        for prop, task_key in _TASK_STATUS_FIELDS
+    }
     return {
         "Chapter": f"Chapter {ch_num}",
         "Ch": ch_num,
         "Book": resolved_book,
         "State": map_overall_status_to_notion_state(overall),
-        "A1_Scan": "__YES__" if tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED" else "__NO__",
-        "A2_OCR": "__YES__" if tasks.get("A2_book_vocab_extraction", {}).get("status") == "COMPLETED" else "__NO__",
-        "B1_Notes": "__YES__" if tasks.get("B1_class_notes_deposit", {}).get("status") == "COMPLETED" else "__NO__",
-        "B2_Crops": (
-            "__YES__" if tasks.get("B2_handwriting_grid_extraction", {}).get("status") == "COMPLETED" else "__NO__"
-        ),
-        "C1_Reconcile": (
-            "__YES__" if tasks.get("C1_reconciliation_and_timestamps", {}).get("status") == "COMPLETED" else "__NO__"
-        ),
-        "C2_Anki": "__YES__" if tasks.get("C2_anki_export", {}).get("status") == "COMPLETED" else "__NO__",
-        "D1_Notion": "__YES__" if tasks.get("D1_notion_sync", {}).get("status") == "COMPLETED" else "__NO__",
+        **task_flags,
         "Words": int(tasks.get("A2_book_vocab_extraction", {}).get("count") or 0),
         "Notes": int(tasks.get("B1_class_notes_deposit", {}).get("count") or 0),
         "Crops": int(tasks.get("B2_handwriting_grid_extraction", {}).get("crop_count") or 0),
@@ -445,7 +437,7 @@ def main() -> None:
 
     existing_rows: list[dict[str, Any]] | None = None
     if args.existing_status_db:
-        raw_db = load_json(args.existing_status_db) or {}
+        raw_db = read_json(args.existing_status_db, {})
         existing_rows = raw_db.get("results", []) if isinstance(raw_db, dict) else []
 
     db_payloads = build_status_db_payloads(metrics["chapters_data"], existing_rows=existing_rows)
@@ -462,11 +454,8 @@ def main() -> None:
         "new_str": md_content,
         "allow_async": False,
     }
-    payload_path = scratch_dir / "notion_status_payload.json"
-    payload_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    db_payload_path = scratch_dir / "notion_status_db_payload.json"
-    db_payload_path.write_text(json.dumps(db_payloads, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload_path = write_json(scratch_dir / "notion_status_payload.json", payload)
+    db_payload_path = write_json(scratch_dir / "notion_status_db_payload.json", db_payloads)
 
     print(f"Generated Notion Status Dashboard payload ({len(md_content)} chars)")
     print(f" - Markdown: {md_path}")

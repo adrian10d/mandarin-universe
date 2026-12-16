@@ -15,6 +15,7 @@ from src.generate_quiz_pdf import (
     _group_header_indices,
     _load_font_bundle,
     _render_english_zone,
+    build_widget_html,
     render_continuous_sheet,
     trim_handwriting_crop,
 )
@@ -195,3 +196,29 @@ def test_group_header_indices_and_render_emit_header_once_per_contiguous_group()
     plt.close(fig)
     assert text_values.count("People") == 1
     assert text_values.count("Places") == 1
+
+
+def test_build_widget_html_uses_template_and_font_bundle_reuses_properties() -> None:
+    html_out = build_widget_html(
+        {
+            "rows": [
+                {
+                    "char": "發現",
+                    "pinyin": [["fā", 1], ["xiàn", 4]],
+                    "eng": "discover",
+                    "hook": "launch + appear",
+                }
+            ]
+        },
+        title="Hooks <Ch 12>",
+    )
+    assert "Hooks &lt;Ch 12&gt;" in html_out
+    assert "發現" in html_out
+    assert "fā xiàn" in html_out
+    assert "__SAFE_TITLE__" not in html_out
+    assert "__ITEMS_JSON__" not in html_out
+
+    fonts = _load_font_bundle()
+    assert fonts["fp_eng"] is fonts["fp_group"]
+    assert fonts["fp_eng"] is fonts["fp_no"]
+    assert fonts["fp_pinyin"] is fonts["fp_header"]

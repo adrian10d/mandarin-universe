@@ -750,3 +750,54 @@ def test_notion_status_page_and_extract_book_vocab_multi_book(tmp_path: Path, mo
         extract_book_vocab.format_vocab_item(
             chapter=15, category="Vocabulary", character="超", pinyin="chāo", english="exceed"
         )
+
+
+def test_pipeline_paths_isolation_and_dynamic_status_fallback(tmp_path: Path) -> None:
+    """PipelinePaths isolates discovery/status/lookup/metrics from live workspace and avoids stale Ch 1-9 counts."""
+    paths = shared.PipelinePaths.from_roots(tmp_path)
+    shared.write_json(
+        paths.vocabulary_json,
+        [
+            _make_vocab(
+                "好",
+                book="2-1",
+                chapter=1,
+                pinyin="hǎo",
+                english="good",
+                timestamp="2026-10-01",
+                jpg_path="crops/2-1/ch-1/好.jpg",
+            ),
+        ],
+    )
+    shared.write_json(
+        paths.components_json,
+        [
+            {
+                "character": "女",
+                "category": "Radical",
+                "pinyin": "nǚ",
+                "english": "woman",
+                "stroke_url": "https://example.com",
+                "components": [],
+            }
+        ],
+    )
+    _create_dummy_crop(paths.crops_dir / "2-1" / "ch-1" / "好.jpg")
+    paths.anki_tsv.write_text("好\thao3\tgood\tBook_2-1::Chapter_01\n", encoding="utf-8")
+
+    assert shared.discover_chapter_refs(paths=paths) == [ChapterRef(book="2-1", chapter=1)]
+    with pytest.raises(ValueError, match="Cannot infer book for chapter 12"):
+        shared.resolve_cli_chapter_ref("12", paths=paths)
+
+    report = check_status.generate_status_report(paths=paths)
+    assert list(report["chapters"].keys()) == ["2-1:chapter_1"]
+    assert report["summary"]["syllabus_vocabulary_items"] == 1
+
+    spec = lookup_quiz_words.lookup_words(chapter=1, book="2-1", words=["好"], paths=paths)
+    assert spec["rows"][0]["crop_exists"] is True
+
+    metrics = update_notion_status_page.collect_metrics(paths=paths)
+    assert metrics["total_live_cards"] == 2
+    assert metrics["syllabus_cards"] == 1
+    assert metrics["derivative_cards"] == 1
+    assert metrics["cards_with_hw"] == 1

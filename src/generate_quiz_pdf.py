@@ -7,7 +7,10 @@ import html
 import json
 import os
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 import matplotlib as mpl
 import numpy as np
@@ -18,7 +21,9 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import Rectangle
 
-from src.shared import QUIZES_DIR, WORKSPACE_ROOT, resolve_cjk_ttf, resolve_media_path
+from src.shared import QUIZES_DIR, WORKSPACE_ROOT, resolve_cjk_ttf, resolve_media_path, write_json
+
+_HOOK_WIDGET_TEMPLATE = Path(__file__).resolve().parent / "templates" / "hook_widget.html"
 
 mpl.rcParams["pdf.fonttype"] = 42
 mpl.rcParams["ps.fonttype"] = 42
@@ -241,36 +246,65 @@ def measure_mixed_width(text: str, pil_latin: Any, pil_cjk: Any) -> float:
     )
 
 
-def wrap_mixed_text(text: str, pil_latin: Any, pil_cjk: Any, max_width: float) -> list[str]:
-    """Greedy word wrapper for mixed Latin/CJK strings."""
-    lines: list[str] = []
-    cur = ""
-    for tok in text.split():
-        test = f"{cur} {tok}".strip() if cur else tok
-        if measure_mixed_width(test, pil_latin, pil_cjk) <= max_width or not cur:
-            cur = test
-        else:
-            lines.append(cur)
-            cur = tok
-    if cur:
-        lines.append(cur)
-    return lines
-
-
-def wrap_text_pil(text: str, pil_font: Any, max_width: float) -> list[str]:
-    """Greedy word wrapper for single-font strings."""
+def _wrap_words(text: str, measure_fn: Callable[[str], float], max_width: float) -> list[str]:
+    """Greedy word wrapper parameterized by a pixel-width measurement function."""
     lines: list[str] = []
     cur = ""
     for word in text.split():
-        test = f"{cur} {word}".strip()
-        if measure_pil_width(test, pil_font) <= max_width or not cur:
-            cur = test
+        candidate = f"{cur} {word}".strip() if cur else word
+        if measure_fn(candidate) <= max_width or not cur:
+            cur = candidate
         else:
             lines.append(cur)
             cur = word
     if cur:
         lines.append(cur)
     return lines
+
+
+def _fit_wrapped_lines(
+    text: str,
+    tiers: list[tuple[int, float]],
+    max_width: float,
+    max_height: float,
+    measure_for_size: Callable[[int], Callable[[str], float]],
+) -> tuple[list[str], int, float]:
+    """Picks the largest `(px_size, line_height)` tier whose wrapped block fits within `max_height`."""
+    lines: list[str] = []
+    chosen_sz, chosen_lh = tiers[-1]
+    for idx, (px_sz, lh) in enumerate(tiers):
+        lines = _wrap_words(text, measure_for_size(px_sz), max_width)
+        if len(lines) * lh <= max_height or idx == len(tiers) - 1:
+            chosen_sz, chosen_lh = px_sz, lh
+            break
+    return lines, chosen_sz, chosen_lh
+
+
+def _draw_pinyin_line(
+    ax: Any,
+    syllables: list[list[Any]],
+    x_start: float,
+    y: float,
+    px_size: int,
+    syl_gap: float,
+    fp_pinyin: Any,
+    pil_f: Any,
+) -> None:
+    """Renders one horizontal line of tone-colored Pinyin syllables."""
+    px_cur = x_start
+    for syl, tone in syllables:
+        syl_str = str(syl)
+        ax.text(
+            px_cur,
+            y,
+            syl_str,
+            fontproperties=fp_pinyin,
+            fontsize=px_size * PT_SCALE,
+            color=TONE_COLORS.get(int(tone), TONE_COLORS[5]),
+            ha="left",
+            va="center",
+        )
+        px_cur += measure_pil_width(syl_str, pil_f) + syl_gap
 
 
 def render_mixed_hook_line(
@@ -314,50 +348,22 @@ def render_pinyin_zone(
     if not syllables:
         return
     bold_ttf = latin_bold_ttf or resolve_latin_ttf(bold=True)
-    for px_size, syl_gap in [(36, 12.0), (31, 10.0), (27, 9.0)]:
-        pil_f = ImageFont.truetype(bold_ttf, px_size)
-        widths = [measure_pil_width(str(s), pil_f) for s, _ in syllables]
-        total_w = sum(widths) + syl_gap * max(0, len(syllables) - 1)
-        if total_w <= max_w and len(syllables) <= MAX_SINGLE_LINE_SYLLABLES:
-            px_cur = x_start
-            for (syl, tone), width in zip(syllables, widths, strict=True):
-                color = TONE_COLORS.get(int(tone), TONE_COLORS[5])
-                ax.text(
-                    px_cur,
-                    ymid,
-                    str(syl),
-                    fontproperties=fp_pinyin,
-                    fontsize=px_size * PT_SCALE,
-                    color=color,
-                    ha="left",
-                    va="center",
-                )
-                px_cur += width + syl_gap
-            return
+    if len(syllables) <= MAX_SINGLE_LINE_SYLLABLES:
+        for px_size, syl_gap in [(36, 12.0), (31, 10.0), (27, 9.0)]:
+            pil_f = ImageFont.truetype(bold_ttf, px_size)
+            total_w = sum(measure_pil_width(str(s), pil_f) for s, _ in syllables) + syl_gap * max(0, len(syllables) - 1)
+            if total_w <= max_w:
+                _draw_pinyin_line(ax, syllables, x_start, ymid, px_size, syl_gap, fp_pinyin, pil_f)
+                return
 
     px_size = 28
     syl_gap = 10.0
     pil_f = ImageFont.truetype(bold_ttf, px_size)
     mid_idx = (len(syllables) + 1) // 2
-    line_groups = [syllables[:mid_idx], syllables[mid_idx:]]
     line_h = 33.0
     start_y = ymid - 0.5 * line_h
-    for line_i, line_syls in enumerate(line_groups):
-        px_cur = x_start
-        ly = start_y + line_i * line_h
-        for syl, tone in line_syls:
-            color = TONE_COLORS.get(int(tone), TONE_COLORS[5])
-            ax.text(
-                px_cur,
-                ly,
-                str(syl),
-                fontproperties=fp_pinyin,
-                fontsize=px_size * PT_SCALE,
-                color=color,
-                ha="left",
-                va="center",
-            )
-            px_cur += measure_pil_width(str(syl), pil_f) + syl_gap
+    for line_i, line_syls in enumerate((syllables[:mid_idx], syllables[mid_idx:])):
+        _draw_pinyin_line(ax, line_syls, x_start, start_y + line_i * line_h, px_size, syl_gap, fp_pinyin, pil_f)
 
 
 def _render_printed_and_crop(ax: Any, item: dict[str, Any], ymid: float, fonts: dict[str, Any]) -> None:
@@ -370,38 +376,19 @@ def _render_printed_and_crop(ax: Any, item: dict[str, Any], ymid: float, fonts: 
 
     if n_chars <= MAX_SINGLE_LINE_CHARS:
         hanzi_px_size = 68 if n_chars <= 2 else 52
-        pil_h = ImageFont.truetype(songti_ttf, hanzi_px_size)
-        pw = measure_pil_width(char_str, pil_h)
-        ax.text(
-            px,
-            ymid,
-            char_str,
-            fontproperties=fp_hanzi,
-            fontsize=hanzi_px_size * PT_SCALE,
-            color=(0.08, 0.08, 0.08),
-            ha="left",
-            va="center",
-        )
+        hanzi_lines = [(ymid, char_str)]
     else:
         hanzi_px_size = 46
-        pil_h = ImageFont.truetype(songti_ttf, hanzi_px_size)
         mid_c = (n_chars + 1) // 2
-        c_line1, c_line2 = char_str[:mid_c], char_str[mid_c:]
-        pw = max(measure_pil_width(c_line1, pil_h), measure_pil_width(c_line2, pil_h))
+        hanzi_lines = [(ymid - 26.0, char_str[:mid_c]), (ymid + 26.0, char_str[mid_c:])]
+
+    pil_h = ImageFont.truetype(songti_ttf, hanzi_px_size)
+    pw = max(measure_pil_width(text, pil_h) for _, text in hanzi_lines)
+    for line_y, text in hanzi_lines:
         ax.text(
             px,
-            ymid - 26.0,
-            c_line1,
-            fontproperties=fp_hanzi,
-            fontsize=hanzi_px_size * PT_SCALE,
-            color=(0.08, 0.08, 0.08),
-            ha="left",
-            va="center",
-        )
-        ax.text(
-            px,
-            ymid + 26.0,
-            c_line2,
+            line_y,
+            text,
             fontproperties=fp_hanzi,
             fontsize=hanzi_px_size * PT_SCALE,
             color=(0.08, 0.08, 0.08),
@@ -432,37 +419,23 @@ def _render_mental_hook(ax: Any, hook_str: str, ymid: float, fonts: dict[str, An
     """Renders Zone 2 (Mental Hook) with adaptive font sizing."""
     if not hook_str:
         return
-    max_hook_w = 330.0
-    max_hook_h = ROW_H - 14.0
-    chosen_lines: list[str] = []
-    chosen_line_h = 29.0
-    chosen_fsize = 25 * PT_SCALE
-    chosen_pil_latin = fonts["pil_hook"]
-    chosen_pil_cjk = ImageFont.truetype(fonts["songti_ttf"], 25)
+    hook_tiers = [(25, 29.0), (21, 23.5), (17, 18.5), (14, 15.0), (12, 13.0), (11, 11.5)]
+    pil_pairs: dict[int, tuple[Any, Any]] = {}
 
-    for px_sz, lh in [(25, 29.0), (21, 23.5), (17, 18.5), (14, 15.0), (12, 13.0), (11, 11.5)]:
+    def _measure_for_size(px_sz: int) -> Callable[[str], float]:
         pil_l = ImageFont.truetype(fonts["latin_italic_ttf"], px_sz)
         pil_c = ImageFont.truetype(fonts["songti_ttf"], px_sz)
-        lines = wrap_mixed_text(hook_str, pil_l, pil_c, max_hook_w)
-        if len(lines) * lh <= max_hook_h or px_sz == 11:
-            chosen_lines = lines
-            chosen_line_h = lh
-            chosen_fsize = px_sz * PT_SCALE
-            chosen_pil_latin = pil_l
-            chosen_pil_cjk = pil_c
-            break
+        pil_pairs[px_sz] = (pil_l, pil_c)
+        return lambda s: measure_mixed_width(s, pil_l, pil_c)
 
-    start_hy = ymid - (len(chosen_lines) - 1) * chosen_line_h / 2.0
+    chosen_lines, chosen_px, chosen_lh = _fit_wrapped_lines(
+        hook_str, hook_tiers, 330.0, ROW_H - 14.0, _measure_for_size
+    )
+    pil_latin, pil_cjk = pil_pairs[chosen_px]
+    start_hy = ymid - (len(chosen_lines) - 1) * chosen_lh / 2.0
     for i_line, hl in enumerate(chosen_lines):
         render_mixed_hook_line(
-            ax,
-            630.0,
-            start_hy + i_line * chosen_line_h,
-            hl,
-            fonts,
-            chosen_pil_latin,
-            chosen_pil_cjk,
-            chosen_fsize,
+            ax, 630.0, start_hy + i_line * chosen_lh, hl, fonts, pil_latin, pil_cjk, chosen_px * PT_SCALE
         )
 
 
@@ -470,22 +443,14 @@ def _render_english_zone(ax: Any, eng_str: str, ymid: float, fonts: dict[str, An
     """Renders right-aligned English gloss with adaptive font sizing so long glosses fit ROW_H."""
     if not eng_str:
         return
-    max_eng_w = 200.0
-    max_eng_h = ROW_H - 14.0
+    eng_tiers = [(26, 30.0), (22, 25.0), (19, 21.5), (16, 18.0), (14, 15.5)]
     latin_reg_ttf = fonts["latin_reg_ttf"]
-    chosen_lines: list[str] = []
-    chosen_lh = 30.0
-    chosen_fsize = 26 * PT_SCALE
 
-    for px_sz, lh in [(26, 30.0), (22, 25.0), (19, 21.5), (16, 18.0), (14, 15.5)]:
+    def _measure_for_size(px_sz: int) -> Callable[[str], float]:
         pil_e = ImageFont.truetype(latin_reg_ttf, px_sz)
-        lines = wrap_text_pil(eng_str, pil_e, max_eng_w)
-        if len(lines) * lh <= max_eng_h or px_sz == 14:
-            chosen_lines = lines
-            chosen_lh = lh
-            chosen_fsize = px_sz * PT_SCALE
-            break
+        return lambda s: measure_pil_width(s, pil_e)
 
+    chosen_lines, chosen_px, chosen_lh = _fit_wrapped_lines(eng_str, eng_tiers, 200.0, ROW_H - 14.0, _measure_for_size)
     start_ey = ymid - (len(chosen_lines) - 1) * chosen_lh / 2.0
     for i_line, el in enumerate(chosen_lines):
         ax.text(
@@ -493,7 +458,7 @@ def _render_english_zone(ax: Any, eng_str: str, ymid: float, fonts: dict[str, An
             start_ey + i_line * chosen_lh,
             el,
             fontproperties=fonts["fp_eng"],
-            fontsize=chosen_fsize,
+            fontsize=chosen_px * PT_SCALE,
             color=(0.08, 0.08, 0.08),
             ha="right",
             va="center",
@@ -632,120 +597,21 @@ def render_continuous_sheet(rows: list[dict[str, Any]], fonts: dict[str, Any]) -
 
 
 def build_widget_html(spec_data: dict[str, Any], title: str = "Edit Mental Hooks") -> str:
-    """Builds the self-contained interactive HTML mental hook editor widget."""
-    items_js = []
-    for idx, row in enumerate(spec_data.get("rows", []), 1):
-        pinyin_disp = " ".join(str(s) for s, _ in row.get("pinyin", [])) or str(row.get("pinyin_raw", ""))
-        items_js.append(
-            {
-                "no": idx,
-                "char": row.get("char", ""),
-                "pinyin": pinyin_disp,
-                "eng": row.get("eng", ""),
-                "hook": row.get("hook", ""),
-            }
-        )
-    items_json = json.dumps(items_js, ensure_ascii=False)
-    safe_title = html.escape(title)
-    btn_cls = (
-        "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] "
-        "text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0"
+    """Builds the self-contained interactive HTML mental hook editor widget from its static template."""
+    items_js = [
+        {
+            "no": idx,
+            "char": row.get("char", ""),
+            "pinyin": " ".join(str(s) for s, _ in row.get("pinyin", [])) or str(row.get("pinyin_raw", "")),
+            "eng": row.get("eng", ""),
+            "hook": row.get("hook", ""),
+        }
+        for idx, row in enumerate(spec_data.get("rows", []), 1)
+    ]
+    template = _HOOK_WIDGET_TEMPLATE.read_text(encoding="utf-8")
+    return template.replace("__SAFE_TITLE__", html.escape(title)).replace(
+        "__ITEMS_JSON__", json.dumps(items_js, ensure_ascii=False)
     )
-    ta_cls = (
-        "w-full h-20 bg-[var(--background)] text-[var(--foreground)] "
-        "border border-[var(--primary)] rounded-md p-2 text-xs font-mono"
-    )
-    inp_cls = (
-        "flex-1 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] "
-        "rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
-    )
-    return f"""<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-</head>
-<body class="bg-transparent text-[var(--foreground)] antialiased p-2">
-  <div class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm">
-    <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[var(--border)]">
-      <div>
-        <h3 class="text-[var(--foreground)] font-semibold text-sm">{safe_title}</h3>
-        <p class="text-[var(--muted-foreground)] text-xs">
-          Trim or write your own hook, then click <b>Copy for Chat</b> and paste into your reply.
-        </p>
-      </div>
-      <button id="copyBtn" onclick="copyHooks()" class="{btn_cls}">
-        Copy for Chat
-      </button>
-    </div>
-    <div id="fallbackBox" class="hidden mb-2.5">
-      <p class="text-xs text-[var(--muted-foreground)] mb-1">
-        Press <b>Cmd/Ctrl+C</b> to copy the selected text below:
-      </p>
-      <textarea id="fallbackTextarea" readonly class="{ta_cls}"></textarea>
-    </div>
-    <div id="rowsContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
-  </div>
-  <script>
-    const items = {items_json};
-    const container = document.getElementById("rowsContainer");
-    items.forEach((item, idx) => {{
-      const row = document.createElement("div");
-      row.className = "flex items-center gap-3 py-1 border-b border-[var(--border)]/40 last:border-none";
-      const safeEng = item.eng.replace(/"/g, '&quot;');
-      const safeHook = item.hook.replace(/"/g, '&quot;');
-      row.innerHTML = `
-        <span class="w-5 text-[var(--muted-foreground)] text-xs text-right shrink-0">${{item.no}}.</span>
-        <div class="w-28 shrink-0 flex items-center justify-start">
-          <span class="text-2xl font-serif tracking-wide leading-none select-all">${{item.char}}</span>
-        </div>
-        <div class="w-28 shrink-0 leading-tight">
-          <div class="text-xs font-semibold text-[var(--foreground)]">${{item.pinyin}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate" title="${{safeEng}}">${{item.eng}}</div>
-        </div>
-        <input
-          type="text"
-          id="hook-${{idx}}"
-          value="${{safeHook}}"
-          class="{inp_cls}"
-        />
-      `;
-      container.appendChild(row);
-    }});
-    function copyHooks() {{
-      const lines = items.map((item, idx) => {{
-        const val = document.getElementById(`hook-${{idx}}`).value.trim();
-        return `${{item.char}} | ${{val}}`;
-      }});
-      const out = lines.join("\\n");
-      const tempTa = document.createElement("textarea");
-      tempTa.value = out;
-      tempTa.style.position = "fixed";
-      tempTa.style.left = "-9999px";
-      document.body.appendChild(tempTa);
-      tempTa.focus();
-      tempTa.select();
-      let copied = false;
-      try {{ copied = document.execCommand("copy"); }} catch (e) {{ copied = false; }}
-      document.body.removeChild(tempTa);
-      const btn = document.getElementById("copyBtn");
-      if (copied) {{
-        btn.textContent = "Copied! Paste in chat";
-        setTimeout(() => {{ btn.textContent = "Copy for Chat"; }}, 2200);
-      }} else {{
-        const fbBox = document.getElementById("fallbackBox");
-        const fbTa = document.getElementById("fallbackTextarea");
-        fbBox.classList.remove("hidden");
-        fbTa.value = out;
-        fbTa.focus();
-        fbTa.select();
-        btn.textContent = "Press Cmd/Ctrl+C below";
-      }}
-    }}
-  </script>
-</body>
-</html>
-"""
 
 
 def apply_hooks_override(spec_data: dict[str, Any], hooks_raw_text: str) -> None:
@@ -765,24 +631,25 @@ def apply_hooks_override(spec_data: dict[str, Any], hooks_raw_text: str) -> None
 
 
 def _load_font_bundle() -> dict[str, Any]:
-    """Loads CJK and Latin font properties and PIL font instances for PDF rendering."""
+    """Loads CJK and Latin font properties for PDF rendering without duplicating FontProperties."""
     songti_ttf = resolve_cjk_ttf()
     latin_reg_ttf = resolve_latin_ttf(bold=False, italic=False)
     latin_bold_ttf = resolve_latin_ttf(bold=True, italic=False)
     latin_italic_ttf = resolve_latin_ttf(bold=False, italic=True)
+    fp_reg = font_manager.FontProperties(fname=latin_reg_ttf)
+    fp_bold = font_manager.FontProperties(fname=latin_bold_ttf)
     return {
         "songti_ttf": songti_ttf,
         "latin_reg_ttf": latin_reg_ttf,
         "latin_bold_ttf": latin_bold_ttf,
         "latin_italic_ttf": latin_italic_ttf,
         "fp_hanzi": font_manager.FontProperties(fname=songti_ttf),
-        "fp_pinyin": font_manager.FontProperties(fname=latin_bold_ttf),
+        "fp_pinyin": fp_bold,
         "fp_hook": font_manager.FontProperties(fname=latin_italic_ttf),
-        "fp_eng": font_manager.FontProperties(fname=latin_reg_ttf),
-        "fp_group": font_manager.FontProperties(fname=latin_reg_ttf),
-        "fp_header": font_manager.FontProperties(fname=latin_bold_ttf),
-        "fp_no": font_manager.FontProperties(fname=latin_reg_ttf),
-        "pil_hook": ImageFont.truetype(latin_italic_ttf, 25),
+        "fp_eng": fp_reg,
+        "fp_group": fp_reg,
+        "fp_header": fp_bold,
+        "fp_no": fp_reg,
     }
 
 
@@ -815,11 +682,11 @@ def main() -> None:
 
     if args.hooks_file and Path(args.hooks_file).exists():
         apply_hooks_override(spec_data, Path(args.hooks_file).read_text(encoding="utf-8"))
-        spec_path.write_text(json.dumps(spec_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(spec_path, spec_data)
 
     if args.hooks_text:
         apply_hooks_override(spec_data, args.hooks_text)
-        spec_path.write_text(json.dumps(spec_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(spec_path, spec_data)
 
     if args.emit_widget_html:
         html_content = build_widget_html(spec_data, title=args.widget_title)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import urllib.parse
@@ -20,9 +19,12 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     discover_chapter_refs,
+    discover_crop_files,
     entry_chapter_ref,
     group_and_merge_vocabulary,
     infer_known_book,
+    load_components,
+    load_vocabulary,
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
 )
@@ -76,16 +78,8 @@ def _build_page_id_catalog(rows_data: list[dict[str, Any]]) -> tuple[set[str], d
 
 def _load_local_stores() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     """Loads local vocabulary (merged by character) and components stores."""
-    local_vocab: dict[str, dict[str, Any]] = {}
-    local_comp: dict[str, dict[str, Any]] = {}
-    vocab_path = Path(VOCABULARY_JSON)
-    if vocab_path.exists():
-        raw_vocab = json.loads(vocab_path.read_text(encoding="utf-8"))
-        local_vocab = group_and_merge_vocabulary(raw_vocab)
-    comp_path = Path(COMPONENTS_JSON)
-    if comp_path.exists():
-        for comp in json.loads(comp_path.read_text(encoding="utf-8")):
-            local_comp[str(comp["character"])] = comp
+    local_vocab = group_and_merge_vocabulary(load_vocabulary(VOCABULARY_JSON))
+    local_comp = {str(comp["character"]): comp for comp in load_components(COMPONENTS_JSON) if "character" in comp}
     return local_vocab, local_comp
 
 
@@ -153,13 +147,10 @@ def _audit_disk_crops(
     if not handwriting_dir or not Path(handwriting_dir).exists():
         return None, [], [], []
 
-    crops_on_disk: dict[tuple[ChapterRef | None, str], str] = {}
-    for root, _, files in os.walk(handwriting_dir):
-        for fname in files:
-            if fname.endswith(".jpg") and not fname.startswith(("test_", "page_")):
-                full_path = Path(root) / fname
-                crop_ref = parse_chapter_ref_from_path(full_path)
-                crops_on_disk[(crop_ref, fname[:-4])] = str(full_path)
+    crops_on_disk: dict[tuple[ChapterRef | None, str], str] = {
+        (parse_chapter_ref_from_path(full_path), full_path.stem): str(full_path)
+        for full_path in discover_crop_files(handwriting_dir, recursive=True)
+    }
 
     valid_set = set(valid_attachments)
     crops_unattached: list[str] = []

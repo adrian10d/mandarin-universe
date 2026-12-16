@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from src.shared import resolve_media_path
+from src.shared import resolve_media_path, write_json
 
 BOUNDARY = "----WebKitFormBoundary7MA4YWxkTrZu0gW"
 
@@ -65,7 +65,7 @@ def upload_batch(tickets_file: str) -> None:
     tickets: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
     for ticket in tickets:
         _upload_single_ticket(ticket)
-    path.write_text(json.dumps(tickets, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(path, tickets)
 
 
 def main() -> None:

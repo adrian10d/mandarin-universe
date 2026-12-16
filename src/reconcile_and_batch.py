@@ -18,17 +18,21 @@ from src.shared import (
     VOCABULARY_JSON,
     clean_character_name,
     discover_chapter_refs,
+    discover_crop_files,
     entry_chapter_ref,
     format_logical_jpg_path,
     group_and_merge_vocabulary,
     infer_known_book,
+    load_components,
     load_crops_manifest,
+    load_vocabulary,
     merge_duplicate_entries,
     parse_chapter_ref_from_path,
     resolve_chapter_ref,
     resolve_crops_dir,
     resolve_media_path,
     save_vocabulary,
+    write_json,
 )
 
 BATCH_SIZE = 10
@@ -219,14 +223,12 @@ def _scan_single_crop_dir(
     dir_ref = parse_chapter_ref_from_path(dir_path) or explicit_ref
     _read_manifest_dates(crops_manifest, dir_ref, manifest_dates)
 
-    for fname in os.listdir(directory):
-        if not fname.endswith(".jpg") or fname.startswith(("page_", "test_")):
-            continue
-        char_key = fname[:-4]
+    for crop_path in discover_crop_files(dir_path):
+        char_key = crop_path.stem
         if dir_ref is not None:
             rel_path = format_logical_jpg_path(dir_ref, char_key)
         else:
-            rel_sub = os.path.relpath(os.path.join(directory, fname), handwriting_dir).replace("\\", "/")
+            rel_sub = os.path.relpath(str(crop_path), handwriting_dir).replace("\\", "/")
             rel_path = f"crops/{rel_sub}"
         available_files[(dir_ref, char_key)] = rel_path
 
@@ -473,7 +475,7 @@ def build_attach_payloads(
         )
 
     target_out = out_path or f"{os.path.splitext(tickets_path)[0]}_mcp_attach.json"
-    Path(target_out).write_text(json.dumps(calls, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(target_out, calls)
     print(f"Generated {len(calls)} synchronous notion-update-page calls ({len(tickets)} cards) at: {target_out}")
     return calls
 
@@ -577,7 +579,7 @@ def _write_reconcile_outputs(
         f"{output_prefix}_handwriting_batches.json": handwriting_batches,
     }
     for path_str, payload in payloads.items():
-        Path(path_str).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(path_str, payload)
 
 
 def _filter_active_syllabus(
@@ -734,11 +736,8 @@ def reconcile(
     force_update_existing: bool = False,
 ) -> dict[str, Any]:
     """Reconciles vocabulary with handwriting crops and emits Notion MCP payloads."""
-    master_list: list[dict[str, Any]] = json.loads(Path(master_list_path).read_text(encoding="utf-8"))
-    comp_path = Path(master_list_path).parent / "components.json"
-    components_list: list[dict[str, Any]] = (
-        json.loads(comp_path.read_text(encoding="utf-8")) if comp_path.exists() else []
-    )
+    master_list = load_vocabulary(master_list_path)
+    components_list = load_components(Path(master_list_path).parent / "components.json")
 
     target_ref: ChapterRef | None = None
     manifest_path = crops_json_path if crops_json_path is not None else CROPS_JSON

@@ -87,10 +87,14 @@ class ChapterRef(BaseModel):
         return cls(book=book_part.strip(), chapter=int(ch_clean))
 
 
-class VocabEntry(BaseModel):
-    """Canonical 11-field syllabus vocabulary entry stored in data/vocabulary.json."""
+class StrictModel(BaseModel):
+    """Base Pydantic v2 model forbidding extra fields and enforcing strict types."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class VocabEntry(StrictModel):
+    """Canonical 11-field syllabus vocabulary entry stored in data/vocabulary.json."""
 
     character: str = Field(min_length=1)
     pinyin: str = Field(min_length=1)
@@ -110,10 +114,8 @@ class VocabEntry(BaseModel):
         return self
 
 
-class ComponentEntry(BaseModel):
+class ComponentEntry(StrictModel):
     """Canonical 6-field unlearned building block entry stored in data/components.json."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     character: str = Field(min_length=1)
     category: ComponentCategory
@@ -123,10 +125,8 @@ class ComponentEntry(BaseModel):
     components: list[str] = Field(default_factory=list)
 
 
-class ManifestEntry(BaseModel):
+class ManifestEntry(StrictModel):
     """Handwriting crop manifest entry stored under '<book>:<chapter>' in data/crops.json."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     file: str = ""
     date: str | None = None
@@ -136,10 +136,8 @@ class ManifestEntry(BaseModel):
     row: int | None = None
 
 
-class WorksheetCropSpec(BaseModel):
+class WorksheetCropSpec(StrictModel):
     """Normalized crop specification for a single word or sub-character on a worksheet page."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     name: str = Field(min_length=1)
     char_count: int = Field(default=1, ge=1)
@@ -148,10 +146,8 @@ class WorksheetCropSpec(BaseModel):
     page: int | None = Field(default=None, ge=1)
 
 
-class EtymologyEntry(BaseModel):
+class EtymologyEntry(StrictModel):
     """MakeMeAHanzi character etymology metadata."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     type: str = ""
     hint: str = ""
@@ -159,10 +155,8 @@ class EtymologyEntry(BaseModel):
     semantic: str = ""
 
 
-class DictionaryEntry(BaseModel):
+class DictionaryEntry(StrictModel):
     """Reference character entry from data/static/dictionary.jsonl."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     character: str = Field(min_length=1)
     definition: str = ""
@@ -173,10 +167,8 @@ class DictionaryEntry(BaseModel):
     etymology: EtymologyEntry | None = None
 
 
-class IngestionTaskStatus(BaseModel):
+class IngestionTaskStatus(StrictModel):
     """Status details for an individual pipeline task within a chapter."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     status: str
     details: str
@@ -193,10 +185,8 @@ class IngestionTaskStatus(BaseModel):
     missing_from_anki: list[str] | None = None
 
 
-class ChapterStatusReport(BaseModel):
+class ChapterStatusReport(StrictModel):
     """Aggregated pipeline status for a single (book, chapter)."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     book: str = Field(min_length=1, pattern=BOOK_ID_PATTERN)
     chapter: int = Field(ge=1)
@@ -209,10 +199,8 @@ class ChapterStatusReport(BaseModel):
         return self
 
 
-class StatusSummary(BaseModel):
+class StatusSummary(StrictModel):
     """Global summary counts across all tracked (book, chapter) references."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     total_chapters_tracked: int
     chapters: list[ChapterRef]
@@ -223,10 +211,8 @@ class StatusSummary(BaseModel):
     anki_export_present: bool
 
 
-class IngestionStatusReport(BaseModel):
+class IngestionStatusReport(StrictModel):
     """Top-level schema for ingestion_status.json."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     version: str
     last_updated: str
