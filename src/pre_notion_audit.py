@@ -19,10 +19,13 @@ from src.extract_handwriting import DEFAULT_TARGET_HEIGHT
 from src.models import ChapterRef, IngestionStatusReport, ManifestEntry, VocabEntry
 from src.render_contact_sheet import render_chapter_contact_sheet
 from src.shared import (
+    ANKI_TSV,
+    COMPONENTS_JSON,
     CROPS_DIR,
     CROPS_JSON,
+    STATUS_JSON_PATH,
+    VOCABULARY_JSON,
     WORKSPACE_ROOT,
-    PipelinePaths,
     count_anki_cards,
     discover_crop_files,
     entry_chapter_ref,
@@ -51,41 +54,16 @@ def load_golden_oracle(golden_path: str | Path | None = None) -> dict[str, Any]:
     return data
 
 
-def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
 def _legacy_10field_sha256(ch_items: list[dict[str, Any]]) -> str:
-    """Computes the historical 10-field (book-less) SHA-256 digest for a chapter slice."""
-    stripped_items = [
+    stripped = [
         {
-            k: (_LEGACY_JPG_RE.sub(r"class-notes/my-writing/chapter-\1/", str(val)) if k == "jpg_path" and val else val)
-            for k, val in item.items()
+            k: (_LEGACY_JPG_RE.sub(r"class-notes/my-writing/chapter-\1/", str(v)) if k == "jpg_path" and v else v)
+            for k, v in item.items()
             if k != "book"
         }
         for item in ch_items
     ]
-    return _sha256_text(json.dumps(stripped_items, ensure_ascii=False, indent=2))
-
-
-def project_graduated_anki_tsv(graduated_vocab: list[dict[str, Any]]) -> tuple[int, str, str]:
-    """Exports graduated vocabulary into a temporary Anki TSV and returns (row_count, tsv_text, sha256)."""
-    with tempfile.NamedTemporaryFile(mode="w+", encoding="utf-8", suffix=".tsv") as tmp_tsv:
-        grad_count = export_anki_tsv(graduated_vocab, output_path=tmp_tsv.name)
-        grad_text = Path(tmp_tsv.name).read_text(encoding="utf-8")
-    return grad_count, grad_text, _sha256_text(grad_text)
-
-
-def project_legacy_anki_sha256(anki_text: str) -> str:
-    """Projects hierarchical Book_X::Chapter_0N tags back to legacy Chapter_N and returns SHA-256."""
-    projected_lines: list[str] = []
-    for line in anki_text.splitlines():
-        cols = line.split("\t")
-        if len(cols) >= 4:
-            cols[3] = " ".join(_LEGACY_ANKI_TAG_RE.sub(r"Chapter_\1", tag) for tag in cols[3].split())
-        projected_lines.append("\t".join(cols))
-    projected_text = "\n".join(projected_lines) + ("\n" if anki_text.endswith("\n") else "")
-    return _sha256_text(projected_text)
+    return hashlib.sha256(json.dumps(stripped, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest()
 
 
 def check_graduated_vocab_chapters(
@@ -106,10 +84,9 @@ def check_graduated_vocab_chapters(
         exp_cnt = expected_counts.get(ref.status_key)
         if len(ch_items) != exp_cnt:
             errors.append(f"Golden {ref.key} vocab count mismatch: expected {exp_cnt}, got {len(ch_items)}")
-        exp_sha = expected_shas.get(ref.status_key)
-        if exp_sha:
+        if exp_sha := expected_shas.get(ref.status_key):
             canonical = [VocabEntry.model_validate(item).model_dump() for item in ch_items]
-            actual_sha = _sha256_text(json.dumps(canonical, ensure_ascii=False, indent=2))
+            actual_sha = hashlib.sha256(json.dumps(canonical, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest()
             if actual_sha != exp_sha:
                 errors.append(f"Golden {ref.key} vocab SHA-256 mismatch: expected {exp_sha}, got {actual_sha}")
             legacy_exp = legacy_shas.get(f"chapter_{ref.chapter}")
@@ -121,21 +98,39 @@ def check_graduated_vocab_chapters(
 def check_graduated_anki_projection(
     golden: dict[str, Any],
     graduated_vocab: list[dict[str, Any]],
-) -> list[str]:
-    """Verifies projected Anki TSV row count, SHA-256, and optional legacy tag SHA-256."""
-    grad_count, grad_text, grad_sha = project_graduated_anki_tsv(graduated_vocab)
+) -> tuple[int, str, list[str]]:
+    """Exports graduated Anki TSV and checks row count, SHA-256, and optional legacy tag SHA-256."""
+    with tempfile.NamedTemporaryFile(mode="w+", encoding="utf-8", suffix=".tsv") as tmp_tsv:
+        grad_count = export_anki_tsv(graduated_vocab, output_path=tmp_tsv.name)
+        grad_text = Path(tmp_tsv.name).read_text(encoding="utf-8")
+
     errors: list[str] = []
     expected_rows = int(golden.get("anki_tsv_row_count") or 0)
     if grad_count != expected_rows:
         errors.append(f"Golden Ch 1-9 Anki projection row count mismatch: expected {expected_rows}, got {grad_count}")
+    grad_sha = hashlib.sha256(grad_text.encode("utf-8")).hexdigest()
     if grad_sha != golden.get("anki_tsv_sha256"):
         errors.append(
             f"Golden Ch 1-9 Anki projection SHA-256 mismatch: expected {golden.get('anki_tsv_sha256')}, got {grad_sha}"
         )
-    legacy_anki_sha = golden.get("legacy_anki_tsv_sha256")
-    if legacy_anki_sha and project_legacy_anki_sha256(grad_text) != legacy_anki_sha:
-        errors.append("Golden Ch 1-9 legacy Anki TSV SHA-256 mismatch")
-    return errors
+    if legacy_anki_sha := golden.get("legacy_anki_tsv_sha256"):
+        projected_lines = [
+            "\t".join(
+                [
+                    *cols[:3],
+                    " ".join(_LEGACY_ANKI_TAG_RE.sub(r"Chapter_\1", tag) for tag in cols[3].split()),
+                    *cols[4:],
+                ]
+                if len(cols) >= 4
+                else cols
+            )
+            for line in grad_text.splitlines()
+            if (cols := line.split("\t"))
+        ]
+        projected_text = "\n".join(projected_lines) + ("\n" if grad_text.endswith("\n") else "")
+        if hashlib.sha256(projected_text.encode("utf-8")).hexdigest() != legacy_anki_sha:
+            errors.append("Golden Ch 1-9 legacy Anki TSV SHA-256 mismatch")
+    return grad_count, grad_text, errors
 
 
 def _check_golden_counts_and_anki(
@@ -147,20 +142,20 @@ def _check_golden_counts_and_anki(
     status_path: Path,
 ) -> list[str]:
     graduated = [ChapterRef.parse(ref) for ref in golden.get("graduated_chapters", [])]
-    vocab_data = load_vocabulary(vocab_path)
-    graduated_vocab, errors = check_graduated_vocab_chapters(golden, vocab_data)
+    graduated_vocab, errors = check_graduated_vocab_chapters(golden, load_vocabulary(vocab_path))
 
-    comps_data = load_components(components_path)
+    comps_cnt = len(load_components(components_path))
     expected_comps = int(golden.get("components_count") or 0)
-    if len(comps_data) < expected_comps:
-        errors.append(f"Golden components floor regression: expected >= {expected_comps}, got {len(comps_data)}")
+    if comps_cnt < expected_comps:
+        errors.append(f"Golden components floor regression: expected >= {expected_comps}, got {comps_cnt}")
 
     anki_row_count = count_anki_cards(anki_path)
     expected_anki_rows = int(golden.get("anki_tsv_row_count") or 0)
     if anki_row_count < expected_anki_rows:
         errors.append(f"Golden anki.tsv row floor regression: expected >= {expected_anki_rows}, got {anki_row_count}")
 
-    errors.extend(check_graduated_anki_projection(golden, graduated_vocab))
+    _, _, anki_errors = check_graduated_anki_projection(golden, graduated_vocab)
+    errors.extend(anki_errors)
 
     status_report = IngestionStatusReport.model_validate_json(status_path.read_text(encoding="utf-8"))
     synced_set = set(status_report.summary.notion_synced_chapters)
@@ -177,7 +172,6 @@ def verify_golden_oracle(
     components_path: str | Path | None = None,
     anki_path: str | Path | None = None,
     status_path: str | Path | None = None,
-    paths: PipelinePaths | None = None,
     run_pytest: bool = True,
 ) -> dict[str, Any]:
     """Verifies immutable Chapters 1-9 golden oracle counts, Anki digest, and regression suite."""
@@ -187,13 +181,12 @@ def verify_golden_oracle(
 
     golden = load_golden_oracle(oracle_file)
     graduated = [ChapterRef.parse(ref).key for ref in golden.get("graduated_chapters", [])]
-    active = paths if paths is not None else PipelinePaths.default()
     errors = _check_golden_counts_and_anki(
         golden,
-        vocab_path=Path(vocab_path) if vocab_path is not None else active.vocabulary_json,
-        components_path=Path(components_path) if components_path is not None else active.components_json,
-        anki_path=Path(anki_path) if anki_path is not None else active.anki_tsv,
-        status_path=Path(status_path) if status_path is not None else active.status_json,
+        vocab_path=Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON),
+        components_path=Path(components_path) if components_path is not None else Path(COMPONENTS_JSON),
+        anki_path=Path(anki_path) if anki_path is not None else Path(ANKI_TSV),
+        status_path=Path(status_path) if status_path is not None else Path(STATUS_JSON_PATH),
     )
 
     if run_pytest:
@@ -265,14 +258,12 @@ def _resolve_audit_target(
     book: str | None,
     handwriting_dir: str | Path | None,
     crops_json: str | Path | None = None,
-    paths: PipelinePaths | None = None,
 ) -> ChapterRef:
     """Resolves target ChapterRef for run_pre_notion_audit, honoring path context when overridden."""
     if handwriting_dir is None:
         if crops_json is None:
-            return resolve_cli_chapter_ref(chapter, book=book, paths=paths)
-        crops_base = str(paths.crops_dir) if paths is not None else CROPS_DIR
-        return resolve_cli_chapter_ref(chapter, book=book, crops_dir=crops_base, crops_json_path=str(crops_json))
+            return resolve_cli_chapter_ref(chapter, book=book)
+        return resolve_cli_chapter_ref(chapter, book=book, crops_dir=CROPS_DIR, crops_json_path=str(crops_json))
     return resolve_path_hint_chapter_ref(chapter, book=book, hint_path=handwriting_dir)
 
 
@@ -282,27 +273,23 @@ def run_pre_notion_audit(
     book: str | None = None,
     handwriting_dir: str | Path | None = None,
     crops_json: str | Path | None = None,
-    paths: PipelinePaths | None = None,
     verify_golden: bool = True,
     generate_contact_sheet: bool = True,
     run_golden_pytest: bool = True,
 ) -> dict[str, Any]:
     """Runs pre-Notion contact-sheet, crop manifest/height, and golden differential audits."""
-    target_ref = _resolve_audit_target(chapter, book, handwriting_dir, crops_json, paths=paths)
+    target_ref = _resolve_audit_target(chapter, book, handwriting_dir, crops_json)
     errors: list[str] = []
     golden_ok = True
     if verify_golden:
-        golden_res = verify_golden_oracle(paths=paths, run_pytest=run_golden_pytest)
+        golden_res = verify_golden_oracle(run_pytest=run_golden_pytest)
         golden_ok = bool(golden_res["ok"])
         errors.extend(golden_res["errors"])
 
-    crops_base = str(paths.crops_dir) if paths is not None else CROPS_DIR
     chapter_dir = (
-        Path(handwriting_dir) if handwriting_dir is not None else resolve_crops_dir(target_ref, base_dir=crops_base)
+        Path(handwriting_dir) if handwriting_dir is not None else resolve_crops_dir(target_ref, base_dir=CROPS_DIR)
     )
-    crops_json_path = (
-        Path(crops_json) if crops_json is not None else (paths.crops_json if paths is not None else Path(CROPS_JSON))
-    )
+    crops_json_path = Path(crops_json) if crops_json is not None else Path(CROPS_JSON)
     crop_paths = discover_crop_files(chapter_dir)
     if not crop_paths:
         errors.append(f"No handwriting crops found in {chapter_dir}")

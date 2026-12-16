@@ -11,6 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from src.models import BOOK_ID_PATTERN, ChapterRef, validate_book_chapter_bounds
+from src.reconcile_and_batch import (
+    extract_page_id,
+    format_dashed_uuid,
+    is_handwriting_present,
+    load_notion_rows,
+)
 from src.shared import (
     CHAR_ALIASES,
     COMPONENTS_JSON,
@@ -29,50 +35,18 @@ from src.shared import (
     resolve_chapter_ref,
 )
 
-UUID_RAW_LEN = 32
-
-
-def is_handwriting_present(hw: Any) -> bool:
-    """Robustly checks if a card has a non-empty Handwriting attachment."""
-    if not hw:
-        return False
-    if isinstance(hw, list):
-        return len(hw) > 0
-    if isinstance(hw, str):
-        cleaned = hw.strip()
-        if not cleaned or cleaned in ("[]", "null", "None", '""'):
-            return False
-        if cleaned.startswith("[") and cleaned.endswith("]"):
-            try:
-                parsed = json.loads(cleaned)
-                return isinstance(parsed, list) and len(parsed) > 0
-            except json.JSONDecodeError:
-                pass
-        return len(cleaned) > 0
-    return False
-
 
 def _build_page_id_catalog(rows_data: list[dict[str, Any]]) -> tuple[set[str], dict[str, str]]:
-    """Builds a set of valid page IDs and a map of raw_id -> Character title."""
+    """Builds a set of valid canonical dashed page UUIDs and a map of uuid -> Character title."""
     valid_page_ids: set[str] = set()
     id_to_char: dict[str, str] = {}
     for item in rows_data:
-        c_title = str(item.get("Character") or "").strip()
-        url = str(item.get("url") or "")
-        pid_no_dashes = url.split("?", maxsplit=1)[0].rstrip("/").split("/")[-1]
-        if len(pid_no_dashes) == UUID_RAW_LEN:
-            raw_lower = pid_no_dashes.lower()
-            valid_page_ids.add(raw_lower)
-            pid_dashed = f"{raw_lower[:8]}-{raw_lower[8:12]}-{raw_lower[12:16]}-{raw_lower[16:20]}-{raw_lower[20:]}"
-            valid_page_ids.add(pid_dashed)
+        pid = extract_page_id(item)
+        if pid:
+            valid_page_ids.add(pid)
+            c_title = str(item.get("Character") or "").strip()
             if c_title:
-                id_to_char[raw_lower] = c_title
-        elif item.get("id"):
-            raw_id = str(item["id"]).replace("-", "").lower()
-            valid_page_ids.add(raw_id)
-            valid_page_ids.add(str(item["id"]).lower())
-            if c_title:
-                id_to_char[raw_id] = c_title
+                id_to_char[pid] = c_title
     return valid_page_ids, id_to_char
 
 
@@ -101,11 +75,12 @@ def _check_row_components(
     if not isinstance(comps, list):
         return resolved, broken
     for comp in comps:
-        cid = str(comp).split("?")[0].rstrip("/").split("/")[-1].replace("-", "").lower()
-        if cid and cid not in valid_page_ids:
+        cid = format_dashed_uuid(str(comp))
+        if cid in valid_page_ids:
+            if cid in id_to_char:
+                resolved.append(id_to_char[cid])
+        elif str(comp).strip():
             broken.append(f"{char} -> {comp}")
-        elif cid in id_to_char:
-            resolved.append(id_to_char[cid])
     return resolved, broken
 
 
@@ -554,16 +529,6 @@ def audit_rows(
     }
 
 
-def _load_rows_json(path: str) -> list[dict[str, Any]]:
-    """Loads a Notion query JSON file as a list of row dicts."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        return list(data.get("results") or data.get("rows") or [])
-    return []
-
-
 def _print_audit_summary(report: dict[str, Any]) -> None:
     """Prints the formatted audit report and exits with code 1 if audit failed."""
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -618,7 +583,7 @@ def main() -> None:
         print(f"Error: file not found: {args.rows_json_file}")
         sys.exit(1)
 
-    rows = _load_rows_json(args.rows_json_file)
+    rows = load_notion_rows(args.rows_json_file)
     filtered_rows: list[dict[str, Any]] | None = None
     if args.filtered_view_json:
         filtered_rows = []
@@ -626,7 +591,7 @@ def main() -> None:
             if not Path(fpath).exists():
                 print(f"Error: filtered view JSON file not found: {fpath}")
                 sys.exit(1)
-            filtered_rows.extend(_load_rows_json(fpath))
+            filtered_rows.extend(load_notion_rows(fpath))
 
     hw_dir = args.handwriting_dir if args.handwriting_dir and Path(args.handwriting_dir).exists() else None
     try:

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from src.models import ChapterRef
+from src.reconcile_and_batch import load_notion_rows
 from src.shared import (
     ANKI_TSV,
     COMPONENTS_JSON,
@@ -16,7 +17,6 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
-    PipelinePaths,
     count_anki_cards,
     discover_crop_files,
     entry_chapter_ref,
@@ -59,8 +59,7 @@ def _load_notion_live_counts(
     audit_path = scratch_dir / "existing_db.json"
     if not audit_path.exists():
         audit_path = scratch_dir / "full_db_audit.json"
-    audit_data = read_json(audit_path, {})
-    results = audit_data.get("results", []) if isinstance(audit_data, dict) else []
+    results = load_notion_rows(audit_path)
     if results:
         total_live = len(results)
         syllabus = len([r for r in results if r.get("Chapter") not in (None, "")])
@@ -70,35 +69,29 @@ def _load_notion_live_counts(
     return fallback
 
 
-def collect_metrics(paths: PipelinePaths | None = None) -> dict[str, Any]:
+def collect_metrics() -> dict[str, Any]:
     """Collects global pipeline metrics from vocabulary, components, crops, Anki TSV, and status files."""
     today = datetime.now(UTC).strftime("%Y-%m-%d")
-    ws_root = paths.workspace_root if paths is not None else Path(WORKSPACE_ROOT)
-    vocab_path = paths.vocabulary_json if paths is not None else Path(VOCABULARY_JSON)
-    comp_path = paths.components_json if paths is not None else Path(COMPONENTS_JSON)
-    crops_path = paths.crops_dir if paths is not None else Path(CROPS_DIR)
-    anki_path = paths.anki_tsv if paths is not None else Path(ANKI_TSV)
-    status_path = paths.status_json if paths is not None else Path(STATUS_JSON_PATH)
 
-    vocab_data = load_vocabulary(vocab_path)
-    comp_data = load_components(comp_path)
+    vocab_data = load_vocabulary(VOCABULARY_JSON)
+    comp_data = load_components(COMPONENTS_JSON)
     syllabus_entries = [x for x in vocab_data if x.get("category") in SYLLABUS_CATEGORIES and x.get("chapter")]
     syllabus_master = len(syllabus_entries)
     derivatives_master = len(comp_data)
     total_master = syllabus_master + derivatives_master
     local_with_hw = sum(1 for x in syllabus_entries if x.get("jpg_path"))
 
-    crops = discover_crop_files(crops_path, recursive=True)
+    crops = discover_crop_files(CROPS_DIR, recursive=True)
     total_crops = len(crops)
     unique_crop_chars = len({c.stem for c in crops})
-    anki_count = count_anki_cards(anki_path)
+    anki_count = count_anki_cards(ANKI_TSV)
 
     total_live_cards, syllabus_cards, derivative_cards, cards_with_hw = _load_notion_live_counts(
-        ws_root,
+        Path(WORKSPACE_ROOT),
         fallback=(total_master, syllabus_master, derivatives_master, local_with_hw),
     )
 
-    status_data = read_json(status_path, {})
+    status_data = read_json(STATUS_JSON_PATH, {})
     chapters_data = status_data.get("chapters", {}) if isinstance(status_data, dict) else {}
     completed_chapters = sorted(
         ref
@@ -435,10 +428,7 @@ def main() -> None:
     metrics = collect_metrics()
     md_content = build_notion_markdown(metrics)
 
-    existing_rows: list[dict[str, Any]] | None = None
-    if args.existing_status_db:
-        raw_db = read_json(args.existing_status_db, {})
-        existing_rows = raw_db.get("results", []) if isinstance(raw_db, dict) else []
+    existing_rows = load_notion_rows(args.existing_status_db) if args.existing_status_db else None
 
     db_payloads = build_status_db_payloads(metrics["chapters_data"], existing_rows=existing_rows)
 

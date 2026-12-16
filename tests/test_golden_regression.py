@@ -11,8 +11,6 @@ from src.pre_notion_audit import (
     check_graduated_anki_projection,
     check_graduated_vocab_chapters,
     load_golden_oracle,
-    project_graduated_anki_tsv,
-    project_legacy_anki_sha256,
     verify_golden_oracle,
 )
 from src.shared import (
@@ -61,11 +59,10 @@ def test_anki_tsv_sha256_and_export_roundtrip(tmp_path: Path) -> None:
     graduated_vocab, vocab_errors = check_graduated_vocab_chapters(golden, load_vocabulary())
     assert vocab_errors == []
 
-    grad_count, grad_text, grad_sha = project_graduated_anki_tsv(graduated_vocab)
+    grad_count, grad_text, anki_errors = check_graduated_anki_projection(golden, graduated_vocab)
     assert grad_count == golden["anki_tsv_row_count"]
-    assert grad_sha == golden["anki_tsv_sha256"]
-    assert project_legacy_anki_sha256(grad_text) == golden["legacy_anki_tsv_sha256"]
-    assert check_graduated_anki_projection(golden, graduated_vocab) == []
+    assert hashlib.sha256(grad_text.encode("utf-8")).hexdigest() == golden["anki_tsv_sha256"]
+    assert anki_errors == []
 
     disk_text = Path(ANKI_TSV).read_text(encoding="utf-8")
     full_tsv = tmp_path / "anki.tsv"

@@ -28,6 +28,7 @@ from src.shared import (
     load_vocabulary,
     merge_duplicate_entries,
     parse_chapter_ref_from_path,
+    read_json,
     resolve_chapter_ref,
     resolve_crops_dir,
     resolve_media_path,
@@ -166,24 +167,26 @@ def _merge_created_pages_file(existing_map: dict[str, dict[str, Any]], cp_path: 
             _record_created_page(existing_map, char_val, pid)
 
 
+def load_notion_rows(path: str | Path) -> list[dict[str, Any]]:
+    """Loads a Notion query JSON file as a list of row dicts (supporting list, results, or rows)."""
+    data = read_json(path)
+    rows = data.get("results") or data.get("rows") or [] if isinstance(data, dict) else data
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+
+
 def load_existing_db(
     existing_db_path: str | None,
     created_pages_paths: list[str] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Returns a map of Character -> row dict (with normalized 'page_id')."""
     existing_map: dict[str, dict[str, Any]] = {}
-    if existing_db_path and Path(existing_db_path).exists():
-        data = json.loads(Path(existing_db_path).read_text(encoding="utf-8"))
-        rows = data.get("results", data.get("rows", data)) if isinstance(data, dict) else data
-        if isinstance(rows, list):
-            for row in rows:
-                if isinstance(row, dict) and isinstance(row.get("Character"), str):
-                    char_val = row["Character"].strip()
-                    pid = extract_page_id(row)
-                    if char_val and pid:
-                        r_copy = dict(row)
-                        r_copy["page_id"] = pid
-                        existing_map[char_val] = r_copy
+    if existing_db_path:
+        for row in load_notion_rows(existing_db_path):
+            if isinstance(row.get("Character"), str):
+                char_val = row["Character"].strip()
+                pid = extract_page_id(row)
+                if char_val and pid:
+                    existing_map[char_val] = {**row, "page_id": pid}
 
     for cp_path in created_pages_paths or []:
         _merge_created_pages_file(existing_map, cp_path)

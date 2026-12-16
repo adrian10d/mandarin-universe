@@ -23,7 +23,6 @@ from src.shared import (
     SYLLABUS_CATEGORIES,
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
-    PipelinePaths,
     clean_character_name,
     count_anki_cards,
     discover_chapter_refs,
@@ -48,44 +47,20 @@ DEFAULT_NOTION_SYNCED_CHAPTERS: tuple[ChapterRef, ...] = tuple(
 _ANKI_HIERARCHICAL_TAG_RE = re.compile(r"^Book_([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)::Chapter_(\d+)$")
 
 
-def _active_paths(paths: PipelinePaths | None = None) -> PipelinePaths:
-    """Returns explicit PipelinePaths or resolves from module-level defaults (monkeypatch-compatible)."""
-    if paths is not None:
-        return paths
-    base = PipelinePaths.default()
-    return PipelinePaths(
-        workspace_root=Path(WORKSPACE_ROOT),
-        media_root=base.media_root,
-        book_scans_dir=Path(BOOK_SCANS_DIR),
-        class_notes_dir=Path(CLASS_NOTES_DIR),
-        crops_dir=Path(CROPS_DIR),
-        quizes_dir=base.quizes_dir,
-        vocabulary_json=Path(VOCABULARY_JSON),
-        components_json=Path(COMPONENTS_JSON),
-        crops_json=Path(CROPS_JSON),
-        anki_tsv=Path(ANKI_TSV),
-        dictionary_jsonl=base.dictionary_jsonl,
-        status_json=Path(STATUS_JSON_PATH),
-        readme_md=Path(README_PATH),
-    )
-
-
-def discover_chapters(paths: PipelinePaths | None = None) -> list[ChapterRef]:
+def discover_chapters() -> list[ChapterRef]:
     """Discovers all composite (book, chapter) refs in scans, class notes, crops, or JSON stores."""
-    active = _active_paths(paths)
     return discover_chapter_refs(
-        scans_dir=str(active.book_scans_dir),
-        notes_dir=str(active.class_notes_dir),
-        crops_dir=str(active.crops_dir),
-        vocab_path=str(active.vocabulary_json),
-        crops_json_path=str(active.crops_json),
+        scans_dir=BOOK_SCANS_DIR,
+        notes_dir=CLASS_NOTES_DIR,
+        crops_dir=CROPS_DIR,
+        vocab_path=VOCABULARY_JSON,
+        crops_json_path=CROPS_JSON,
     )
 
 
-def load_master_list(paths: PipelinePaths | None = None) -> list[dict[str, Any]]:
+def load_master_list() -> list[dict[str, Any]]:
     """Loads combined syllabus vocabulary and unlearned building blocks."""
-    active = _active_paths(paths)
-    return load_vocabulary(active.vocabulary_json) + load_components(active.components_json)
+    return load_vocabulary(VOCABULARY_JSON) + load_components(COMPONENTS_JSON)
 
 
 def _parse_synced_ref(item: Any) -> ChapterRef | None:
@@ -101,8 +76,6 @@ def _parse_synced_ref(item: Any) -> ChapterRef | None:
 def _resolve_synced_chapters(
     prev_status: dict[str, Any],
     mark_notion_synced: ChapterRef | None,
-    *,
-    status_path: Path | None = None,
 ) -> set[ChapterRef]:
     """Resolves Notion-synced ChapterRefs from previous ingestion_status.json plus optional new mark."""
     summary = prev_status.get("summary")
@@ -122,25 +95,24 @@ def _resolve_synced_chapters(
                 ref = entry_chapter_ref(ch_data)
                 if ref is not None:
                     synced.add(ref)
-        target_status = status_path if status_path is not None else Path(STATUS_JSON_PATH)
-        if not synced and not target_status.exists():
+        if not synced and not Path(STATUS_JSON_PATH).exists():
             synced = set(DEFAULT_NOTION_SYNCED_CHAPTERS)
     if mark_notion_synced is not None:
         synced.add(mark_notion_synced)
     return synced
 
 
-def load_previous_status(paths: PipelinePaths | None = None) -> dict[str, Any]:
+def load_previous_status() -> dict[str, Any]:
     """Loads existing root ingestion_status.json if present."""
-    data = read_json(_active_paths(paths).status_json)
+    data = read_json(STATUS_JSON_PATH)
     return data if isinstance(data, dict) else {}
 
 
-def load_anki_info(paths: PipelinePaths | None = None) -> tuple[set[ChapterRef], set[str]]:
+def load_anki_info() -> tuple[set[ChapterRef], set[str]]:
     """Returns (tagged_chapter_refs, exported_hanzi_set) parsed from hierarchical Anki tags in data/anki.tsv."""
     tagged_refs: set[ChapterRef] = set()
     chars: set[str] = set()
-    anki_path = _active_paths(paths).anki_tsv
+    anki_path = Path(ANKI_TSV)
     if not anki_path.exists():
         return tagged_refs, chars
     for line in anki_path.read_text(encoding="utf-8").splitlines():
@@ -182,15 +154,10 @@ def _inspect_writing_dir(
     return writing_files, has_manifest, unprocessed_pdfs
 
 
-def has_chapter_contact_sheet(
-    ref: int | ChapterRef,
-    *,
-    book: str | None = None,
-    paths: PipelinePaths | None = None,
-) -> bool:
+def has_chapter_contact_sheet(ref: int | ChapterRef, *, book: str | None = None) -> bool:
     """Returns True if contact_sheet.png exists in the resolved chapter crops directory."""
     target = resolve_chapter_ref(ref, book=book)
-    return (resolve_crops_dir(target, base_dir=str(_active_paths(paths).crops_dir)) / "contact_sheet.png").is_file()
+    return (resolve_crops_dir(target, base_dir=CROPS_DIR) / "contact_sheet.png").is_file()
 
 
 def _media_display_paths(ref: ChapterRef) -> tuple[str, str, str]:
@@ -347,29 +314,26 @@ def inspect_chapter(
     synced_chapters: set[ChapterRef] | None = None,
     mark_notion_synced: ChapterRef | None = None,
     crops_manifest: dict[str, Any] | None = None,
-    *,
-    paths: PipelinePaths | None = None,
 ) -> dict[str, Any]:
     """Evaluates all 7 pipeline tasks and overall lifecycle state for a (book, chapter) ref."""
-    active = _active_paths(paths)
     prev_chapters = prev_chapters or {}
     synced_chapters = synced_chapters or set()
     prev_entry = prev_chapters.get(ref.status_key)
     prev_d1 = (prev_entry or {}).get("tasks", {}).get("D1_notion_sync", {})
 
     scan_rel, _notes_rel, writing_rel = _media_display_paths(ref)
-    book_scan_path = resolve_book_scan_path(ref, base_dir=str(active.book_scans_dir))
+    book_scan_path = resolve_book_scan_path(ref, base_dir=BOOK_SCANS_DIR)
     has_book_scan = book_scan_path.exists()
 
-    ch_notes_dir = resolve_class_notes_dir(ref, base_dir=str(active.class_notes_dir))
+    ch_notes_dir = resolve_class_notes_dir(ref, base_dir=CLASS_NOTES_DIR)
     note_files = sorted(f for f in os.listdir(ch_notes_dir) if f.endswith(".pdf")) if ch_notes_dir.exists() else []
     has_class_notes = len(note_files) > 0
 
-    ch_writing_dir = resolve_crops_dir(ref, base_dir=str(active.crops_dir))
+    ch_writing_dir = resolve_crops_dir(ref, base_dir=CROPS_DIR)
     writing_files, has_manifest, unprocessed_pdfs = _inspect_writing_dir(
         ref, ch_writing_dir, note_files, crops_manifest
     )
-    has_contact_sheet = has_chapter_contact_sheet(ref, paths=active)
+    has_contact_sheet = has_chapter_contact_sheet(ref)
     has_writing_crops = len(writing_files) > 0
     all_deposited_pdfs_cropped = has_writing_crops and not unprocessed_pdfs
 
@@ -503,22 +467,20 @@ def generate_status_report(
     mark_notion_synced: ChapterRef | int | str | None = None,
     *,
     book: str | None = None,
-    paths: PipelinePaths | None = None,
 ) -> dict[str, Any]:
     """Generates the global ingestion status report across all discovered (book, chapter) refs."""
-    active = _active_paths(paths)
-    prev_status = load_previous_status(paths=active)
-    chapters = discover_chapters(paths=active)
+    prev_status = load_previous_status()
+    chapters = discover_chapters()
     mark_ref = (
         resolve_chapter_ref(mark_notion_synced, book=book, known_refs=chapters)
         if mark_notion_synced is not None
         else None
     )
-    synced_chapters = _resolve_synced_chapters(prev_status, mark_ref, status_path=active.status_json)
+    synced_chapters = _resolve_synced_chapters(prev_status, mark_ref)
     prev_chapters = prev_status.get("chapters", {})
-    master_list = load_master_list(paths=active)
-    crops_manifest = load_crops_manifest(active.crops_json)
-    anki_refs, anki_chars = load_anki_info(paths=active)
+    master_list = load_master_list()
+    crops_manifest = load_crops_manifest(CROPS_JSON)
+    anki_refs, anki_chars = load_anki_info()
 
     derivatives = [it for it in master_list if it.get("chapter") is None]
     chapter_reports: dict[str, Any] = {}
@@ -532,7 +494,6 @@ def generate_status_report(
             synced_chapters=synced_chapters,
             mark_notion_synced=mark_ref,
             crops_manifest=crops_manifest,
-            paths=active,
         )
 
     return {
@@ -545,7 +506,7 @@ def generate_status_report(
             "total_vocabulary_items": len(master_list),
             "syllabus_vocabulary_items": len([it for it in master_list if it.get("chapter") is not None]),
             "unlearned_derivatives_items": len(derivatives),
-            "anki_export_present": active.anki_tsv.exists(),
+            "anki_export_present": Path(ANKI_TSV).exists(),
         },
         "chapters": chapter_reports,
     }
@@ -767,10 +728,9 @@ def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
     return f"| {book_id} | **Chapter {ch_num}** | `{state}` | {' | '.join(cells)} |"
 
 
-def sync_readme_matrix(report: dict[str, Any], *, paths: PipelinePaths | None = None) -> None:
+def sync_readme_matrix(report: dict[str, Any]) -> None:
     """Synchronizes root README.md badges, curriculum summary, and chapter matrix with the report."""
-    active = _active_paths(paths)
-    readme_path = active.readme_md
+    readme_path = Path(README_PATH)
     if not readme_path.exists():
         return
     try:
@@ -781,7 +741,7 @@ def sync_readme_matrix(report: dict[str, Any], *, paths: PipelinePaths | None = 
         total_chapters = int(summary.get("total_chapters_tracked", len(chapters)))
         vocab_cnt = int(summary.get("syllabus_vocabulary_items", 0))
         comp_cnt = int(summary.get("unlearned_derivatives_items", 0))
-        anki_cnt = count_anki_cards(active.anki_tsv)
+        anki_cnt = count_anki_cards(ANKI_TSV)
 
         badges_block = "\n".join(
             [
@@ -878,10 +838,9 @@ def verify_check_mode(report: dict[str, Any]) -> bool:
     return True
 
 
-def _persist_report(report: dict[str, Any], *, paths: PipelinePaths | None = None) -> None:
+def _persist_report(report: dict[str, Any]) -> None:
     """Saves root ingestion_status.json and updates root README.md."""
-    active = _active_paths(paths)
-    prev_report = load_previous_status(paths=active)
+    prev_report = load_previous_status()
     if prev_report:
         r_copy = dict(report)
         p_copy = dict(prev_report)
@@ -890,8 +849,8 @@ def _persist_report(report: dict[str, Any], *, paths: PipelinePaths | None = Non
         if r_copy == p_copy and "last_updated" in prev_report:
             report["last_updated"] = prev_report["last_updated"]
 
-    write_json(active.status_json, report)
-    sync_readme_matrix(report, paths=active)
+    write_json(STATUS_JSON_PATH, report)
+    sync_readme_matrix(report)
 
 
 def _print_single_chapter(ref: ChapterRef, report: dict[str, Any], *, as_json: bool) -> None:

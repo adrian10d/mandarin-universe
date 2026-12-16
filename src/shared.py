@@ -8,7 +8,6 @@ import os
 import re
 import sys
 import tempfile
-from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -51,7 +50,6 @@ __all__ = [
     "WORKSHEET_PAD_PX",
     "WORKSPACE_ROOT",
     "ZHUYIN_TONES",
-    "PipelinePaths",
     "chapter_ref_sort_key",
     "clean_character_name",
     "convert_to_numbered",
@@ -137,84 +135,21 @@ def _resolve_media_root() -> str:
 
 MEDIA_ROOT = _resolve_media_root()
 
+BOOK_SCANS_DIR = os.path.join(MEDIA_ROOT, "book-scans")
+CLASS_NOTES_DIR = os.path.join(MEDIA_ROOT, "class-notes")
+CROPS_DIR = os.path.join(MEDIA_ROOT, "crops")
+QUIZES_DIR = os.path.join(MEDIA_ROOT, "quizes")
 
-@dataclass(frozen=True)
-class PipelinePaths:
-    """Explicit filesystem paths for pipeline operations, enabling isolated testing without monkeypatching."""
+DATA_DIR = os.path.join(WORKSPACE_ROOT, "data")
+STATIC_DIR = os.path.join(DATA_DIR, "static")
 
-    workspace_root: Path
-    media_root: Path
-    book_scans_dir: Path
-    class_notes_dir: Path
-    crops_dir: Path
-    quizes_dir: Path
-    vocabulary_json: Path
-    components_json: Path
-    crops_json: Path
-    anki_tsv: Path
-    dictionary_jsonl: Path
-    status_json: Path
-    readme_md: Path
+VOCABULARY_JSON = os.path.join(DATA_DIR, "vocabulary.json")
+COMPONENTS_JSON = os.path.join(DATA_DIR, "components.json")
+CROPS_JSON = os.path.join(DATA_DIR, "crops.json")
+ANKI_TSV = os.path.join(DATA_DIR, "anki.tsv")
+DICTIONARY_JSONL = os.path.join(STATIC_DIR, "dictionary.jsonl")
 
-    @classmethod
-    def from_roots(cls, workspace_root: str | Path, media_root: str | Path | None = None) -> PipelinePaths:
-        """Builds an isolated PipelinePaths layout rooted at workspace_root (and optional media_root)."""
-        ws = Path(workspace_root)
-        media = Path(media_root) if media_root is not None else ws
-        data_dir = ws / "data"
-        return cls(
-            workspace_root=ws,
-            media_root=media,
-            book_scans_dir=media / "book-scans",
-            class_notes_dir=media / "class-notes",
-            crops_dir=media / "crops",
-            quizes_dir=media / "quizes",
-            vocabulary_json=data_dir / "vocabulary.json",
-            components_json=data_dir / "components.json",
-            crops_json=data_dir / "crops.json",
-            anki_tsv=data_dir / "anki.tsv",
-            dictionary_jsonl=data_dir / "static" / "dictionary.jsonl",
-            status_json=ws / "ingestion_status.json",
-            readme_md=ws / "README.md",
-        )
-
-    @classmethod
-    def default(cls) -> PipelinePaths:
-        """Returns the active workspace PipelinePaths derived from module-level defaults."""
-        return cls(
-            workspace_root=Path(WORKSPACE_ROOT),
-            media_root=Path(MEDIA_ROOT),
-            book_scans_dir=Path(BOOK_SCANS_DIR),
-            class_notes_dir=Path(CLASS_NOTES_DIR),
-            crops_dir=Path(CROPS_DIR),
-            quizes_dir=Path(QUIZES_DIR),
-            vocabulary_json=Path(VOCABULARY_JSON),
-            components_json=Path(COMPONENTS_JSON),
-            crops_json=Path(CROPS_JSON),
-            anki_tsv=Path(ANKI_TSV),
-            dictionary_jsonl=Path(DICTIONARY_JSONL),
-            status_json=Path(STATUS_JSON_PATH),
-            readme_md=Path(WORKSPACE_ROOT) / "README.md",
-        )
-
-
-_DEFAULT_PATHS = PipelinePaths.from_roots(WORKSPACE_ROOT, MEDIA_ROOT)
-
-BOOK_SCANS_DIR = str(_DEFAULT_PATHS.book_scans_dir)
-CLASS_NOTES_DIR = str(_DEFAULT_PATHS.class_notes_dir)
-CROPS_DIR = str(_DEFAULT_PATHS.crops_dir)
-QUIZES_DIR = str(_DEFAULT_PATHS.quizes_dir)
-
-DATA_DIR = str(_DEFAULT_PATHS.vocabulary_json.parent)
-STATIC_DIR = str(_DEFAULT_PATHS.dictionary_jsonl.parent)
-
-VOCABULARY_JSON = str(_DEFAULT_PATHS.vocabulary_json)
-COMPONENTS_JSON = str(_DEFAULT_PATHS.components_json)
-CROPS_JSON = str(_DEFAULT_PATHS.crops_json)
-ANKI_TSV = str(_DEFAULT_PATHS.anki_tsv)
-DICTIONARY_JSONL = str(_DEFAULT_PATHS.dictionary_jsonl)
-
-STATUS_JSON_PATH = str(_DEFAULT_PATHS.status_json)
+STATUS_JSON_PATH = os.path.join(WORKSPACE_ROOT, "ingestion_status.json")
 
 
 def read_json(path: str | Path, default: Any = None) -> Any:
@@ -404,7 +339,6 @@ def discover_chapter_refs(
     crops_dir: str | None = None,
     vocab_path: str | None = None,
     crops_json_path: str | None = None,
-    paths: PipelinePaths | None = None,
 ) -> list[ChapterRef]:
     """Discovers sorted unique (book, chapter) references across media dirs, crops.json, and vocabulary.json."""
     explicit_sources = (
@@ -420,13 +354,12 @@ def discover_chapter_refs(
             if arg is not None:
                 refs |= scanner(arg)
         return sorted(refs)
-    active = paths if paths is not None else PipelinePaths.default()
     default_refs = (
-        _scan_book_dir_refs(str(active.book_scans_dir), _SCAN_PDF_RE, expect_dir=False)
-        | _scan_book_dir_refs(str(active.class_notes_dir), _CH_DIR_RE, expect_dir=True)
-        | _scan_book_dir_refs(str(active.crops_dir), _CH_DIR_RE, expect_dir=True)
-        | _scan_vocab_file_refs(str(active.vocabulary_json))
-        | _scan_crops_json_refs(str(active.crops_json))
+        _scan_book_dir_refs(BOOK_SCANS_DIR, _SCAN_PDF_RE, expect_dir=False)
+        | _scan_book_dir_refs(CLASS_NOTES_DIR, _CH_DIR_RE, expect_dir=True)
+        | _scan_book_dir_refs(CROPS_DIR, _CH_DIR_RE, expect_dir=True)
+        | _scan_vocab_file_refs(VOCABULARY_JSON)
+        | _scan_crops_json_refs(CROPS_JSON)
     )
     return sorted(default_refs)
 
@@ -489,7 +422,6 @@ def resolve_cli_chapter_ref(
     crops_dir: str | None = None,
     vocab_path: str | None = None,
     crops_json_path: str | None = None,
-    paths: PipelinePaths | None = None,
 ) -> ChapterRef:
     """Resolves a CLI --chapter/--book pair against discovered workspace references."""
     known = discover_chapter_refs(
@@ -498,7 +430,6 @@ def resolve_cli_chapter_ref(
         crops_dir=crops_dir,
         vocab_path=vocab_path,
         crops_json_path=crops_json_path,
-        paths=paths,
     )
     return resolve_chapter_ref(chapter, book=book, known_refs=known)
 
