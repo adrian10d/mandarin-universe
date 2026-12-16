@@ -137,6 +137,8 @@ ignore_names = [
     "etymology",
     "artifact",
     "count",
+    "files",
+    "source_pdf",
     "timestamps_populated",
     "total_vocab",
     "overall_status",

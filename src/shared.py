@@ -53,18 +53,24 @@ __all__ = [
     "chapter_ref_sort_key",
     "clean_character_name",
     "convert_to_numbered",
+    "count_anki_cards",
     "detect_pinyin_tone",
     "discover_chapter_refs",
+    "discover_crop_files",
     "entry_chapter_ref",
     "export_anki_tsv",
     "format_logical_jpg_path",
     "group_and_merge_vocabulary",
     "infer_known_book",
+    "load_components",
     "load_crops_manifest",
+    "load_dictionary",
     "load_dictionary_stroke_counts",
     "load_dotenv",
+    "load_vocabulary",
     "merge_duplicate_entries",
     "parse_chapter_ref_from_path",
+    "read_json",
     "remove_accents",
     "resolve_book_scan_path",
     "resolve_chapter_ref",
@@ -81,6 +87,7 @@ __all__ = [
     "sort_vocabulary",
     "split_pinyin_syllables",
     "tone_to_tone3",
+    "write_json",
 ]
 
 SCRIPTS_ROOT = str(Path(__file__).resolve().parent)
@@ -143,6 +150,82 @@ ANKI_TSV = os.path.join(DATA_DIR, "anki.tsv")
 DICTIONARY_JSONL = os.path.join(STATIC_DIR, "dictionary.jsonl")
 
 STATUS_JSON_PATH = os.path.join(WORKSPACE_ROOT, "ingestion_status.json")
+
+
+def read_json(path: str | Path, default: Any = None) -> Any:
+    """Loads UTF-8 JSON from disk, returning default if missing, unreadable, or malformed."""
+    target = Path(path)
+    if not target.is_file():
+        return default
+    try:
+        return json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def write_json(path: str | Path, payload: Any) -> Path:
+    """Writes UTF-8 pretty-printed JSON (ensure_ascii=False, indent=2), creating parent directories."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return target
+
+
+def _load_json_records(path: str | Path) -> list[dict[str, Any]]:
+    data = read_json(path)
+    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+
+
+def load_vocabulary(path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Loads syllabus vocabulary entries from data/vocabulary.json (or returns [] if missing/invalid)."""
+    return _load_json_records(path if path is not None else VOCABULARY_JSON)
+
+
+def load_components(path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Loads unlearned building blocks from data/components.json (or returns [] if missing/invalid)."""
+    return _load_json_records(path if path is not None else COMPONENTS_JSON)
+
+
+def load_dictionary(dict_path: str | Path | None = None) -> dict[str, dict[str, Any]]:
+    """Loads MakeMeAHanzi reference entries from data/static/dictionary.jsonl keyed by character."""
+    target = Path(dict_path if dict_path is not None else DICTIONARY_JSONL)
+    if not target.is_file():
+        return {}
+    char_map: dict[str, dict[str, Any]] = {}
+    for line in target.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            entry = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        char = entry.get("character") if isinstance(entry, dict) else None
+        if isinstance(char, str) and char:
+            char_map[char] = entry
+    return char_map
+
+
+def count_anki_cards(path: str | Path | None = None) -> int:
+    """Returns non-empty card row count exported in data/anki.tsv."""
+    anki_path = Path(path if path is not None else ANKI_TSV)
+    if not anki_path.is_file():
+        return 0
+    return sum(1 for line in anki_path.read_text(encoding="utf-8").splitlines() if line.strip())
+
+
+def discover_crop_files(directory: str | Path, *, recursive: bool = False) -> list[Path]:
+    """Returns sorted crop JPEG files excluding temporary page_/test_ artifacts."""
+    root = Path(directory)
+    if not root.is_dir():
+        return []
+    candidates = root.rglob("*") if recursive else root.iterdir()
+    return sorted(
+        p
+        for p in candidates
+        if p.is_file() and p.suffix.lower() == ".jpg" and not p.name.startswith(("page_", "test_"))
+    )
+
 
 DATA_SOURCE_ID = os.environ.get("NOTION_DATA_SOURCE_ID", "3e9ce150-ad87-80a9-830f-000b635afc70")
 
@@ -211,24 +294,8 @@ def parse_chapter_ref_from_path(path: str | Path) -> ChapterRef | None:
     return None
 
 
-def _scan_scans_dir_refs(scans_dir: str) -> set[ChapterRef]:
-    """Discovers ChapterRefs from <scans_dir>/<book>/ch-<n>.pdf."""
-    root = Path(scans_dir)
-    if not root.exists():
-        return set()
-    refs: set[ChapterRef] = set()
-    for book_dir in root.iterdir():
-        if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
-            continue
-        for child in book_dir.iterdir():
-            m_pdf = _SCAN_PDF_RE.match(child.name) if child.is_file() else None
-            if m_pdf:
-                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_pdf.group(1))))
-    return refs
-
-
-def _scan_chapter_tree_refs(base_dir: str) -> set[ChapterRef]:
-    """Discovers ChapterRefs from <base_dir>/<book>/ch-<n>/ directories."""
+def _scan_book_dir_refs(base_dir: str, pattern: re.Pattern[str], *, expect_dir: bool) -> set[ChapterRef]:
+    """Discovers ChapterRefs under <base_dir>/<book>/<matching child>."""
     root = Path(base_dir)
     if not root.exists():
         return set()
@@ -237,29 +304,20 @@ def _scan_chapter_tree_refs(base_dir: str) -> set[ChapterRef]:
         if not book_dir.is_dir() or not _BOOK_DIR_RE.fullmatch(book_dir.name):
             continue
         for child in book_dir.iterdir():
-            m_ch = _CH_DIR_RE.match(child.name) if child.is_dir() else None
-            if m_ch:
-                refs.add(ChapterRef(book=book_dir.name, chapter=int(m_ch.group(1))))
+            is_expected = child.is_dir() if expect_dir else child.is_file()
+            match = pattern.match(child.name) if is_expected else None
+            if match:
+                refs.add(ChapterRef(book=book_dir.name, chapter=int(match.group(1))))
     return refs
 
 
 def _scan_vocab_file_refs(vocab_path: str) -> set[ChapterRef]:
     """Extracts unique ChapterRefs present in data/vocabulary.json."""
-    target = Path(vocab_path)
-    if not target.exists():
-        return set()
-    try:
-        items = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return set()
-    if not isinstance(items, list):
-        return set()
     refs: set[ChapterRef] = set()
-    for item in items:
-        if isinstance(item, dict):
-            ref = entry_chapter_ref(item)
-            if ref is not None:
-                refs.add(ref)
+    for item in load_vocabulary(vocab_path):
+        ref = entry_chapter_ref(item)
+        if ref is not None:
+            refs.add(ref)
     return refs
 
 
@@ -284,9 +342,9 @@ def discover_chapter_refs(
 ) -> list[ChapterRef]:
     """Discovers sorted unique (book, chapter) references across media dirs, crops.json, and vocabulary.json."""
     explicit_sources = (
-        (scans_dir, _scan_scans_dir_refs),
-        (notes_dir, _scan_chapter_tree_refs),
-        (crops_dir, _scan_chapter_tree_refs),
+        (scans_dir, lambda p: _scan_book_dir_refs(p, _SCAN_PDF_RE, expect_dir=False)),
+        (notes_dir, lambda p: _scan_book_dir_refs(p, _CH_DIR_RE, expect_dir=True)),
+        (crops_dir, lambda p: _scan_book_dir_refs(p, _CH_DIR_RE, expect_dir=True)),
         (vocab_path, _scan_vocab_file_refs),
         (crops_json_path, _scan_crops_json_refs),
     )
@@ -297,9 +355,9 @@ def discover_chapter_refs(
                 refs |= scanner(arg)
         return sorted(refs)
     default_refs = (
-        _scan_scans_dir_refs(BOOK_SCANS_DIR)
-        | _scan_chapter_tree_refs(CLASS_NOTES_DIR)
-        | _scan_chapter_tree_refs(CROPS_DIR)
+        _scan_book_dir_refs(BOOK_SCANS_DIR, _SCAN_PDF_RE, expect_dir=False)
+        | _scan_book_dir_refs(CLASS_NOTES_DIR, _CH_DIR_RE, expect_dir=True)
+        | _scan_book_dir_refs(CROPS_DIR, _CH_DIR_RE, expect_dir=True)
         | _scan_vocab_file_refs(VOCABULARY_JSON)
         | _scan_crops_json_refs(CROPS_JSON)
     )
@@ -454,35 +512,16 @@ def clean_character_name(char_str: str) -> str:
 _STROKE_CACHE: dict[str, dict[str, int]] = {}
 
 
-def _parse_stroke_line(line: str) -> tuple[str, int] | None:
-    """Extracts (character, stroke_count) from a single JSONL line."""
-    stripped = line.strip()
-    if not stripped:
-        return None
-    try:
-        entry = json.loads(stripped)
-    except json.JSONDecodeError:
-        return None
-    char = entry.get("character")
-    matches = entry.get("matches")
-    if isinstance(char, str) and char and isinstance(matches, list) and matches:
-        return char, len(matches)
-    return None
-
-
 def load_dictionary_stroke_counts(dict_path: str | None = None) -> dict[str, int]:
     """Loads character stroke counts from data/static/dictionary.jsonl with in-memory caching."""
     if dict_path is None and "default" in _STROKE_CACHE:
         return _STROKE_CACHE["default"]
 
-    target_path = Path(dict_path or DICTIONARY_JSONL)
-    counts: dict[str, int] = {}
-    if target_path.exists():
-        for line in target_path.read_text(encoding="utf-8").splitlines():
-            parsed = _parse_stroke_line(line)
-            if parsed is not None:
-                counts[parsed[0]] = parsed[1]
-
+    counts = {
+        char: len(matches)
+        for char, entry in load_dictionary(dict_path).items()
+        if isinstance((matches := entry.get("matches")), list) and matches
+    }
     if dict_path is None:
         _STROKE_CACHE["default"] = counts
     return counts
@@ -675,8 +714,7 @@ def save_vocabulary(
     """Deterministically sorts, validates, and saves vocabulary items to data/vocabulary.json."""
     target_path = Path(path or VOCABULARY_JSON)
     sorted_items = [_canonicalize_vocab_item(it) for it in sort_vocabulary(vocab_items)]
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    target_path.write_text(json.dumps(sorted_items, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(target_path, sorted_items)
     if auto_export_anki:
         anki_out = str(target_path.parent / "anki.tsv") if path else None
         export_anki_tsv(sorted_items, output_path=anki_out)
@@ -684,13 +722,7 @@ def save_vocabulary(
 
 def load_crops_manifest(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
     """Loads unified handwriting crop manifest from data/crops.json keyed by '<book>:<chapter>'."""
-    target = Path(path if path is not None else CROPS_JSON)
-    if not target.exists():
-        return {}
-    try:
-        data = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+    data = read_json(path if path is not None else CROPS_JSON)
     if not isinstance(data, dict):
         return {}
     return {str(k): v for k, v in data.items() if isinstance(v, dict)}
@@ -701,8 +733,7 @@ def save_crops_manifest(manifest: dict[str, dict[str, Any]], path: str | Path | 
     target = Path(path if path is not None else CROPS_JSON)
     normalized = {ChapterRef.parse(k).key: v for k, v in manifest.items()}
     sorted_manifest = {k: normalized[k] for k in sorted(normalized, key=ChapterRef.parse)}
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(sorted_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(target, sorted_manifest)
 
 
 def save_components(
@@ -712,8 +743,7 @@ def save_components(
     """Deterministically sorts, validates, and saves unlearned building blocks to data/components.json."""
     target_path = Path(path or COMPONENTS_JSON)
     sorted_items = [_canonicalize_component_item(it) for it in sort_components(comp_items)]
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    target_path.write_text(json.dumps(sorted_items, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(target_path, sorted_items)
 
 
 _CJK_FONT_CANDIDATES: tuple[tuple[str, int | None, str | None], ...] = (

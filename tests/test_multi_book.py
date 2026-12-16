@@ -663,6 +663,7 @@ def test_notion_status_page_and_extract_book_vocab_multi_book(tmp_path: Path, mo
     comp_file.write_text("[]", encoding="utf-8")
     anki_file.write_text("好\thao3\tgood\tBook_1-1::Chapter_01\n", encoding="utf-8")
 
+    monkeypatch.setattr(update_notion_status_page, "WORKSPACE_ROOT", str(tmp_path))
     monkeypatch.setattr(update_notion_status_page, "VOCABULARY_JSON", str(vocab_file))
     monkeypatch.setattr(update_notion_status_page, "COMPONENTS_JSON", str(comp_file))
     monkeypatch.setattr(update_notion_status_page, "CROPS_DIR", str(writing_dir))
@@ -729,6 +730,9 @@ def test_notion_status_page_and_extract_book_vocab_multi_book(tmp_path: Path, mo
 
     metrics = update_notion_status_page.collect_metrics()
     assert metrics["total_crops"] == 3
+    assert metrics["total_live_cards"] == 3
+    assert metrics["syllabus_cards"] == 3
+    assert metrics["derivative_cards"] == 0
     db_payloads = update_notion_status_page.build_status_db_payloads(
         metrics["chapters_data"],
         existing_rows=[{"id": "row-1-1-ch1", "Chapter": "Chapter 1", "Book": "1-1"}],

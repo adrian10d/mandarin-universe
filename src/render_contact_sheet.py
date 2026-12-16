@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 import math
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -16,13 +15,28 @@ from src.shared import (
     WORKSHEET_BOX_HEIGHT_PX,
     WORKSHEET_PAD_PX,
     clean_character_name,
+    discover_crop_files,
     entry_chapter_ref,
+    load_vocabulary,
     parse_chapter_ref_from_path,
     resolve_cjk_ttf,
     resolve_cli_chapter_ref,
     resolve_crops_dir,
     resolve_path_hint_chapter_ref,
 )
+
+__all__ = [
+    "BG_COLOR",
+    "HEADER_H",
+    "HEADER_TEXT_COLOR",
+    "INNER_GUIDE_COLOR",
+    "OUTER_BORDER_COLOR",
+    "TILE_PAD",
+    "compute_inner_inset",
+    "discover_crop_files",
+    "main",
+    "render_chapter_contact_sheet",
+]
 
 if TYPE_CHECKING:
     from src.models import ChapterRef
@@ -33,17 +47,6 @@ OUTER_BORDER_COLOR = (220, 38, 38)
 INNER_GUIDE_COLOR = (37, 99, 235)
 HEADER_TEXT_COLOR = (17, 24, 39)
 BG_COLOR = (255, 255, 255)
-
-
-def discover_crop_files(chapter_dir: Path) -> list[Path]:
-    """Returns sorted crop JPEG files in chapter_dir excluding temporary page/test scans."""
-    if not chapter_dir.is_dir():
-        return []
-    return sorted(
-        p
-        for p in chapter_dir.iterdir()
-        if p.is_file() and p.suffix.lower() == ".jpg" and not p.name.startswith(("page_", "test_"))
-    )
 
 
 def _infer_chapter_ref(
@@ -60,20 +63,9 @@ def _infer_chapter_ref(
 
 def _load_pinyin_lookup(vocab_path: Path, target_ref: ChapterRef | None) -> dict[str, str]:
     """Builds a character -> pinyin lookup table prioritizing items in target (book, chapter)."""
-    if not vocab_path.is_file():
-        return {}
-    try:
-        items: Any = json.loads(vocab_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    if not isinstance(items, list):
-        return {}
-
     fallback: dict[str, str] = {}
     chapter_exact: dict[str, str] = {}
-    for entry in items:
-        if not isinstance(entry, dict):
-            continue
+    for entry in load_vocabulary(vocab_path):
         char = str(entry.get("character", "")).strip()
         pinyin = str(entry.get("pinyin", "")).strip()
         if not char or not pinyin:

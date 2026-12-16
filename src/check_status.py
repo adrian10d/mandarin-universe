@@ -24,14 +24,20 @@ from src.shared import (
     VOCABULARY_JSON,
     WORKSPACE_ROOT,
     clean_character_name,
+    count_anki_cards,
     discover_chapter_refs,
+    discover_crop_files,
     entry_chapter_ref,
     infer_known_book,
+    load_components,
     load_crops_manifest,
+    load_vocabulary,
+    read_json,
     resolve_book_scan_path,
     resolve_chapter_ref,
     resolve_class_notes_dir,
     resolve_crops_dir,
+    write_json,
 )
 
 README_PATH = os.path.join(WORKSPACE_ROOT, "README.md")
@@ -54,15 +60,7 @@ def discover_chapters() -> list[ChapterRef]:
 
 def load_master_list() -> list[dict[str, Any]]:
     """Loads combined syllabus vocabulary and unlearned building blocks."""
-    vocab: list[dict[str, Any]] = []
-    vocab_path = Path(VOCABULARY_JSON)
-    if vocab_path.exists():
-        vocab = json.loads(vocab_path.read_text(encoding="utf-8"))
-    comps: list[dict[str, Any]] = []
-    comp_path = Path(COMPONENTS_JSON)
-    if comp_path.exists():
-        comps = json.loads(comp_path.read_text(encoding="utf-8"))
-    return vocab + comps
+    return load_vocabulary(VOCABULARY_JSON) + load_components(COMPONENTS_JSON)
 
 
 def _parse_synced_ref(item: Any) -> ChapterRef | None:
@@ -106,14 +104,8 @@ def _resolve_synced_chapters(
 
 def load_previous_status() -> dict[str, Any]:
     """Loads existing root ingestion_status.json if present."""
-    status_path = Path(STATUS_JSON_PATH)
-    if not status_path.exists():
-        return {}
-    try:
-        data = json.loads(status_path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError):
-        return {}
+    data = read_json(STATUS_JSON_PATH)
+    return data if isinstance(data, dict) else {}
 
 
 def load_anki_info() -> tuple[set[ChapterRef], set[str]]:
@@ -142,11 +134,7 @@ def _inspect_writing_dir(
     crops_manifest: dict[str, Any] | None = None,
 ) -> tuple[list[str], bool, list[str]]:
     """Inspects a chapter crops directory and data/crops.json slice for unprocessed note PDFs."""
-    writing_files: list[str] = []
-    if ch_writing_dir.exists():
-        writing_files = sorted(
-            f for f in os.listdir(ch_writing_dir) if f.endswith(".jpg") and not f.startswith(("page_", "test_"))
-        )
+    writing_files = [p.name for p in discover_crop_files(ch_writing_dir)]
 
     manifest_source = crops_manifest if crops_manifest is not None else load_crops_manifest(CROPS_JSON)
     manifest_data = manifest_source.get(ref.key, {})
@@ -697,14 +685,6 @@ def get_next_actions_for_chapter(ch_or_ref: int | ChapterRef, ch_data: dict[str,
     return _track_a_and_b_actions(ref, tasks) + _track_c_and_d_actions(ref, tasks)
 
 
-def _count_anki_cards() -> int:
-    """Returns unique card count exported in data/anki.tsv."""
-    anki_path = Path(ANKI_TSV)
-    if not anki_path.exists():
-        return 0
-    return sum(1 for line in anki_path.read_text(encoding="utf-8").splitlines() if line.strip())
-
-
 def _replace_marker_block(content: str, marker_name: str, body: str) -> str:
     """Replaces text between HTML comment markers if present."""
     start = f"<!-- {marker_name}_START -->"
@@ -724,26 +704,28 @@ def _format_readme_matrix_row(ch_data: dict[str, Any]) -> str:
     c_cnt = tasks.get("B2_handwriting_grid_extraction", {}).get("crop_count", 0)
     r_cnt = tasks.get("C1_reconciliation_and_timestamps", {}).get("timestamps_populated", 0)
 
-    if state == "FULLY_INGESTED":
-        return (
-            f"| {book_id} | **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
-            f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ✅ |"
+    if state in ("FULLY_INGESTED", "READY_FOR_SYNC"):
+        cells = (
+            "✅",
+            f"✅ ({v_cnt} words)",
+            f"✅ ({n_cnt} notes)",
+            f"✅ ({c_cnt} crops)",
+            f"✅ ({r_cnt}/{v_cnt} dates)",
+            f"✅ ({v_cnt} exported)",
+            "✅" if state == "FULLY_INGESTED" else "⏳ (ready)",
         )
-    if state == "READY_FOR_SYNC":
-        return (
-            f"| {book_id} | **Chapter {ch_num}** | `{state}` | ✅ | ✅ ({v_cnt} words) | ✅ ({n_cnt} notes) "
-            f"| ✅ ({c_cnt} crops) | ✅ ({r_cnt}/{v_cnt} dates) | ✅ ({v_cnt} exported) | ⏳ (ready) |"
+    else:
+        scan_ok = tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED"
+        cells = (
+            "✅" if scan_ok else "❌",
+            f"✅ ({v_cnt} words)" if v_cnt else ("⏳" if scan_ok else "⏸️"),
+            f"✅ ({n_cnt} notes)" if n_cnt else "❌",
+            f"✅ ({c_cnt} crops)" if c_cnt else "❌",
+            f"⏳ ({r_cnt}/{v_cnt} dates)" if r_cnt else "⏸️",
+            f"⏳ ({r_cnt} exported)" if r_cnt else "⏸️",
+            "⏸️",
         )
-    scan_cell = "✅" if tasks.get("A1_book_scan_deposit", {}).get("status") == "COMPLETED" else "❌"
-    vocab_cell = f"✅ ({v_cnt} words)" if v_cnt else ("⏳" if scan_cell == "✅" else "⏸️")
-    notes_cell = f"✅ ({n_cnt} notes)" if n_cnt else "❌"
-    crops_cell = f"✅ ({c_cnt} crops)" if c_cnt else "❌"
-    rec_cell = f"⏳ ({r_cnt}/{v_cnt} dates)" if r_cnt else "⏸️"
-    anki_cell = f"⏳ ({r_cnt} exported)" if r_cnt else "⏸️"
-    return (
-        f"| {book_id} | **Chapter {ch_num}** | `{state}` | {scan_cell} | {vocab_cell} | {notes_cell} "
-        f"| {crops_cell} | {rec_cell} | {anki_cell} | ⏸️ |"
-    )
+    return f"| {book_id} | **Chapter {ch_num}** | `{state}` | {' | '.join(cells)} |"
 
 
 def sync_readme_matrix(report: dict[str, Any]) -> None:
@@ -759,7 +741,7 @@ def sync_readme_matrix(report: dict[str, Any]) -> None:
         total_chapters = int(summary.get("total_chapters_tracked", len(chapters)))
         vocab_cnt = int(summary.get("syllabus_vocabulary_items", 0))
         comp_cnt = int(summary.get("unlearned_derivatives_items", 0))
-        anki_cnt = _count_anki_cards()
+        anki_cnt = count_anki_cards(ANKI_TSV)
 
         badges_block = "\n".join(
             [
@@ -867,9 +849,7 @@ def _persist_report(report: dict[str, Any]) -> None:
         if r_copy == p_copy and "last_updated" in prev_report:
             report["last_updated"] = prev_report["last_updated"]
 
-    status_path = Path(STATUS_JSON_PATH)
-    status_path.parent.mkdir(parents=True, exist_ok=True)
-    status_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(STATUS_JSON_PATH, report)
     sync_readme_matrix(report)
 
 

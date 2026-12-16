@@ -17,8 +17,16 @@ from src.shared import (
     clean_character_name,
     entry_chapter_ref,
     format_logical_jpg_path,
+    load_vocabulary,
     resolve_chapter_ref,
     resolve_media_path,
+    write_json,
+)
+from src.shared import (
+    load_components as _load_components_list,
+)
+from src.shared import (
+    load_dictionary as _load_dictionary_jsonl,
 )
 from src.shared import (
     split_pinyin_syllables as _split_pinyin_tuples,
@@ -35,30 +43,17 @@ def split_pinyin_syllables(pinyin_str: str) -> list[list[Any]]:
 
 def load_dictionary() -> dict[str, dict[str, Any]]:
     """Loads character entries from data/static/dictionary.jsonl keyed by character."""
-    char_map: dict[str, dict[str, Any]] = {}
-    dict_path = Path(DICTIONARY_JSONL)
-    if not dict_path.exists():
-        return char_map
-    for line in dict_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if stripped:
-            entry = json.loads(stripped)
-            char_map[str(entry["character"])] = entry
-    return char_map
+    return _load_dictionary_jsonl(DICTIONARY_JSONL)
 
 
 def load_master_list() -> list[dict[str, Any]]:
     """Loads syllabus vocabulary entries from data/vocabulary.json."""
-    return list(json.loads(Path(VOCABULARY_JSON).read_text(encoding="utf-8")))
+    return load_vocabulary(VOCABULARY_JSON)
 
 
 def load_components() -> dict[str, dict[str, Any]]:
     """Loads unlearned building blocks from data/components.json keyed by character."""
-    comp_path = Path(COMPONENTS_JSON)
-    if not comp_path.exists():
-        return {}
-    comps = json.loads(comp_path.read_text(encoding="utf-8"))
-    return {str(c["character"]): c for c in comps if "character" in c}
+    return {str(c["character"]): c for c in _load_components_list(COMPONENTS_JSON) if "character" in c}
 
 
 def _collect_master_refs(master: list[dict[str, Any]]) -> set[ChapterRef]:
@@ -154,8 +149,7 @@ def _resolve_crop_paths(word: str, entry: dict[str, Any], target_ref: ChapterRef
     abs_jpg = resolve_media_path(rel_jpg)
     if not Path(abs_jpg).exists():
         alt_rel = format_logical_jpg_path(target_ref, word)
-        alt_abs = resolve_media_path(alt_rel)
-        if Path(alt_abs).exists():
+        if Path(resolve_media_path(alt_rel)).exists():
             return alt_rel, True
     return rel_jpg, Path(abs_jpg).exists()
 
@@ -284,19 +278,20 @@ def lookup_words(
     known_up_to: int | str | ChapterRef | None = None,
     *,
     book: str | None = None,
+    master: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Looks up target quiz words and returns the structured quiz_spec dictionary."""
-    master = load_master_list()
-    master_refs = _collect_master_refs(master)
+    vocab_list = master if master is not None else load_master_list()
+    master_refs = _collect_master_refs(vocab_list)
     target_ref = resolve_chapter_ref(chapter, book, known_refs=master_refs)
     known_cutoff = (
         resolve_chapter_ref(known_up_to, None, known_refs=master_refs) if known_up_to is not None else target_ref
     )
     comp_map = load_components()
-    known_syllabus_entries, known_word_map = _collect_known_entries(master, known_cutoff)
+    known_syllabus_entries, known_word_map = _collect_known_entries(vocab_list, known_cutoff)
 
     char_dict = load_dictionary()
-    by_char_ch, by_char_any = _build_vocab_lookup_maps(master, target_ref)
+    by_char_ch, by_char_any = _build_vocab_lookup_maps(vocab_list, target_ref)
     known_chars_summary: dict[str, str] = {}
     rows = [
         _build_quiz_row(
@@ -366,11 +361,9 @@ def main() -> None:
         print("Error: Provide --words 'word1,word2,...', --list-chapter, or --list-known", file=sys.stderr)
         sys.exit(1)
 
-    result = lookup_words(target_ref, target_words, known_up_to=known_cutoff)
+    result = lookup_words(target_ref, target_words, known_up_to=known_cutoff, master=master)
     if args.out_spec:
-        out_path = Path(args.out_spec)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(args.out_spec, result)
         print(f"Wrote {len(result['rows'])} items to {args.out_spec}")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

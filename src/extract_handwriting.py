@@ -16,15 +16,17 @@ import pypdfium2 as pdfium
 from PIL import Image
 
 from src.models import ChapterRef, ManifestEntry, WorksheetCropSpec
-from src.render_contact_sheet import discover_crop_files, render_chapter_contact_sheet
+from src.render_contact_sheet import render_chapter_contact_sheet
 from src.shared import (
     CROPS_JSON,
     VOCABULARY_JSON,
     WORKSHEET_BOX_HEIGHT_PX,
     WORKSHEET_PAD_PX,
     clean_character_name,
+    discover_crop_files,
     entry_chapter_ref,
     load_crops_manifest,
+    load_vocabulary,
     parse_chapter_ref_from_path,
     resolve_path_hint_chapter_ref,
     save_crops_manifest,
@@ -462,18 +464,10 @@ def _load_chapter_vocab_names(target_ref: ChapterRef | None, vocab_path: str | P
     """Loads cleaned syllabus vocabulary words for `target_ref`, or an empty set if unavailable."""
     if target_ref is None:
         return set()
-    target = Path(vocab_path) if vocab_path is not None else Path(VOCABULARY_JSON)
-    if not target.is_file():
-        return set()
-    try:
-        items = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return set()
-    if not isinstance(items, list):
-        return set()
+    target = vocab_path if vocab_path is not None else VOCABULARY_JSON
     names: set[str] = set()
-    for item in items:
-        if isinstance(item, dict) and entry_chapter_ref(item) == target_ref:
+    for item in load_vocabulary(target):
+        if entry_chapter_ref(item) == target_ref:
             raw_char = str(item.get("character") or "").strip()
             cleaned = clean_character_name(raw_char) if raw_char else ""
             if cleaned:
@@ -571,14 +565,7 @@ def _write_page_crops(
             page=page_num,
             row=spec.row,
         )
-        entries[spec.name] = {
-            "file": entry.file,
-            "date": entry.date,
-            "source_pdf": entry.source_pdf,
-            "char_count": entry.char_count,
-            "page": entry.page,
-            "row": entry.row,
-        }
+        entries[spec.name] = entry.model_dump()
     return entries
 
 
