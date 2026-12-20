@@ -1922,5 +1922,191 @@
       "page": 1,
       "row": 14
     }
+  },
+  "1-3:13": {
+    "生日": {
+      "file": "生日.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 0
+    },
+    "快樂": {
+      "file": "快樂.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 1
+    },
+    "回來": {
+      "file": "回來.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 2
+    },
+    "啊": {
+      "file": "啊.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 3
+    },
+    "怎麼": {
+      "file": "怎麼.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 4
+    },
+    "忘": {
+      "file": "忘.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 5
+    },
+    "記得": {
+      "file": "記得.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 6
+    },
+    "當然": {
+      "file": "當然.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 7
+    },
+    "語言": {
+      "file": "語言.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 8
+    },
+    "交換": {
+      "file": "交換.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 9
+    },
+    "那麼": {
+      "file": "那麼.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 10
+    },
+    "熱心": {
+      "file": "熱心.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 11
+    },
+    "西班牙文": {
+      "file": "西班牙文.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 4,
+      "page": 1,
+      "row": 12
+    },
+    "一樣": {
+      "file": "一樣.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 13
+    },
+    "過": {
+      "file": "過.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 1,
+      "page": 1,
+      "row": 14
+    },
+    "左右": {
+      "file": "左右.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 1,
+      "row": 15
+    },
+    "門口": {
+      "file": "門口.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 2,
+      "page": 2,
+      "row": 0
+    },
+    "西班牙": {
+      "file": "西班牙.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 3,
+      "page": 2,
+      "row": 1
+    },
+    "生日快樂": {
+      "file": "生日快樂.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 4,
+      "page": 2,
+      "row": 2
+    },
+    "我就是": {
+      "file": "我就是.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 3,
+      "page": 2,
+      "row": 3
+    },
+    "好久不見": {
+      "file": "好久不見.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 4,
+      "page": 2,
+      "row": 4
+    },
+    "不必客氣": {
+      "file": "不必客氣.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 4,
+      "page": 2,
+      "row": 5
+    },
+    "太客氣": {
+      "file": "太客氣.jpg",
+      "date": "2026-12-20",
+      "source_pdf": "Note Dec 20, 2026 23_03_43.pdf",
+      "char_count": 3,
+      "page": 2,
+      "row": 6
+    }
   }
 }

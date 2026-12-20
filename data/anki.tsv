@@ -121,7 +121,7 @@
 想	xiang3	to want, to think / to think	Book_1-1::Chapter_03 Book_1-3::Chapter_11
 學	xue2	to learn, to study	Book_1-1::Chapter_03
 中文	zhong1 wen2	Chinese language	Book_1-1::Chapter_03
-啊	a	sentence-final particle	Book_1-1::Chapter_03
+啊	a	sentence-final particle / a particle indicating a realization	Book_1-1::Chapter_03 Book_1-3::Chapter_13
 吧	ba	sentence-final particle for suggestion / approval	Book_1-1::Chapter_03 Book_1-2::Chapter_10
 菜	cai4	cuisine	Book_1-1::Chapter_03
 可以	ke3 yi3	could (possibility) / may (permission)	Book_1-1::Chapter_03 Book_1-2::Chapter_07
@@ -295,7 +295,7 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 舒服	shu1 fu2	comfortable	Book_1-2::Chapter_08
 同學	tong2 xue2	classmate	Book_1-2::Chapter_08
 又	you4	both...and...	Book_1-2::Chapter_08
-怎麼	zen3 me	how	Book_1-2::Chapter_08
+怎麼	zen3 me	how / How come?	Book_1-2::Chapter_08 Book_1-3::Chapter_13
 計程車	ji4 cheng2 che1	taxi	Book_1-2::Chapter_08
 機車	ji1 che1	motorcycle, scooter	Book_1-2::Chapter_08
 騎	qi2	to ride	Book_1-2::Chapter_08
@@ -424,7 +424,7 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 語言中心	yu3 yan2 zhong1 xin1	language center	Book_1-3::Chapter_12
 國家	guo2 jia1	country	Book_1-3::Chapter_12
 工作	gong1 zuo4	to work / job, work	Book_1-3::Chapter_12
-那麼	na4 me	then	Book_1-3::Chapter_12
+那麼	na4 me	then / so (very)	Book_1-3::Chapter_12 Book_1-3::Chapter_13
 難	nan2	hard to, difficult to	Book_1-3::Chapter_12
 去年	qun4 ian2	last year	Book_1-3::Chapter_12
 試	shi4	to try	Book_1-3::Chapter_12
@@ -432,3 +432,23 @@ KTV	KTV	Karaoke	Book_1-2::Chapter_07
 生意	sheng1 yi4	business	Book_1-3::Chapter_12
 這樣	zhe4 yang4	this kind (of)	Book_1-3::Chapter_12
 做	zuo4	to do, to engage in	Book_1-3::Chapter_12
+不必客氣	bu2 bi4 ke4 qi4	No need to stand on formalities, i.e., It's my pleasure.	Book_1-3::Chapter_13
+當然	dang1 ran2	certainly, of course	Book_1-3::Chapter_13
+過	guo4	to celebrate	Book_1-3::Chapter_13
+回來	hui2 lai2	to come back	Book_1-3::Chapter_13
+好久不見	hao3 jiu3 bu2 jian4	long time no see	Book_1-3::Chapter_13
+交換	jiao1 huan4	to exchange	Book_1-3::Chapter_13
+記得	ji4 de	to remember	Book_1-3::Chapter_13
+快樂	kuai4 le4	happy	Book_1-3::Chapter_13
+門口	men2 kou3	gate, entrance	Book_1-3::Chapter_13
+熱心	re4 xin1	with enthusiasm	Book_1-3::Chapter_13
+生日	sheng1 ri4	birthday	Book_1-3::Chapter_13
+生日快樂	sheng1 ri4 kuai4 le4	Happy Birthday.	Book_1-3::Chapter_13
+太客氣	tai4 ke4 qi4	That's very kind of you.	Book_1-3::Chapter_13
+忘	wang4	to forget	Book_1-3::Chapter_13
+我就是	wo3 jiu4 shi4	(said of self on the phone) This is s/he speaking.	Book_1-3::Chapter_13
+西班牙	xi1 ban1 ya2	Spain	Book_1-3::Chapter_13
+西班牙文	xi1 ban1 ya2 wen2	the Spanish language	Book_1-3::Chapter_13
+一樣	yi2 yang4	the same, alike	Book_1-3::Chapter_13
+語言	yu3 yan2	language	Book_1-3::Chapter_13
+左右	zuo3 you4	approximately	Book_1-3::Chapter_13
