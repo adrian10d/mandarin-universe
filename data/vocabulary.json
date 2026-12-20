@@ -7190,5 +7190,660 @@
       "冂",
       "冉"
     ]
+  },
+  {
+    "character": "啊",
+    "pinyin": "a",
+    "english": "a particle indicating a realization",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Ptc",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%95%8A",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "口",
+      "阿"
+    ]
+  },
+  {
+    "character": "不必客氣",
+    "pinyin": "búbì kèqì",
+    "english": "No need to stand on formalities, i.e., It's my pleasure.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%8D%E5%BF%85%E5%AE%A2%E6%B0%A3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "不",
+      "必",
+      "客",
+      "氣"
+    ]
+  },
+  {
+    "character": "傳統",
+    "pinyin": "chuántǒng",
+    "english": "tradition, customs",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%82%B3%E7%B5%B1",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "傳",
+      "統"
+    ]
+  },
+  {
+    "character": "對",
+    "pinyin": "duì",
+    "english": "to",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Prep",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B0%8D",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "業",
+      "寸"
+    ]
+  },
+  {
+    "character": "大部分",
+    "pinyin": "dà bùfèn",
+    "english": "most (of), mostly",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%A7%E9%83%A8%E5%88%86",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "大",
+      "部",
+      "分"
+    ]
+  },
+  {
+    "character": "蛋",
+    "pinyin": "dàn",
+    "english": "egg",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%9B%8B",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "疋",
+      "虫"
+    ]
+  },
+  {
+    "character": "蛋糕",
+    "pinyin": "dàngāo",
+    "english": "cake",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%9B%8B%E7%B3%95",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "蛋",
+      "糕"
+    ]
+  },
+  {
+    "character": "訂",
+    "pinyin": "dìng",
+    "english": "to order (something in advance)",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A8%82",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "言",
+      "丁"
+    ]
+  },
+  {
+    "character": "當然",
+    "pinyin": "dāngrán",
+    "english": "certainly, of course",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%95%B6%E7%84%B6",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "當",
+      "然"
+    ]
+  },
+  {
+    "character": "過",
+    "pinyin": "guò",
+    "english": "to celebrate",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%81%8E",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "辶",
+      "咼"
+    ]
+  },
+  {
+    "character": "回來",
+    "pinyin": "huílái",
+    "english": "to come back",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vi",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%9B%9E%E4%BE%86",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "回",
+      "來"
+    ]
+  },
+  {
+    "character": "好久不見",
+    "pinyin": "hǎojiǔ bújiàn",
+    "english": "long time no see",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A5%BD%E4%B9%85%E4%B8%8D%E8%A6%8B",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "好",
+      "久",
+      "不",
+      "見"
+    ]
+  },
+  {
+    "character": "交換",
+    "pinyin": "jiāohuàn",
+    "english": "to exchange",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BA%A4%E6%8F%9B",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "交",
+      "換"
+    ]
+  },
+  {
+    "character": "記得",
+    "pinyin": "jìde",
+    "english": "to remember",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vst",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A8%98%E5%BE%97",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "記",
+      "得"
+    ]
+  },
+  {
+    "character": "今年",
+    "pinyin": "jīnnián",
+    "english": "this year",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BB%8A%E5%B9%B4",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "今",
+      "年"
+    ]
+  },
+  {
+    "character": "快樂",
+    "pinyin": "kuàilè",
+    "english": "happy",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BF%AB%E6%A8%82",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "快",
+      "樂"
+    ]
+  },
+  {
+    "character": "了",
+    "pinyin": "le",
+    "english": "verbal particle indicating a completed action",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Ptc",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%BA%86",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "亅"
+    ]
+  },
+  {
+    "character": "禮物",
+    "pinyin": "lǐwù",
+    "english": "gift, present",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A6%AE%E7%89%A9",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "禮",
+      "物"
+    ]
+  },
+  {
+    "character": "麵線",
+    "pinyin": "miànxiàn",
+    "english": "extra fine noodles",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%BA%B5%E7%B7%9A",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "麵",
+      "線"
+    ]
+  },
+  {
+    "character": "門口",
+    "pinyin": "ménkǒu",
+    "english": "gate, entrance",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%96%80%E5%8F%A3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "門",
+      "口"
+    ]
+  },
+  {
+    "character": "年輕",
+    "pinyin": "niánqīng",
+    "english": "young",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B9%B4%E8%BC%95",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "年",
+      "輕"
+    ]
+  },
+  {
+    "character": "那麼",
+    "pinyin": "nàme",
+    "english": "so (very)",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E9%82%A3%E9%BA%BC",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "那",
+      "麼"
+    ]
+  },
+  {
+    "character": "哪裡哪裡",
+    "pinyin": "nǎlǐ nǎlǐ",
+    "english": "Don't mention it. It's my pleasure.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%93%AA%E8%A3%A1%E5%93%AA%E8%A3%A1",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "哪",
+      "裡"
+    ]
+  },
+  {
+    "character": "熱心",
+    "pinyin": "rèxīn",
+    "english": "with enthusiasm",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%86%B1%E5%BF%83",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "熱",
+      "心"
+    ]
+  },
+  {
+    "character": "生日",
+    "pinyin": "shēngrì",
+    "english": "birthday",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%9F%E6%97%A5",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "生",
+      "日"
+    ]
+  },
+  {
+    "character": "生日快樂",
+    "pinyin": "shēngrì kuàilè",
+    "english": "Happy Birthday.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%94%9F%E6%97%A5%E5%BF%AB%E6%A8%82",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "生",
+      "日",
+      "快",
+      "樂"
+    ]
+  },
+  {
+    "character": "太客氣",
+    "pinyin": "tài kèqì",
+    "english": "That's very kind of you.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%A4%AA%E5%AE%A2%E6%B0%A3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "太",
+      "客",
+      "氣"
+    ]
+  },
+  {
+    "character": "忘",
+    "pinyin": "wàng",
+    "english": "to forget",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vpt",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BF%98",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "亡",
+      "心"
+    ]
+  },
+  {
+    "character": "萬事如意",
+    "pinyin": "wànshì rúyì",
+    "english": "May everything go your way.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%90%AC%E4%BA%8B%E5%A6%82%E6%84%8F",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "萬",
+      "事",
+      "如",
+      "意"
+    ]
+  },
+  {
+    "character": "我就是",
+    "pinyin": "wǒ jiù shì",
+    "english": "(said of self on the phone) This is s/he speaking.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%88%91%E5%B0%B1%E6%98%AF",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "我",
+      "就",
+      "是"
+    ]
+  },
+  {
+    "character": "西班牙",
+    "pinyin": "Xībānyá",
+    "english": "Spain",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Proper Noun",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A5%BF%E7%8F%AD%E7%89%99",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "西",
+      "班",
+      "牙"
+    ]
+  },
+  {
+    "character": "西班牙文",
+    "pinyin": "Xībānyá wén",
+    "english": "the Spanish language",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%A5%BF%E7%8F%AD%E7%89%99%E6%96%87",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "西",
+      "班",
+      "牙",
+      "文"
+    ]
+  },
+  {
+    "character": "心想事成",
+    "pinyin": "xīnxiǎng shìchéng",
+    "english": "May all your wishes come true.",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Phrases",
+    "part_of_speech": "",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%BF%83%E6%83%B3%E4%BA%8B%E6%88%90",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "心",
+      "想",
+      "事",
+      "成"
+    ]
+  },
+  {
+    "character": "一點",
+    "pinyin": "yìdiǎn",
+    "english": "a little, some",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%80%E9%BB%9E",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "一",
+      "點"
+    ]
+  },
+  {
+    "character": "一樣",
+    "pinyin": "yíyàng",
+    "english": "the same, alike",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Vs",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E4%B8%80%E6%A8%A3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "一",
+      "樣"
+    ]
+  },
+  {
+    "character": "語言",
+    "pinyin": "yǔyán",
+    "english": "language",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%AA%9E%E8%A8%80",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "語",
+      "言"
+    ]
+  },
+  {
+    "character": "祝",
+    "pinyin": "zhù",
+    "english": "to wish (somebody happiness, good luck, etc.)",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "V",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E7%A5%9D",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "礻",
+      "兄"
+    ]
+  },
+  {
+    "character": "豬腳",
+    "pinyin": "zhūjiǎo",
+    "english": "pork knuckles",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E8%B1%AC%E8%85%B3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "豬",
+      "腳"
+    ]
+  },
+  {
+    "character": "左右",
+    "pinyin": "zuǒyòu",
+    "english": "approximately",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "N",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E5%B7%A6%E5%8F%B3",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "左",
+      "右"
+    ]
+  },
+  {
+    "character": "怎麼",
+    "pinyin": "zěnme",
+    "english": "How come?",
+    "book": "1-3",
+    "chapter": 13,
+    "category": "Vocabulary",
+    "part_of_speech": "Adv",
+    "stroke_url": "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?ID2=1&WORD=%E6%80%8E%E9%BA%BC",
+    "timestamp": "",
+    "jpg_path": "",
+    "components": [
+      "怎",
+      "麼"
+    ]
   }
 ]
